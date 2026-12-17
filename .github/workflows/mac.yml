@@ -37,5 +37,10 @@ jobs:
           path: target/debug/rustium-downloader
           retention-days: 14
 
+      # The multi-network tests stand in a second network with 127.0.0.2. Windows and Linux
+      # answer on all of 127.0.0.0/8, but macOS only has 127.0.0.1 until an alias is added.
+      - name: Add a second loopback address
+        run: sudo ifconfig lo0 alias 127.0.0.2 up
+
       - name: Run the tests
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
