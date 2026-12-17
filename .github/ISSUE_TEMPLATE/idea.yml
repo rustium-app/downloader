@@ -1,0 +1,14 @@
+name: An idea
+description: Something you would like Rustium Downloader to do.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How it would help you

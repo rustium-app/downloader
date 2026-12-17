@@ -1,0 +1,47 @@
+name: Something does not work
+description: A download, a torrent, or playing on a TV or phone that goes wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options:
+        - A download from a link
+        - A torrent or magnet link
+        - Playing on a TV or phone
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Computer
+      description: Windows or Mac, and its version.
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Rustium Downloader version
+      placeholder: 0.1.0
+  - type: input
+    id: screen
+    attributes:
+      label: TV or phone, if it is about playing
+      description: Its make and model, or the browser you used.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed private links, file names and addresses from what I wrote.
+          required: true

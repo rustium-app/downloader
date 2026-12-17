@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions
+    url: https://rustium.app/#questions
+    about: Answers to the questions people ask most.

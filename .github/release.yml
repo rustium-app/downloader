@@ -1,0 +1,10 @@
+changelog:
+  exclude:
+    labels: [skip-notes]
+  categories:
+    - title: New
+      labels: [idea, feature]
+    - title: Fixed
+      labels: [bug]
+    - title: Other changes
+      labels: ["*"]
