@@ -1,0 +1,150 @@
+//! Source-list sidebar, Finder style: the dashboard, library filters, file
+//! kinds and the networks Rustium Downloader can use, each with a switch.
+//! The rows are drawn here rather than with the kit's sidebar, so they carry
+//! Rustium's own coloured icons.
+
+use gpui_kit::component::switch::Switch;
+use gpui_kit::component::{ActiveTheme as _, Sizable as _, StyledExt as _, h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::*;
+use rustium_engine::FileKind;
+
+use crate::app::{Filter, RustiumApp};
+use crate::icons::{self, Glyph};
+use crate::tour::{self, Target};
+use crate::{format, premium, theme};
+
+const KINDS: [FileKind; 6] = [
+    FileKind::Video,
+    FileKind::Music,
+    FileKind::Document,
+    FileKind::Archive,
+    FileKind::Program,
+    FileKind::Image,
+];
+
+/// Width of the sidebar.
+const WIDTH: f32 = 236.;
+/// Height of one row.
+const ROW: f32 = 32.;
+
+pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) -> impl IntoElement {
+    let targets = app.tour_targets.clone();
+    let t = cx.theme();
+    let glass = premium::glass();
+    let (bg, edge) = (t.sidebar, t.sidebar_border);
+
+    let mut list = v_flex()
+        .id("sidebar")
+        .w(px(WIDTH))
+        .h_full()
+        .flex_shrink_0()
+        .px_3()
+        .py_2()
+        .overflow_y_scroll()
+        // On Windows 11 the sidebar is clear glass; the content layer's edge
+        // separates the two.
+        .when(!glass, |this| this.bg(bg).border_r_1().border_color(edge))
+        .child(heading("Library", cx))
+        .child(dashboard_row(app, cx))
+        .child(filter_row(app, Filter::All, Glyph::Inbox, cx))
+        .child(filter_row(app, Filter::Active, Glyph::Download, cx))
+        .child(filter_row(app, Filter::Completed, Glyph::Done, cx))
+        .child(heading("Kinds", cx));
+    for kind in KINDS {
+        list = list.child(filter_row(app, Filter::Kind(kind), theme::kind_icon(kind), cx));
+    }
+    list = list.child(heading("Networks", cx));
+    for net in &app.networks {
+        list = list.child(network_row(net.id.clone(), net.name.clone(), net.kind, net.enabled, net.speed_bps, cx));
+    }
+    tour::mark(div().h_full().flex_shrink_0().child(list), Target::Sidebar, &targets)
+}
+
+/// A group's small heading.
+fn heading(label: &'static str, cx: &App) -> Div {
+    let t = cx.theme();
+    div()
+        .mt_1()
+        .px_2()
+        .h(px(28.))
+        .flex()
+        .items_center()
+        .text_xs()
+        .text_color(t.sidebar_foreground.opacity(0.7))
+        .child(label)
+}
+
+/// One row: its icon, its name and what sits at its end. The chosen row
+/// carries the sidebar's accent; the others light up under the pointer.
+fn row(id: impl Into<ElementId>, glyph: Glyph, label: impl Into<SharedString>, active: bool, cx: &App) -> Stateful<Div> {
+    let t = cx.theme();
+    let (accent, accent_fg) = (t.sidebar_accent, t.sidebar_accent_foreground);
+    h_flex()
+        .id(id.into())
+        .w_full()
+        .h(px(ROW))
+        .px_2()
+        .gap_2()
+        .rounded(t.radius)
+        .text_sm()
+        .text_color(t.sidebar_foreground)
+        .map(|this| {
+            if active {
+                this.bg(accent).font_medium().text_color(accent_fg)
+            } else {
+                this.hover(move |s| s.bg(accent.opacity(0.8)).text_color(accent_fg))
+            }
+        })
+        .child(icons::glyph(glyph, cx))
+        .child(div().flex_1().min_w_0().truncate().child(label.into()))
+}
+
+fn dashboard_row(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
+    row("dashboard-item", Glyph::Dashboard, "Dashboard", app.on_dashboard(), cx)
+        .cursor_pointer()
+        .on_click(cx.listener(|this, _, _, cx| this.open_dashboard(cx)))
+}
+
+fn filter_row(app: &RustiumApp, filter: Filter, glyph: Glyph, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
+    let count = app.count(filter);
+    let muted = cx.theme().muted_foreground;
+    let id = match filter {
+        Filter::All => "all".to_string(),
+        Filter::Active => "active".to_string(),
+        Filter::Completed => "completed".to_string(),
+        Filter::Kind(kind) => format!("kind-{}", theme::kind_label(kind)),
+    };
+    let active = app.filter == filter && !app.on_dashboard();
+    row(SharedString::from(id), glyph, filter.title(), active, cx)
+        .cursor_pointer()
+        .on_click(cx.listener(move |this, _, _, cx| this.set_filter(filter, cx)))
+        .when(count > 0, |this| this.child(div().text_xs().text_color(muted).child(count.to_string())))
+}
+
+/// A network: its speed while it carries data, and a switch to leave it out.
+fn network_row(
+    id: rustium_engine::NetworkId,
+    name: String,
+    kind: rustium_engine::NetworkKind,
+    enabled: bool,
+    speed: u64,
+    cx: &mut Context<RustiumApp>,
+) -> Stateful<Div> {
+    let muted = cx.theme().muted_foreground;
+    let view = cx.entity();
+    row(SharedString::from(format!("net-{}", id.0)), theme::network_icon(kind), name, false, cx).child(
+        h_flex()
+            .gap_2()
+            .when(speed > 0, |this| this.child(div().text_xs().text_color(muted).child(format::speed(speed))))
+            .child(
+                Switch::new(SharedString::from(format!("net-switch-{}", id.0)))
+                    .xsmall()
+                    .checked(enabled)
+                    .on_click(move |checked, window, cx| {
+                        let checked = *checked;
+                        view.update(cx, |this, cx| this.set_network_enabled(&id, checked, window, cx));
+                    }),
+            ),
+    )
+}

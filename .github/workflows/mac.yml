@@ -1,0 +1,41 @@
+name: Mac build
+
+# Builds Rustium Downloader on GitHub's Apple silicon Macs and keeps the app as a download.
+# Runs on every push to main and by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the app
+        run: cargo build -p rustium-downloader --locked
+
+      - name: Keep the app as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustium-downloader-macos-arm64
+          path: target/debug/rustium-downloader
+          retention-days: 14
+
+      - name: Run the tests
+        run: cargo test --workspace --locked

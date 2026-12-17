@@ -1,0 +1,34 @@
+[package]
+name = "rustium-downloader"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rustium Downloader: a fast download manager for Windows, written in Rust"
+
+[dependencies]
+anyhow = "1"
+# The local time zone, for the dashboard's days and hours.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+gpui-kit = "0.13"
+# Thumbnails: decode photos and store the small squares (already built for GPUI).
+image = "0.25"
+qrcode = { version = "0.14", default-features = false }
+raw-window-handle = "0.6"
+rustium-cast = { path = "../cast" }
+rustium-engine = { path = "../engine" }
+
+[build-dependencies]
+# Windows: builds the app icon into the exe (see build.rs).
+embed-resource = "3"
+
+[target.'cfg(windows)'.dependencies]
+# Window glass: Windows build check and the dark/light tint of the frame.
+# Thumbnails: the Shell's thumbnail of a file, read out of its bitmap.
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+] }

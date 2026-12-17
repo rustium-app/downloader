@@ -1,0 +1,465 @@
+//! Details panel for the selected download: a chunk map of which parts of the
+//! file are done and which are arriving now, a few key numbers, the live
+//! traffic flow and, for torrents, the files inside and the trackers.
+
+use std::time::Duration;
+
+use gpui_kit::component::button::Button;
+use gpui_kit::component::StyledExt as _;
+use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::*;
+use rustium_engine::{ChunkCell, DownloadDetails, DownloadSnapshot, DownloadState, FileKind, Source};
+
+use crate::app::RustiumApp;
+use crate::icons::{self, Glyph};
+use crate::{flow, flow_view, format, palette, premium, stream_picker, theme};
+
+const PANEL_HEIGHT: f32 = 262.;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum DetailsTab {
+    Overview,
+    Flow,
+    Files,
+    Trackers,
+}
+
+pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) -> AnyElement {
+    let Some(d) = app.selected.and_then(|id| app.downloads.iter().find(|d| d.id == id)) else {
+        return div().into_any_element();
+    };
+    let details = app.details.clone().unwrap_or_default();
+    let torrent = d.source == Source::Torrent;
+    // Web downloads have no files or trackers to list.
+    let tab = match app.details_tab {
+        DetailsTab::Files | DetailsTab::Trackers if !torrent => DetailsTab::Overview,
+        tab => tab,
+    };
+    let (border, surface, dark) = (cx.theme().border, cx.theme().sidebar, cx.theme().is_dark());
+    let key = d.id.0;
+    let body = match tab {
+        DetailsTab::Overview => overview(app, d, &details, window, cx),
+        DetailsTab::Flow => flow_view::render(d, &details, &app.networks, window, cx),
+        DetailsTab::Files => files(&details, cx),
+        DetailsTab::Trackers => trackers(&details, cx),
+    };
+    v_flex()
+        .id("details")
+        .relative()
+        .flex_shrink_0()
+        .h(px(PANEL_HEIGHT))
+        .border_t_1()
+        .border_color(border)
+        // A sheet raised over the list: lit along its top edge, casting a
+        // soft shadow upwards.
+        .bg(if premium::glass() { surface.opacity(0.6) } else { surface })
+        .shadow(vec![
+            BoxShadow { color: black().opacity(if dark { 0.28 } else { 0.06 }), offset: point(px(0.), px(-6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false },
+            BoxShadow { color: white().opacity(if dark { 0.04 } else { 0.7 }), offset: point(px(0.), px(1.)), blur_radius: px(0.), spread_radius: px(0.), inset: true },
+        ])
+        .font_features(premium::tabular())
+        .px_6()
+        .pt_4()
+        .pb_3()
+        .gap_3()
+        .child(header(d, torrent, tab, cx))
+        .child(body)
+        // It rises into place when a download is chosen.
+        .with_animation(
+            ("details-in", key),
+            Animation::new(Duration::from_millis(240)).with_easing(ease_out_quint()),
+            |el, t| el.opacity(0.4 + 0.6 * t).top(px(14. * (1. - t))),
+        )
+        .into_any_element()
+}
+
+fn header(d: &DownloadSnapshot, torrent: bool, tab: DetailsTab, cx: &mut Context<RustiumApp>) -> impl IntoElement {
+    let (id, kind) = (d.id, d.kind);
+    let photo = kind == FileKind::Image;
+    let dark = cx.theme().is_dark();
+    let muted = cx.theme().muted_foreground;
+    h_flex()
+        .gap_3()
+        .justify_between()
+        .child(
+            h_flex()
+                .gap_2p5()
+                .min_w_0()
+                .flex_1()
+                .child(
+                    div()
+                        .size(px(26.))
+                        .flex_shrink_0()
+                        .rounded(px(7.))
+                        .bg(if dark { palette::card() } else { white() })
+                        .border_1()
+                        .border_color(if dark { white().opacity(0.08) } else { black().opacity(0.08) })
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(icons::sized(theme::kind_icon(d.kind), 16., cx)),
+                )
+                .child(div().min_w_0().truncate().font_medium().child(d.file_name.clone()))
+                .child(div().flex_shrink_0().text_xs().text_color(muted).child(state_text(d))),
+        )
+        .child(
+            h_flex()
+                .gap_2()
+                .flex_shrink_0()
+                // A video or song streams on its own; a photo opens stream mode
+                // with it ticked, so more photos can join the slideshow.
+                .when(stream_picker::can_stream(d), |this| {
+                    this.child(
+                        Button::new("details-stream")
+                            .small()
+                            .outline()
+                            .child(icons::with_label(Glyph::Tv, if photo { "Stream photos" } else { "Stream" }, cx))
+                            .tooltip("Watch on your TV or phone over Wi-Fi")
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                if photo {
+                                    stream_picker::begin(this, Some(id), cx);
+                                } else {
+                                    stream_picker::stream_now(this, id, window, cx);
+                                }
+                            })),
+                    )
+                })
+                .child(
+                    h_flex()
+                        .gap_1()
+                        .child(tab_pill("Overview", DetailsTab::Overview, tab, cx))
+                        .child(tab_pill("Flow", DetailsTab::Flow, tab, cx))
+                        .when(torrent, |this| {
+                            this.child(tab_pill("Files", DetailsTab::Files, tab, cx))
+                                .child(tab_pill("Trackers", DetailsTab::Trackers, tab, cx))
+                        }),
+                )
+                .child(
+                    icons::icon_button("close-details", Glyph::Close, cx)
+                        .tooltip("Close details")
+                        .on_click(cx.listener(|this, _, _, cx| this.close_details(cx))),
+                ),
+        )
+}
+
+fn tab_pill(label: &'static str, tab: DetailsTab, current: DetailsTab, cx: &mut Context<RustiumApp>) -> impl IntoElement {
+    let t = cx.theme();
+    let selected = tab == current;
+    let (on_bg, hover_bg, fg, muted) = (t.secondary_active, t.secondary_hover, t.foreground, t.muted_foreground);
+    div()
+        .id(label)
+        .px_3()
+        .py_1()
+        .rounded_full()
+        .text_xs()
+        .cursor_pointer()
+        .text_color(if selected { fg } else { muted })
+        .when(selected, |this| this.bg(on_bg).font_medium())
+        .when(!selected, |this| this.hover(|s| s.bg(hover_bg)))
+        .on_click(cx.listener(move |this, _, _, cx| this.set_details_tab(tab, cx)))
+        .child(label)
+}
+
+fn state_text(d: &DownloadSnapshot) -> String {
+    match &d.state {
+        DownloadState::Queued => "Waiting in line".into(),
+        DownloadState::Connecting => "Connecting".into(),
+        DownloadState::Downloading => "Downloading".into(),
+        DownloadState::Paused => "Paused".into(),
+        DownloadState::Completed => "Finished".into(),
+        DownloadState::Failed(_) => "Stopped with an error".into(),
+    }
+}
+
+fn overview(
+    app: &RustiumApp,
+    d: &DownloadSnapshot,
+    details: &DownloadDetails,
+    window: &mut Window,
+    cx: &mut Context<RustiumApp>,
+) -> AnyElement {
+    let running = matches!(d.state, DownloadState::Downloading | DownloadState::Connecting);
+    let streaming = d.state == DownloadState::Downloading && d.speed_bps > 0;
+    let t = cx.theme();
+    let dark = t.is_dark();
+    let muted = t.muted_foreground;
+    // Neon parts: finished ones take the download ramp by their place,
+    // arriving ones are white-hot, the rest wait in the edge colour.
+    let track = if dark { rgb(0x26262A).into() } else { black().opacity(0.1) };
+    let live = if dark { white() } else { palette::download_ramp()[3] };
+    let colors = MapColors { dark, live, missing: palette::missing(), track };
+    // A download that stopped with an error is missing what it has not got.
+    let failed = matches!(d.state, DownloadState::Failed(_));
+    let any_missing = details.map.iter().any(|c| c.stalled || (failed && c.done == 0.0));
+    let caption = map_caption(d, details);
+    v_flex()
+        .gap_2p5()
+        .when(streaming, |this| this.child(flow::band(d.speed_bps, dark, window, cx)))
+        .child(chunk_map(&details.map, running, d.total.is_none(), failed, colors, muted))
+        .child(
+            h_flex()
+                .justify_between()
+                .text_xs()
+                .text_color(muted)
+                .child(
+                    h_flex()
+                        .gap_4()
+                        .child(legend("Done", ramp_swatch()))
+                        .child(legend("Arriving now", colors.live.into()))
+                        .when(any_missing, |this| this.child(legend("Missing", colors.missing.into())))
+                        .child(legend("Not yet", track.into())),
+                )
+                .child(caption),
+        )
+        .child(stats(app, d, details, cx))
+        .into_any_element()
+}
+
+fn map_caption(d: &DownloadSnapshot, details: &DownloadDetails) -> String {
+    match (details.pieces, details.piece_size) {
+        (Some(n), Some(size)) => format!("{n} pieces of {}", format::bytes(size)),
+        _ if d.connections > 1 => format!("Split across {} connections", d.connections),
+        _ if d.resumable => "Can pause and resume".into(),
+        _ => String::new(),
+    }
+}
+
+fn legend(label: &'static str, swatch: Background) -> impl IntoElement {
+    h_flex()
+        .gap_1p5()
+        .child(div().size(px(6.)).rounded(px(1.5)).bg(swatch))
+        .child(label)
+}
+
+/// The finished parts' key: a little of the ramp.
+fn ramp_swatch() -> Background {
+    linear_gradient(90., linear_color_stop(premium::ramp_at(0.), 0.), linear_color_stop(premium::ramp_at(1.), 1.))
+}
+
+#[derive(Clone, Copy)]
+struct MapColors {
+    dark: bool,
+    live: Hsla,
+    missing: Hsla,
+    track: Hsla,
+}
+
+/// The chunk map: one cell per slice of the file, filled as it arrives.
+/// Slices that are arriving right now breathe gently. Slices a stuck
+/// connection holds, and those a failed download never got, show as missing.
+fn chunk_map(map: &[ChunkCell], running: bool, size_unknown: bool, failed: bool, colors: MapColors, muted: Hsla) -> AnyElement {
+    let MapColors { dark, live, missing, track } = colors;
+    let count = map.len().max(2) as f32 - 1.;
+    // Deeper on white, so the colours hold up.
+    let done_at = |i: usize| {
+        let c = premium::ramp_at(i as f32 / count);
+        if dark { c } else { c.blend(black().opacity(0.18)) }
+    };
+    if map.is_empty() {
+        let note = if running && size_unknown {
+            "The server didn't say how big the file is, so there's no chunk map for it."
+        } else if running {
+            "The chunk map appears as soon as data starts arriving."
+        } else {
+            "The chunk map appears once this download runs."
+        };
+        return div()
+            .h(px(18.))
+            .flex()
+            .items_center()
+            .text_xs()
+            .text_color(muted)
+            .child(note)
+            .into_any_element();
+    }
+    // Fine cells, not blocks: a slim strip of small marks.
+    h_flex()
+        .w_full()
+        .h(px(7.))
+        .gap(px(1.))
+        .children(map.iter().enumerate().map(|(i, cell)| {
+            let base = div().flex_1().h_full().rounded(px(1.5));
+            if cell.stalled {
+                base.bg(missing).into_any_element()
+            } else if cell.active {
+                base.bg(live)
+                    // Arriving data glows faintly in its place's colour, like a lit filament.
+                    .shadow(vec![BoxShadow {
+                        color: done_at(i).opacity(0.55),
+                        offset: point(px(0.), px(0.)),
+                        blur_radius: px(4.),
+                        spread_radius: px(0.),
+                        inset: false,
+                    }])
+                    .with_animation(
+                        ("chunk", i),
+                        Animation::new(Duration::from_millis(1100))
+                            .repeat()
+                            .with_easing(pulsating_between(0.55, 1.0)),
+                        |el, a| el.opacity(a),
+                    )
+                    .into_any_element()
+            } else if cell.done >= 0.999 {
+                base.bg(done_at(i)).into_any_element()
+            } else if cell.done > 0.0 {
+                base.bg(done_at(i).opacity(0.3 + 0.55 * cell.done)).into_any_element()
+            } else if failed {
+                base.bg(missing.opacity(0.85)).into_any_element()
+            } else {
+                base.bg(track).into_any_element()
+            }
+        }))
+        .into_any_element()
+}
+
+fn stats(app: &RustiumApp, d: &DownloadSnapshot, x: &DownloadDetails, cx: &App) -> impl IntoElement {
+    let running = matches!(d.state, DownloadState::Downloading | DownloadState::Connecting);
+    let idle = || "-".to_string();
+    // A speed, with this download's own limit beside it when it has one.
+    let speed = |bps: u64, limit: u64| match (running, limit) {
+        (false, _) => idle(),
+        (true, 0) => format::speed(bps),
+        (true, limit) => format!("{} (limit {})", format::speed(bps), format::limit(limit)),
+    };
+    let left = d.eta_secs.filter(|_| running).map(format::duration).unwrap_or_else(idle);
+    let rows: [[(&str, String); 4]; 2] = if d.source == Source::Torrent {
+        [
+            [
+                ("Downloaded", format::progress(d.downloaded, d.total)),
+                ("Download speed", speed(d.speed_bps, d.down_limit_bps)),
+                ("Upload speed", speed(d.upload_bps, d.up_limit_bps)),
+                ("Time left", left),
+            ],
+            [
+                ("Peers", match (running, d.checking) {
+                    (false, _) => idle(),
+                    (true, true) => "Checking files".to_string(),
+                    (true, false) => format!("{} connected", x.peers),
+                }),
+                ("Seeds", if running { x.seeds.to_string() } else { idle() }),
+                ("Peers found", if running { x.known_peers.to_string() } else { idle() }),
+                ("Uploaded", format::bytes(x.uploaded)),
+            ],
+        ]
+    } else {
+        let nets: Vec<String> = d
+            .per_network
+            .iter()
+            .filter(|s| s.bytes > 0)
+            .filter_map(|s| app.networks.iter().find(|n| n.id == s.network).map(|n| n.name.clone()))
+            .collect();
+        [
+            [
+                ("Downloaded", format::progress(d.downloaded, d.total)),
+                ("Speed", speed(d.speed_bps, d.down_limit_bps)),
+                ("Time left", left),
+                ("Connections", if running { d.connections.to_string() } else { idle() }),
+            ],
+            [
+                ("Networks", if nets.is_empty() { idle() } else { nets.join(", ") }),
+                ("Server", x.host.clone().unwrap_or_else(idle)),
+                ("Pause and resume", if d.resumable { "Supported".into() } else { "Not supported".into() }),
+                ("Added", ago(d.added_at)),
+            ],
+        ]
+    };
+    let muted = cx.theme().muted_foreground;
+    v_flex().gap_2().children(rows.into_iter().map(move |row| {
+        h_flex().gap_6().children(row.into_iter().map(move |(label, value)| {
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .gap_0p5()
+                .child(div().text_xs().text_color(muted).child(label))
+                .child(div().text_sm().font_medium().truncate().child(value))
+        }))
+    }))
+}
+
+/// "just now", "5 minutes ago", "3 hours ago", "2 days ago".
+fn ago(unix: u64) -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(unix);
+    let secs = now.saturating_sub(unix);
+    let plural = |n: u64, unit: &str| format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" });
+    match secs {
+        0..=59 => "just now".into(),
+        60..=3599 => plural(secs / 60, "minute"),
+        3600..=86_399 => plural(secs / 3600, "hour"),
+        _ => plural(secs / 86_400, "day"),
+    }
+}
+
+fn files(x: &DownloadDetails, cx: &App) -> AnyElement {
+    let t = cx.theme();
+    let (muted, track, fill) = (t.muted_foreground, t.muted, t.primary);
+    if x.files.is_empty() {
+        return note("The file list arrives with the torrent's details from other peers.", muted);
+    }
+    div()
+        .id("details-files")
+        .flex_1()
+        .min_h_0()
+        .overflow_y_scroll()
+        .child(v_flex().gap_1p5().children(x.files.iter().map(|f| {
+            let share = if f.size > 0 { (f.done as f32 / f.size as f32).min(1.0) } else { 1.0 };
+            h_flex()
+                .gap_3()
+                .text_sm()
+                .child(div().flex_1().min_w_0().truncate().child(f.name.clone()))
+                .child(div().w(px(84.)).text_xs().text_color(muted).child(format::bytes(f.size)))
+                .child(
+                    div()
+                        .w(px(120.))
+                        .h(px(5.))
+                        .rounded_full()
+                        .bg(track)
+                        .overflow_hidden()
+                        .child(div().h_full().w(relative(share)).bg(fill)),
+                )
+                .child(
+                    div()
+                        .w(px(40.))
+                        .text_xs()
+                        .text_color(muted)
+                        .text_right()
+                        .child(format!("{:.0}%", share * 100.0)),
+                )
+        })))
+        .into_any_element()
+}
+
+fn trackers(x: &DownloadDetails, cx: &App) -> AnyElement {
+    let muted = cx.theme().muted_foreground;
+    if x.trackers.is_empty() {
+        return note("This torrent lists no trackers, so Rustium Downloader finds peers through the DHT network instead.", muted);
+    }
+    div()
+        .id("details-trackers")
+        .flex_1()
+        .min_h_0()
+        .overflow_y_scroll()
+        .child(v_flex().gap_2().children(x.trackers.iter().map(|url| {
+            let host = tracker_host(url);
+            v_flex()
+                .gap_0p5()
+                .child(div().text_sm().font_medium().truncate().child(host))
+                .child(div().text_xs().text_color(muted).truncate().child(url.clone()))
+        })))
+        .into_any_element()
+}
+
+/// "tracker.example.org" from "udp://tracker.example.org:1337/announce".
+fn tracker_host(url: &str) -> String {
+    let rest = url.split_once("://").map(|(_, r)| r).unwrap_or(url);
+    let host = rest.split(['/', '?']).next().unwrap_or(rest);
+    let host = host.rsplit_once(':').filter(|(_, port)| port.chars().all(|c| c.is_ascii_digit())).map(|(h, _)| h).unwrap_or(host);
+    if host.is_empty() { url.to_string() } else { host.to_string() }
+}
+
+fn note(text: &'static str, muted: Hsla) -> AnyElement {
+    div().text_sm().text_color(muted).child(text).into_any_element()
+}
