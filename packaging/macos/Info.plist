@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- App details for Rustium Downloader.app. make-app.sh fills in @VERSION@ from Cargo.toml. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Rustium Downloader</string>
+    <key>CFBundleDisplayName</key>
+    <string>Rustium Downloader</string>
+    <key>CFBundleIdentifier</key>
+    <string>app.rustium.downloader</string>
+    <key>CFBundleExecutable</key>
+    <string>rustium-downloader</string>
+    <key>CFBundleIconFile</key>
+    <string>rustium-downloader</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@VERSION@</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Open source under the Apache License 2.0. rustium.app</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Rustium Downloader uses your local network to play your downloads on your TV and phone.</string>
+</dict>
+</plist>

@@ -28,13 +28,43 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build the app
-        run: cargo build -p rustium-downloader --locked
+        run: cargo build -p rustium-downloader --release --locked
 
-      - name: Keep the app as a download
+      - name: Make Rustium Downloader.app and the .dmg
+        run: bash packaging/macos/make-app.sh
+
+      # A quick check that the packaged app starts. GitHub's Macs have a screen, but this
+      # step never blocks the build: a runner quirk should not hide the .dmg.
+      - name: Open the app for 15 seconds
+        continue-on-error: true
+        run: |
+          export RUSTIUM_DATA_DIR="$RUNNER_TEMP/rustium-data"
+          "dist/Rustium Downloader.app/Contents/MacOS/rustium-downloader" > "$RUNNER_TEMP/app.log" 2>&1 &
+          PID=$!
+          sleep 15
+          screencapture -x "$RUNNER_TEMP/mac-screenshot.png" || true
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "The app was still running after 15 seconds."
+            kill "$PID"
+          else
+            echo "The app exited early. Its output:"
+            cat "$RUNNER_TEMP/app.log"
+            exit 1
+          fi
+
+      - name: Keep the .dmg as a download
         uses: actions/upload-artifact@v4
         with:
-          name: rustium-downloader-macos-arm64
-          path: target/debug/rustium-downloader
+          name: rustium-downloader-macos-dmg
+          path: dist/*.dmg
+          retention-days: 14
+
+      - name: Keep the screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-screenshot
+          path: ${{ runner.temp }}/mac-screenshot.png
+          if-no-files-found: ignore
           retention-days: 14
 
       # The multi-network tests stand in a second network with 127.0.0.2. Windows and Linux
