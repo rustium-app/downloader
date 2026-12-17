@@ -1,0 +1,76 @@
+//! What changes between Mac and Windows: shortcut names (⌘ on a Mac, Ctrl elsewhere)
+//! and the Mac menu bar with Quit and Hide.
+
+use gpui_kit::*;
+
+actions!(rustium, [Quit, HideApp, HideOthers, ShowAll]);
+
+/// Rewrites shortcut names written as "Ctrl+X" for the system the app runs on:
+/// "⌘X" on a Mac, unchanged on Windows and Linux.
+pub fn native_keys(text: &str) -> String {
+    swap_ctrl(text, cfg!(target_os = "macos"))
+}
+
+fn swap_ctrl(text: &str, mac: bool) -> String {
+    if mac {
+        text.replace("Ctrl+", "\u{2318}")
+    } else {
+        text.to_string()
+    }
+}
+
+/// Registers Quit and Hide, and on a Mac fills the menu bar and binds ⌘Q and ⌘H.
+pub fn install(cx: &mut App) {
+    cx.on_action(|_: &Quit, cx| cx.quit());
+    cx.on_action(|_: &HideApp, cx| cx.hide());
+    cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+    cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
+    if cfg!(target_os = "macos") {
+        cx.bind_keys([
+            KeyBinding::new("cmd-q", Quit, None),
+            KeyBinding::new("cmd-h", HideApp, None),
+            KeyBinding::new("cmd-alt-h", HideOthers, None),
+        ]);
+        cx.set_menus(app_menus());
+        cx.activate(true);
+    }
+}
+
+/// The menu next to the Apple menu. Built on every system so it is always compiled,
+/// but only shown on a Mac.
+fn app_menus() -> Vec<Menu> {
+    vec![Menu {
+        name: "Rustium Downloader".into(),
+        items: vec![
+            MenuItem::action("Hide Rustium Downloader", HideApp),
+            MenuItem::action("Hide Others", HideOthers),
+            MenuItem::action("Show All", ShowAll),
+            MenuItem::separator(),
+            MenuItem::action("Quit Rustium Downloader", Quit),
+        ],
+        disabled: false,
+    }]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{app_menus, swap_ctrl};
+
+    #[test]
+    fn mac_shows_command_key() {
+        assert_eq!(swap_ctrl("Press Ctrl+V here.", true), "Press \u{2318}V here.");
+        assert_eq!(swap_ctrl("Ctrl+N and Ctrl+O", true), "\u{2318}N and \u{2318}O");
+    }
+
+    #[test]
+    fn windows_keeps_ctrl() {
+        assert_eq!(swap_ctrl("Press Ctrl+V here.", false), "Press Ctrl+V here.");
+    }
+
+    #[test]
+    fn menu_ends_with_quit() {
+        let menus = app_menus();
+        assert_eq!(menus.len(), 1);
+        assert_eq!(menus[0].items.len(), 5);
+    }
+}

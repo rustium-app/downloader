@@ -87,6 +87,7 @@ fn empty_state(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEleme
             "Copy a link anywhere and press Ctrl+V, or add one by hand.",
         )
     };
+    let body = crate::menus::native_keys(body);
     let dark = t.is_dark();
     let glow = crate::premium::ramp_at(0.5);
     v_flex()

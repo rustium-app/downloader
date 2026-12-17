@@ -194,7 +194,7 @@ pub fn render(app: &RustiumApp, ix: usize, window: &mut Window, cx: &mut Context
         .shadow_lg()
         .child(div().text_xs().text_color(muted).child(format!("{} of {}", ix + 1, STEPS.len())))
         .child(div().text_base().font_semibold().child(crate::icons::with_wordmark(step.title, 15., cx)))
-        .child(div().text_sm().text_color(muted).child(step.body))
+        .child(div().text_sm().text_color(muted).child(crate::menus::native_keys(step.body)))
         .child(buttons(ix, cx));
     let card = match hole {
         // A tall part (the sidebar, the list): beside it if there is room,

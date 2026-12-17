@@ -48,7 +48,7 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                             .text_sm()
                             .text_color(muted)
                             .text_center()
-                            .child("Open this address in the browser on your TV, phone or laptop. They need to be on the same Wi-Fi as this PC."),
+                            .child("Open this address in the browser on your TV, phone or laptop. They need to be on the same Wi-Fi as this computer."),
                     )
                     .child(address_row(url.clone(), cx))
                     .child(div().text_sm().child(summary.clone())),

@@ -1,4 +1,4 @@
-//! Rustium Downloader: a fast download manager for Windows, written in Rust.
+//! Rustium Downloader: a fast download manager for Mac and Windows, written in Rust.
 
 // A windowed app: no black console window opens alongside it.
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -13,6 +13,7 @@ mod icons;
 mod format;
 mod limits;
 mod list;
+mod menus;
 mod open_torrent;
 // palette.rs imports from `gpui`; GPUI comes to this app through gpui-kit.
 extern crate gpui_kit as gpui;
@@ -113,6 +114,7 @@ fn main() {
             thumbs::init(&data_dir, cx);
             theme::install(None, cx);
             app::bind_keys(cx);
+            menus::install(cx);
             // Closing the last window quits, which also stops the engine.
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {

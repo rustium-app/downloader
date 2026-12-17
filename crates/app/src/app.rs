@@ -19,13 +19,14 @@ actions!(rustium, [PasteLink, NewDownload, OpenTorrent, ToggleTheme, PauseAll, R
 
 pub const CONTEXT: &str = "RustiumDownloader";
 
+/// "secondary" is ⌘ on a Mac and Ctrl elsewhere.
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new("ctrl-v", PasteLink, Some(CONTEXT)),
-        KeyBinding::new("ctrl-n", NewDownload, Some(CONTEXT)),
-        KeyBinding::new("ctrl-o", OpenTorrent, Some(CONTEXT)),
-        KeyBinding::new("ctrl-shift-l", ToggleTheme, Some(CONTEXT)),
-        KeyBinding::new("ctrl-f", FocusSearch, Some(CONTEXT)),
+        KeyBinding::new("secondary-v", PasteLink, Some(CONTEXT)),
+        KeyBinding::new("secondary-n", NewDownload, Some(CONTEXT)),
+        KeyBinding::new("secondary-o", OpenTorrent, Some(CONTEXT)),
+        KeyBinding::new("secondary-shift-l", ToggleTheme, Some(CONTEXT)),
+        KeyBinding::new("secondary-f", FocusSearch, Some(CONTEXT)),
     ]);
 }
 
@@ -318,7 +319,7 @@ impl RustiumApp {
             .collect();
         if links.is_empty() {
             window.push_notification(
-                Notification::info("Copy a download link, then press Ctrl+V here.")
+                Notification::info(crate::menus::native_keys("Copy a download link, then press Ctrl+V here."))
                     .title("No link on the clipboard"),
                 cx,
             );

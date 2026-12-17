@@ -21,7 +21,7 @@ pub fn open(id: DownloadId, name: String, window: &mut Window, cx: &mut Context<
                 true
             })
             .child(div().text_sm().text_color(muted).child(format!(
-                "\"{name}\" will be deleted from this PC and taken off the list. This can't be undone."
+                "\"{name}\" will be deleted from this computer and taken off the list. This can't be undone."
             )))
             .footer(
                 DialogFooter::new()

@@ -61,7 +61,7 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                         Button::new("open-torrent")
                             .ghost()
                             .child(icons::with_label(Glyph::Magnet, "Open .torrent file", cx))
-                            .tooltip("Choose .torrent files on this PC (Ctrl+O)")
+                            .tooltip(crate::menus::native_keys("Choose .torrent files on this computer (Ctrl+O)"))
                             .on_click({
                                 let view = view.clone();
                                 move |_, window, cx| {
