@@ -57,7 +57,9 @@ pub enum Link {
     NotInstalled,
     /// Installed, but the extension is missing or cannot reach the app.
     NotConnected,
-    /// The extension talks to the app.
+    /// The extension talks to the app (reported once the integrations
+    /// branch fills `status`).
+    #[allow(dead_code)]
     Connected,
 }
 

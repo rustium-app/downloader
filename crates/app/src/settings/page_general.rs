@@ -1,7 +1,7 @@
 //! Settings > General: starting with the computer, closing to the tray,
 //! notifications and the language.
 
-use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::button::Button;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::Sizable as _;
 use gpui_kit::*;
@@ -42,7 +42,13 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
                 cx,
             )),
         )
-        .child(card(Some("Language"), cx).child(row(true, "Language", None, language_picker(&g.language), cx)))
+        .child(card(None, cx).child(row(
+            true,
+            "Language",
+            Some("The words in the app".into()),
+            language_picker(&g.language),
+            cx,
+        )))
         .into_any_element()
 }
 
@@ -58,6 +64,7 @@ fn language_picker(current: &str) -> impl IntoElement {
         .outline()
         .xsmall()
         .label(language::label(&current))
+        .dropdown_caret(true)
         .dropdown_menu(move |mut menu, _, _| {
             let choices = std::iter::once((SYSTEM, language::label(SYSTEM))).chain(LANGUAGES.iter().map(|l| (l.code, l.name.to_string())));
             for (code, name) in choices {

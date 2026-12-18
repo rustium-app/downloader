@@ -146,13 +146,12 @@ pub fn choices<T: Copy + PartialEq + 'static>(
     }))
 }
 
-/// A number with a minus and a plus button, kept within `min..=max`.
+/// A number with a minus and a plus button that step by one, kept within `min..=max`.
 pub fn stepper(
     id: &'static str,
     value: u64,
     min: u64,
     max: u64,
-    step: u64,
     shown: impl Into<SharedString>,
     on_change: impl Fn(u64, &mut Window, &mut App) + 'static,
     cx: &App,
@@ -176,7 +175,7 @@ pub fn stepper(
         .gap(px(2.))
         .rounded(px(8.))
         .bg(if dark { white().opacity(0.05) } else { black().opacity(0.045) })
-        .child(button("-", "\u{2212}", value.saturating_sub(step).max(min), value > min))
+        .child(button("-", "\u{2212}", value.saturating_sub(1).max(min), value > min))
         .child(
             div()
                 .min_w(px(44.))
@@ -186,7 +185,7 @@ pub fn stepper(
                 .font_features(crate::premium::tabular())
                 .child(shown.into()),
         )
-        .child(button("+", "+", (value + step).min(max), value < max))
+        .child(button("+", "+", (value + 1).min(max), value < max))
 }
 
 /// A folder: where it is, and buttons to choose another, open it, or (for a
@@ -236,8 +235,11 @@ pub fn folder_control(
         })
 }
 
+/// What runs once a folder is picked (None: the picker was closed).
+type OnPicked = std::rc::Rc<dyn Fn(Option<PathBuf>, &mut Window, &mut App)>;
+
 /// Asks the system for a folder, then hands it over.
-fn pick_folder(done: std::rc::Rc<dyn Fn(Option<PathBuf>, &mut Window, &mut App)>, window: &mut Window, cx: &mut App) {
+fn pick_folder(done: OnPicked, window: &mut Window, cx: &mut App) {
     let paths = cx.prompt_for_paths(PathPromptOptions {
         files: false,
         directories: true,

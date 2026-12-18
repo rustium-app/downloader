@@ -2,7 +2,7 @@
 //! peers, DHT, sharing back) and TV and phone (the name and port of home
 //! sharing, and what sharing on Wi-Fi means).
 
-use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::button::Button;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -81,7 +81,7 @@ pub fn torrents(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setting
         false,
         "Port",
         Some(later.into()),
-        stepper("torrent-port", u64::from(t.port), 1024, 65535, 1, t.port.to_string(), |n, _, cx| {
+        stepper("torrent-port", u64::from(t.port), 1024, 65535, t.port.to_string(), |n, _, cx| {
             update(cx, |p| p.torrents.port = n as u16)
         }, cx),
         cx,
@@ -159,7 +159,7 @@ pub fn sharing(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setti
                     false,
                     "Port",
                     Some("If it is taken, Rustium tries the next few".into()),
-                    stepper("share-port", u64::from(s.port), 1024, 65535, 1, s.port.to_string(), |n, _, cx| {
+                    stepper("share-port", u64::from(s.port), 1024, 65535, s.port.to_string(), |n, _, cx| {
                         update(cx, |p| p.sharing.port = n as u16)
                     }, cx),
                     cx,

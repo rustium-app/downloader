@@ -11,7 +11,8 @@ use crate::theme;
 
 pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWindow>) -> AnyElement {
     let d = prefs::get(cx).downloads.clone();
-    let main = d.main_folder();
+    // The folder the engine really uses (a test run has its own).
+    let main = cx.global::<prefs::Store>().engine.folders().default;
     let mut folders = card(Some("Where files go"), cx).child(row(
         true,
         "Main folder",
@@ -41,7 +42,7 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
                     true,
                     "Downloads at once",
                     Some("The rest wait their turn in the queue".into()),
-                    stepper("max-active", d.max_active as u64, 1, 10, 1, d.max_active.to_string(), |n, _, cx| {
+                    stepper("max-active", d.max_active as u64, 1, 10, d.max_active.to_string(), |n, _, cx| {
                         update(cx, |p| p.downloads.max_active = n as usize)
                     }, cx),
                     cx,
@@ -50,7 +51,7 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
                     false,
                     "Connections per network",
                     Some("Each web download opens this many on every network that is on".into()),
-                    stepper("connections", connections, 1, 16, 1, connections.to_string(), |n, _, cx| {
+                    stepper("connections", connections, 1, 16, connections.to_string(), |n, _, cx| {
                         update(cx, |p| p.downloads.connections = n as usize)
                     }, cx),
                     cx,
@@ -59,7 +60,7 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
                     false,
                     "Retries",
                     Some("How often a broken connection tries again before it gives up".into()),
-                    stepper("retries", u64::from(d.retries), 1, 20, 1, d.retries.to_string(), |n, _, cx| {
+                    stepper("retries", u64::from(d.retries), 1, 20, d.retries.to_string(), |n, _, cx| {
                         update(cx, |p| p.downloads.retries = n as u32)
                     }, cx),
                     cx,
@@ -80,7 +81,8 @@ pub fn video(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWi
 
     let p = prefs::get(cx);
     let v = p.video.clone();
-    let fallback = p.downloads.kind_folder(FileKind::Video).cloned().unwrap_or_else(|| p.downloads.main_folder());
+    let main = cx.global::<prefs::Store>().engine.folders().default;
+    let fallback = p.downloads.kind_folder(FileKind::Video).cloned().unwrap_or(main);
     let folder = v.folder.clone().unwrap_or(fallback);
     let options: Vec<(Quality, SharedString)> = Quality::ALL.iter().map(|q| (*q, q.label().into())).collect();
     v_flex_page()

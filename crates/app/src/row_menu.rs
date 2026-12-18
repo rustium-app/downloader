@@ -26,13 +26,21 @@ const GAP: f32 = 4.;
 /// column only takes one-colour icons, so the row keeps that column empty
 /// and draws its icon into it; the words line up with the submenus' words.
 fn item(label: impl Into<SharedString>, glyph: Glyph, danger: bool) -> PopupMenuItem {
+    keyed(label, glyph, danger, None)
+}
+
+/// A menu row that also shows its shortcut at the right (settings branch).
+fn keyed(label: impl Into<SharedString>, glyph: Glyph, danger: bool, key: Option<crate::shortcuts::Id>) -> PopupMenuItem {
     let label = label.into();
+    let key = key.map(crate::shortcuts::key);
     PopupMenuItem::element(move |_, cx| {
-        let red = cx.theme().danger;
+        let (red, muted) = (cx.theme().danger, cx.theme().muted_foreground);
         h_flex()
+            .w_full()
             .gap(px(GAP))
             .child(icons::sized(glyph, SLOT, cx).ml(px(-(SLOT + GAP))))
-            .child(div().when(danger, |this| this.text_color(red)).child(label.clone()))
+            .child(div().flex_1().when(danger, |this| this.text_color(red)).child(label.clone()))
+            .when_some(key.clone(), |this, key| this.child(div().pl(px(16.)).text_xs().text_color(muted).child(key)))
     })
     .icon(Icon::empty().size(px(SLOT)))
 }
@@ -44,8 +52,19 @@ fn entry(
     app: &AppRef,
     f: impl Fn(&mut RustiumApp, &mut Window, &mut Context<RustiumApp>) + 'static,
 ) -> PopupMenuItem {
+    entry_keyed(label, glyph, None, app, f)
+}
+
+/// `entry` with its shortcut shown (settings branch).
+fn entry_keyed(
+    label: impl Into<SharedString>,
+    glyph: Glyph,
+    key: Option<crate::shortcuts::Id>,
+    app: &AppRef,
+    f: impl Fn(&mut RustiumApp, &mut Window, &mut Context<RustiumApp>) + 'static,
+) -> PopupMenuItem {
     let app = app.clone();
-    item(label, glyph, false).on_click(move |_, window, cx| {
+    keyed(label, glyph, false, key).on_click(move |_, window, cx| {
         let _ = app.update(cx, |this, cx| f(this, window, cx));
     })
 }
@@ -68,14 +87,14 @@ pub fn build(
     // Start and stop.
     if done {
         let path = d.path.clone();
-        menu = menu.item(item("Open", Glyph::Open, false).on_click(move |_, _, cx| {
+        menu = menu.item(keyed("Open", Glyph::Open, false, Some(crate::shortcuts::Id::Open)).on_click(move |_, _, cx| {
             cx.open_with_system(&path);
-        }).action(Box::new(crate::shortcuts::OpenSelected)));
+        }));
     } else if running || d.state == DownloadState::Queued {
-        menu = menu.item(entry("Pause", Glyph::Pause, app, move |this, _, cx| this.pause(id, cx)).action(Box::new(crate::shortcuts::ToggleSelected)));
+        menu = menu.item(entry_keyed("Pause", Glyph::Pause, Some(crate::shortcuts::Id::Toggle), app, move |this, _, cx| this.pause(id, cx)));
     } else {
         let (label, icon) = if failed { ("Try again", Glyph::Retry) } else { ("Resume", Glyph::Play) };
-        menu = menu.item(entry(label, icon, app, move |this, _, cx| this.resume(id, cx)).action(Box::new(crate::shortcuts::ToggleSelected)));
+        menu = menu.item(entry_keyed(label, icon, Some(crate::shortcuts::Id::Toggle), app, move |this, _, cx| this.resume(id, cx)));
     }
     if !done && !running {
         menu = menu.item(entry("Force start", Glyph::Force, app, move |this, _, cx| this.force_start(id, cx)));
@@ -105,9 +124,9 @@ pub fn build(
     // The file and its link.
     menu = menu.separator();
     let (file, folder) = (d.path.clone(), d.path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
-    menu = menu.item(item("Show in folder", Glyph::Folder, false).on_click(move |_, _, cx| {
+    menu = menu.item(keyed("Show in folder", Glyph::Folder, false, Some(crate::shortcuts::Id::Reveal)).on_click(move |_, _, cx| {
         cx.reveal_path(if file.exists() { &file } else { &folder });
-    }).action(Box::new(crate::shortcuts::RevealSelected)));
+    }));
     let copy = if torrent { "Copy magnet link" } else { "Copy link" };
     menu = menu.item(entry(copy, Glyph::Link, app, move |this, window, cx| this.copy_link(id, window, cx)));
     menu = menu.item(entry("Details", Glyph::Info, app, move |this, _, cx| this.show_details(id, cx)));
@@ -115,7 +134,7 @@ pub fn build(
     // Removing.
     menu = menu.separator();
     if done {
-        menu = menu.item(entry("Remove from list", Glyph::Close, app, move |this, _, cx| this.remove(id, false, cx)).action(Box::new(crate::shortcuts::RemoveSelected)));
+        menu = menu.item(entry_keyed("Remove from list", Glyph::Close, Some(crate::shortcuts::Id::Remove), app, move |this, _, cx| this.remove(id, false, cx)));
         let name = d.file_name.clone();
         let app = app.clone();
         menu = menu.item(item("Remove and delete the file", Glyph::Trash, true).on_click(move |_, window, cx| {
@@ -123,9 +142,9 @@ pub fn build(
         }));
     } else {
         let app = app.clone();
-        menu = menu.item(item("Remove", Glyph::Trash, true).on_click(move |_, _, cx| {
+        menu = menu.item(keyed("Remove", Glyph::Trash, true, Some(crate::shortcuts::Id::Remove)).on_click(move |_, _, cx| {
             let _ = app.update(cx, |this, cx| this.remove(id, false, cx));
-        }).action(Box::new(crate::shortcuts::RemoveSelected)));
+        }));
     }
     menu
 }

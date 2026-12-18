@@ -18,7 +18,7 @@ pub const PAGES: &[HelpPage] = &[
         line: "Links, pasted links and dropped files",
         glyph: Glyph::Plus,
         steps: &[
-            "Copy a download link anywhere, then press Ctrl+V in Rustium. It starts at once.",
+            "Copy a download link anywhere, then press Ctrl+V in the app. It starts at once.",
             "Or press the + tile (Ctrl+N), paste the link and press Download.",
             "Drop .torrent files onto the window, or open them with Ctrl+O.",
             "Finished files land in your Downloads folder. Settings > Downloads can give each kind a folder of its own.",

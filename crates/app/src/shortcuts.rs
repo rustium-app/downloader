@@ -369,7 +369,7 @@ pub const ADD_DIALOG: &str = "RustiumAddDialog";
 /// has the keyboard; Settings and Ctrl+/ also work from the Settings window.
 pub fn bind(cx: &mut App) {
     let context = KeyBindingContextPredicate::parse(CONTEXT).ok().map(std::rc::Rc::new);
-    let bindings: Vec<KeyBinding> = ALL
+    let bindings: Vec<KeyBinding> = crate::app::SHORTCUTS
         .iter()
         .filter(|s| s.bound)
         .filter_map(|s| action(s.id).map(|a| KeyBinding::load(s.native(), a, context.clone(), false, None, cx)))
@@ -424,7 +424,8 @@ pub fn hovered_row() -> Option<DownloadId> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    // Named imports: a glob would bring in gpui's own `test` macro.
+    use super::{action, display, key, Id, ALL};
 
     #[test]
     fn keys_read_well_on_windows() {

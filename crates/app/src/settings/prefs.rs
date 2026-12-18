@@ -10,7 +10,7 @@ use rustium_engine::{Engine, EngineConfig, FileKind, Folders};
 
 pub const FILE_NAME: &str = "settings.json";
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
     pub general: General,
@@ -77,6 +77,8 @@ pub enum Quality {
     AudioOnly,
 }
 
+// Only the Video sites page lists the qualities; store editions build without it.
+#[cfg_attr(not(feature = "video-sites"), allow(dead_code))]
 impl Quality {
     pub const ALL: [Quality; 5] = [Quality::Best, Quality::P1080, Quality::P720, Quality::P480, Quality::AudioOnly];
 
@@ -118,20 +120,6 @@ pub struct Updates {
     pub automatic: bool,
     /// Unix seconds of the last check (0: never).
     pub last_check: u64,
-}
-
-impl Default for Prefs {
-    fn default() -> Self {
-        Prefs {
-            general: General::default(),
-            downloads: Downloads::default(),
-            networks: Networks::default(),
-            video: Video::default(),
-            torrents: Torrents::default(),
-            sharing: Sharing::default(),
-            updates: Updates::default(),
-        }
-    }
 }
 
 impl Default for General {
@@ -362,7 +350,10 @@ pub fn update(cx: &mut App, change: impl FnOnce(&mut Prefs)) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    // Named imports: a glob would bring in gpui's own `test` macro.
+    use super::{Downloads, Prefs, Quality};
+    use std::path::{Path, PathBuf};
+    use rustium_engine::FileKind;
 
     #[test]
     fn saves_and_loads_the_same() {

@@ -195,7 +195,7 @@ pub fn open(app: &mut RustiumApp, section: Option<Section>, window: &mut Window,
     });
     cx.spawn(async move |_, cx| {
         if let Ok((handle, view)) = task.await {
-            cx.update(|cx| cx.set_global(Open(Some((handle, view.downgrade()))))).ok();
+            cx.update(|cx| cx.set_global(Open(Some((handle, view.downgrade())))));
         }
     })
     .detach();
