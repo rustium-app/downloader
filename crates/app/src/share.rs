@@ -30,6 +30,8 @@ pub fn ensure_server(app: &mut RustiumApp) -> anyhow::Result<CastServer> {
     };
     // The TV identity lives with the app's own data, so it survives restarts.
     config.uuid_file = Some(rustium_engine::EngineConfig::default().data_dir.join("cast-uuid.txt"));
+    // Settings > TV and phone: the name TVs see and the port (settings branch).
+    crate::settings::prefs::fill_cast(&mut config);
     let server = CastServer::start(config)?;
     app.cast = Some(server.clone());
     Ok(server)
@@ -95,6 +97,7 @@ pub fn show_address(
                                                 // On a filled button the icon stays a plain dark line.
                                                 .icon(IconName::Play)
                                                 .label("Play on TV")
+                                                .tooltip(format!("Play it on {}", r.name))
                                                 .on_click(move |_, window, cx| {
                                                     let server = server.clone();
                                                     let rid = rid.clone();

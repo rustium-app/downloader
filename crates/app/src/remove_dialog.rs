@@ -26,8 +26,8 @@ pub fn open(id: DownloadId, name: String, window: &mut Window, cx: &mut Context<
             .footer(
                 DialogFooter::new()
                     .gap_2()
-                    .child(DialogClose::new().child(Button::new("keep").outline().label("Keep the file")))
-                    .child(DialogAction::new().child(Button::new("delete").danger().label("Delete"))),
+                    .child(DialogClose::new().child(Button::new("keep").outline().label("Keep the file").tooltip_with_action("Keep the file", &gpui_kit::base::actions::Cancel, Some("Dialog"))))
+                    .child(DialogAction::new().child(Button::new("delete").danger().label("Delete").tooltip_with_action("Delete the file", &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
             )
     });
 }

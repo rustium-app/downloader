@@ -11,6 +11,8 @@ mod download;
 mod engine;
 mod limit;
 mod net;
+// Settings the app changes while running (settings branch).
+mod prefs;
 mod snapshot;
 mod speed;
 mod state;
@@ -20,6 +22,7 @@ pub mod types;
 
 pub use config::EngineConfig;
 pub use engine::Engine;
+pub use prefs::{DEFAULT_RETRIES, Folders};
 pub use types::*;
 
 /// Whether `RUSTIUM_DEBUG` is set: connection and error events then go to stderr.

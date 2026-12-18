@@ -115,7 +115,7 @@ fn header(d: &DownloadSnapshot, torrent: bool, tab: DetailsTab, cx: &mut Context
                             .small()
                             .outline()
                             .child(icons::with_label(Glyph::Tv, if photo { "Stream photos" } else { "Stream" }, cx))
-                            .tooltip("Watch on your TV or phone over Wi-Fi")
+                            .tooltip_with_action("Watch on your TV or phone over Wi-Fi", &crate::shortcuts::StreamSelected, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 if photo {
                                     stream_picker::begin(this, Some(id), cx);
@@ -137,7 +137,7 @@ fn header(d: &DownloadSnapshot, torrent: bool, tab: DetailsTab, cx: &mut Context
                 )
                 .child(
                     icons::icon_button("close-details", Glyph::Close, cx)
-                        .tooltip("Close details")
+                        .tooltip_with_action("Close details", &crate::shortcuts::Back, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, _, cx| this.close_details(cx))),
                 ),
         )
@@ -158,6 +158,13 @@ fn tab_pill(label: &'static str, tab: DetailsTab, current: DetailsTab, cx: &mut 
         .when(selected, |this| this.bg(on_bg).font_medium())
         .when(!selected, |this| this.hover(|s| s.bg(hover_bg)))
         .on_click(cx.listener(move |this, _, _, cx| this.set_details_tab(tab, cx)))
+        // Settings branch: each tab's name and key.
+        .tooltip(crate::shortcuts::labelled(label, match tab {
+            DetailsTab::Overview => crate::shortcuts::Id::TabOverview,
+            DetailsTab::Flow => crate::shortcuts::Id::TabFlow,
+            DetailsTab::Files => crate::shortcuts::Id::TabFiles,
+            DetailsTab::Trackers => crate::shortcuts::Id::TabTrackers,
+        }))
         .child(label)
 }
 

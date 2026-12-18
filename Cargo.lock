@@ -6948,6 +6948,8 @@ dependencies = [
  "image",
  "qrcode",
  "raw-window-handle",
+ "serde",
+ "serde_json",
  "rustium-cast",
  "rustium-engine",
  "windows-sys 0.61.2",

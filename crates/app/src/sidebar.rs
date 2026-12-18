@@ -55,8 +55,17 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
         list = list.child(filter_row(app, Filter::Kind(kind), theme::kind_icon(kind), cx));
     }
     list = list.child(heading("Networks", cx));
-    for net in &app.networks {
-        list = list.child(network_row(net.id.clone(), net.name.clone(), net.kind, net.enabled, net.speed_bps, cx));
+    for (ix, net) in app.networks.iter().enumerate() {
+        let row = network_row(net.id.clone(), net.name.clone(), net.kind, net.enabled, net.speed_bps, cx);
+        // Settings branch: Ctrl+Alt+1 to 5 switch the first five networks.
+        let row = match ix {
+            0..5 => row.tooltip(crate::shortcuts::labelled(
+                format!("Use {} for downloads", net.name),
+                crate::shortcuts::Id::Network(ix as u8 + 1),
+            )),
+            _ => row,
+        };
+        list = list.child(row);
     }
     tour::mark(div().h_full().flex_shrink_0().child(list), Target::Sidebar, &targets)
 }
@@ -102,6 +111,7 @@ fn row(id: impl Into<ElementId>, glyph: Glyph, label: impl Into<SharedString>, a
 
 fn dashboard_row(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
     row("dashboard-item", Glyph::Dashboard, "Dashboard", app.on_dashboard(), cx)
+        .tooltip(crate::shortcuts::tooltip(crate::shortcuts::Id::Dashboard))
         .cursor_pointer()
         .on_click(cx.listener(|this, _, _, cx| this.open_dashboard(cx)))
 }
@@ -117,6 +127,18 @@ fn filter_row(app: &RustiumApp, filter: Filter, glyph: Glyph, cx: &mut Context<R
     };
     let active = app.filter == filter && !app.on_dashboard();
     row(SharedString::from(id), glyph, filter.title(), active, cx)
+        // Settings branch: Ctrl+1 to Ctrl+9 pick the rows.
+        .tooltip(crate::shortcuts::labelled(filter.title(), match filter {
+            Filter::All => crate::shortcuts::Id::All,
+            Filter::Active => crate::shortcuts::Id::Active,
+            Filter::Completed => crate::shortcuts::Id::Completed,
+            Filter::Kind(FileKind::Video) => crate::shortcuts::Id::Videos,
+            Filter::Kind(FileKind::Music) => crate::shortcuts::Id::Music,
+            Filter::Kind(FileKind::Document) => crate::shortcuts::Id::Documents,
+            Filter::Kind(FileKind::Archive) => crate::shortcuts::Id::Archives,
+            Filter::Kind(FileKind::Program) => crate::shortcuts::Id::Programs,
+            Filter::Kind(_) => crate::shortcuts::Id::Images,
+        }))
         .cursor_pointer()
         .on_click(cx.listener(move |this, _, _, cx| this.set_filter(filter, cx)))
         .when(count > 0, |this| this.child(div().text_xs().text_color(muted).child(count.to_string())))

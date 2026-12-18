@@ -116,7 +116,7 @@ pub fn start(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     cx.notify();
 }
 
-fn go(app: &mut RustiumApp, step: usize, cx: &mut Context<RustiumApp>) {
+pub fn go(app: &mut RustiumApp, step: usize, cx: &mut Context<RustiumApp>) {
     if step >= STEPS.len() {
         finish(app, cx);
     } else {
@@ -235,6 +235,7 @@ fn buttons(ix: usize, cx: &mut Context<RustiumApp>) -> impl IntoElement {
                 .ghost()
                 .small()
                 .label(if ix == 0 { "Not now" } else { "Skip tour" })
+                .tooltip_with_action(if ix == 0 { "Not now" } else { "Skip tour" }, &crate::shortcuts::Back, Some(crate::app::CONTEXT))
                 .on_click(cx.listener(|this, _, _, cx| finish(this, cx))),
         )
         .child(
@@ -246,6 +247,7 @@ fn buttons(ix: usize, cx: &mut Context<RustiumApp>) -> impl IntoElement {
                             .outline()
                             .small()
                             .label("Back")
+                            .tooltip_with_action("Back", &crate::shortcuts::TourBack, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(move |this, _, _, cx| go(this, ix - 1, cx))),
                     )
                 })
@@ -254,6 +256,7 @@ fn buttons(ix: usize, cx: &mut Context<RustiumApp>) -> impl IntoElement {
                         .primary()
                         .small()
                         .label(next_label)
+                        .tooltip_with_action(next_label, &crate::shortcuts::TourNext, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(move |this, _, _, cx| go(this, ix + 1, cx))),
                 ),
         )

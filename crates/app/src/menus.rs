@@ -72,9 +72,9 @@ mod tests {
     #[test]
     fn every_shortcut_parses() {
         let mut all: Vec<&'static str> = vec!["cmd-q", "cmd-h", "cmd-alt-h"];
-        for (mac, other) in crate::app::SHORTCUTS {
-            all.push(mac);
-            all.push(other);
+        for s in crate::app::SHORTCUTS {
+            all.push(s.mac);
+            all.push(s.other);
         }
         for keys in all {
             assert!(gpui_kit::Keystroke::parse(keys).is_ok(), "{keys} does not parse");

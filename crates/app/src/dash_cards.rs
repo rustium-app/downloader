@@ -125,6 +125,11 @@ pub fn history(app: &RustiumApp, unix: u64, ink: Ink, cx: &mut Context<RustiumAp
             .when(on, |d| d.bg(surface).font_medium())
             .when(!on, |d| d.hover(move |s| s.bg(surface.opacity(0.5))))
             .child(name)
+            // Settings branch: the range's key.
+            .tooltip(crate::shortcuts::labelled(
+                format!("Last {name}"),
+                if choice == Range::Hours { crate::shortcuts::Id::Range24h } else { crate::shortcuts::Id::Range7d },
+            ))
             .on_click(cx.listener(move |app, _, _, cx| {
                 app.dash.range = choice;
                 cx.notify();

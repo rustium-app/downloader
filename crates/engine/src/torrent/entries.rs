@@ -60,7 +60,7 @@ impl Shared {
                 bail!("This torrent is already in the download list");
             }
             let id = DownloadId(list.next_id);
-            let path = self.config.download_dir.join(&name);
+            let path = self.live.folder_for(&name).join(&name);
             let mut entry = Entry::new(id, url, name, path);
             entry.source = Source::Torrent;
             entry.info_hash = Some(hash);
@@ -123,7 +123,7 @@ impl Shared {
                     .map(|e| e.path.clone())
                     .collect();
                 let free = |p: &Path| naming::free_on_disk(p) && !reserved.iter().any(|r| r == p);
-                let dir = &self.config.download_dir;
+                let dir = &self.live.folder_for(&name);
                 let path = if meta.multi {
                     naming::unique_folder(dir, &name, free)
                 } else {

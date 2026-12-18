@@ -70,12 +70,12 @@ pub fn build(
         let path = d.path.clone();
         menu = menu.item(item("Open", Glyph::Open, false).on_click(move |_, _, cx| {
             cx.open_with_system(&path);
-        }));
+        }).action(Box::new(crate::shortcuts::OpenSelected)));
     } else if running || d.state == DownloadState::Queued {
-        menu = menu.item(entry("Pause", Glyph::Pause, app, move |this, _, cx| this.pause(id, cx)));
+        menu = menu.item(entry("Pause", Glyph::Pause, app, move |this, _, cx| this.pause(id, cx)).action(Box::new(crate::shortcuts::ToggleSelected)));
     } else {
         let (label, icon) = if failed { ("Try again", Glyph::Retry) } else { ("Resume", Glyph::Play) };
-        menu = menu.item(entry(label, icon, app, move |this, _, cx| this.resume(id, cx)));
+        menu = menu.item(entry(label, icon, app, move |this, _, cx| this.resume(id, cx)).action(Box::new(crate::shortcuts::ToggleSelected)));
     }
     if !done && !running {
         menu = menu.item(entry("Force start", Glyph::Force, app, move |this, _, cx| this.force_start(id, cx)));
@@ -107,7 +107,7 @@ pub fn build(
     let (file, folder) = (d.path.clone(), d.path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
     menu = menu.item(item("Show in folder", Glyph::Folder, false).on_click(move |_, _, cx| {
         cx.reveal_path(if file.exists() { &file } else { &folder });
-    }));
+    }).action(Box::new(crate::shortcuts::RevealSelected)));
     let copy = if torrent { "Copy magnet link" } else { "Copy link" };
     menu = menu.item(entry(copy, Glyph::Link, app, move |this, window, cx| this.copy_link(id, window, cx)));
     menu = menu.item(entry("Details", Glyph::Info, app, move |this, _, cx| this.show_details(id, cx)));
@@ -115,7 +115,7 @@ pub fn build(
     // Removing.
     menu = menu.separator();
     if done {
-        menu = menu.item(entry("Remove from list", Glyph::Close, app, move |this, _, cx| this.remove(id, false, cx)));
+        menu = menu.item(entry("Remove from list", Glyph::Close, app, move |this, _, cx| this.remove(id, false, cx)).action(Box::new(crate::shortcuts::RemoveSelected)));
         let name = d.file_name.clone();
         let app = app.clone();
         menu = menu.item(item("Remove and delete the file", Glyph::Trash, true).on_click(move |_, window, cx| {
@@ -125,7 +125,7 @@ pub fn build(
         let app = app.clone();
         menu = menu.item(item("Remove", Glyph::Trash, true).on_click(move |_, _, cx| {
             let _ = app.update(cx, |this, cx| this.remove(id, false, cx));
-        }));
+        }).action(Box::new(crate::shortcuts::RemoveSelected)));
     }
     menu
 }

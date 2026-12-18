@@ -12,4 +12,42 @@ fn main() {
             .manifest_optional()
             .expect("the app icon could not be built into the exe");
     }
+    about_stamp();
+}
+
+// ---- Settings branch: the build date and commit shown in Settings > About ----
+
+/// Sets RUSTIUM_BUILD_DATE (UTC, "2026-12-18") and RUSTIUM_COMMIT (short git
+/// hash, empty when git is not available). A release build may pass its own
+/// RUSTIUM_COMMIT in the environment.
+fn about_stamp() {
+    println!("cargo:rerun-if-env-changed=RUSTIUM_COMMIT");
+    let git = |args: &[&str]| -> Option<String> {
+        let out = std::process::Command::new("git").args(args).output().ok()?;
+        out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+    };
+    let commit = std::env::var("RUSTIUM_COMMIT").ok().or_else(|| git(&["rev-parse", "--short=8", "HEAD"])).unwrap_or_default();
+    // A new commit writes the branch's log, which runs this again.
+    if let Some(dir) = git(&["rev-parse", "--absolute-git-dir"]) {
+        println!("cargo:rerun-if-changed={dir}/logs/HEAD");
+        println!("cargo:rerun-if-changed={dir}/HEAD");
+    }
+    println!("cargo:rustc-env=RUSTIUM_COMMIT={commit}");
+    println!("cargo:rustc-env=RUSTIUM_BUILD_DATE={}", today_utc());
+}
+
+/// Today's date in UTC as YYYY-MM-DD, without a date library.
+fn today_utc() -> String {
+    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    // Days since 1970-01-01 to a civil date (Howard Hinnant's algorithm).
+    let z = (secs / 86_400) as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
 }

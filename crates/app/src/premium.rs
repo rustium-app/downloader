@@ -203,6 +203,24 @@ mod caption {
             }
         }
 
+        fn label(self) -> &'static str {
+            match self {
+                Kind::Min => "Minimise",
+                Kind::Max => "Maximise",
+                Kind::Restore => "Restore",
+                Kind::Close => "Close",
+            }
+        }
+
+        fn key(self) -> crate::shortcuts::Id {
+            use crate::shortcuts::Id;
+            match self {
+                Kind::Min | Kind::Restore => Id::WinMinimise,
+                Kind::Max => Id::WinMaximise,
+                Kind::Close => Id::WinClose,
+            }
+        }
+
         /// Windows handles the click itself, and shows Snap Layouts over
         /// the maximise button.
         fn area(self) -> WindowControlArea {
@@ -267,6 +285,8 @@ mod caption {
             .hover(move |s| s.bg(hover_bg).text_color(hover_fg))
             .active(move |s| s.bg(press_bg).text_color(press_fg))
             .window_control_area(kind.area())
+            // Settings branch: the button's name and Windows' own key for it.
+            .tooltip(crate::shortcuts::labelled(kind.label(), kind.key()))
             .child(kind.glyph())
     }
 }

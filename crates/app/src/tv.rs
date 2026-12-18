@@ -61,6 +61,7 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                             .outline()
                             .danger()
                             .label("Stop sharing")
+                            .tooltip("Stop sharing on your Wi-Fi")
                             .on_click(move |_, window, cx| {
                                 stop_view.update(cx, |this, cx| this.stop_sharing(cx));
                                 window.close_dialog(cx);
@@ -70,12 +71,13 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                         Button::new("choose-files")
                             .outline()
                             .label("Choose files")
+                            .tooltip("Pick what to share")
                             .on_click(move |_, window, cx| {
                                 window.close_dialog(cx);
                                 pick_view.update(cx, |this, cx| stream_picker::begin(this, None, cx));
                             }),
                     )
-                    .child(DialogClose::new().child(Button::new("done").primary().label("Done"))),
+                    .child(DialogClose::new().child(Button::new("done").primary().label("Done").tooltip_with_action("Done", &gpui_kit::base::actions::Cancel, Some("Dialog")))),
             )
     });
 }
