@@ -1,11 +1,13 @@
-//! Lists the machine's network adapters (Windows: GetAdaptersAddresses).
+//! Lists the machine's network adapters (Windows: GetAdaptersAddresses; macOS: getifaddrs,
+//! the routing table and System Configuration, in adapters_mac.rs).
 
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 /// One adapter as the OS reports it, before any filtering.
 #[derive(Debug, Clone)]
 pub(crate) struct RawAdapter {
-    /// Adapter GUID, for example "{8D2B...}". Stable across reboots and replugs of the same device.
+    /// Adapter GUID, for example "{8D2B...}" (macOS: the BSD name, "en0"). Stable across
+    /// reboots and replugs of the same device.
     pub guid: String,
     pub friendly: String,
     pub description: String,
@@ -29,7 +31,16 @@ pub(crate) fn list() -> std::io::Result<Vec<RawAdapter>> {
     windows::list()
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+#[path = "adapters_mac.rs"]
+mod mac;
+
+#[cfg(target_os = "macos")]
+pub(crate) fn list() -> std::io::Result<Vec<RawAdapter>> {
+    mac::list()
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub(crate) fn list() -> std::io::Result<Vec<RawAdapter>> {
     // Other platforms use the system default route only (see NetworkTable).
     Ok(Vec::new())

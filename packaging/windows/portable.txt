@@ -1,0 +1,8 @@
+Rustium Downloader, portable copy.
+
+While this file sits next to rustium-downloader.exe, the app keeps its download
+list and settings in the "data" folder beside it, not in your user profile, so
+the whole folder can live on a USB stick. Delete this file to use the normal
+place instead (%APPDATA%\Rustium\Downloader).
+
+Updates: the app downloads a new portable copy and swaps it in when you restart.

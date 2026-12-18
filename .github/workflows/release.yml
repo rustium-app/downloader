@@ -1,0 +1,180 @@
+name: Release
+
+# Builds a release from a version tag (v0.2.0): the Windows installer and portable zip
+# (x64), and the Mac .dmg (one universal app for Apple silicon and Intel). Adds SHA256SUMS.txt
+# (signed when the update signing key is set), records build provenance for every file, and
+# makes a DRAFT release: check it, then publish it by hand on GitHub.
+#
+# The tag must match the version in Cargo.toml. Run it again for an existing tag from the
+# Actions tab (Run workflow, enter the tag).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build, for example v0.2.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - name: Check the tag matches Cargo.toml
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match version $VERSION in Cargo.toml"
+            exit 1
+          fi
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.100.1
+
+      # No build cache in releases: every release builds from a clean slate.
+      - name: Build
+        run: cargo build -p rustium-downloader --release --locked
+
+      - name: Third-party notices
+        run: python scripts/third_party_notices.py --target x86_64-pc-windows-msvc --out target/release/THIRD-PARTY-NOTICES.txt
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      # Code signing goes here once SignPath (or another certificate) is set up: sign
+      # target\release\rustium-downloader.exe before packaging, and the setup .exe after.
+      - name: Make the installer and the portable zip
+        shell: pwsh
+        run: ./packaging/windows/make-windows.ps1 -OutDir dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  macos:
+    name: Mac (universal)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      # The lowest macOS the app runs on; matches LSMinimumSystemVersion in Info.plist.
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.100.1
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Build for Apple silicon and Intel
+        run: |
+          cargo build -p rustium-downloader --release --locked --target aarch64-apple-darwin
+          cargo build -p rustium-downloader --release --locked --target x86_64-apple-darwin
+          mkdir -p target/universal
+          lipo -create -output target/universal/rustium-downloader \
+            target/aarch64-apple-darwin/release/rustium-downloader \
+            target/x86_64-apple-darwin/release/rustium-downloader
+          lipo -info target/universal/rustium-downloader
+
+      - name: Third-party notices
+        run: python3 scripts/third_party_notices.py --target aarch64-apple-darwin --out target/universal/THIRD-PARTY-NOTICES.txt
+
+      # Notarisation goes here once the Apple Developer ID is set up: sign with the Developer
+      # ID certificate (codesign --options runtime), notarise the .dmg with notarytool and
+      # staple it. make-app.sh signs ad hoc until then.
+      - name: Make Rustium Downloader.app and the .dmg
+        run: BIN=target/universal/rustium-downloader ARCH=universal bash packaging/macos/make-app.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Draft release
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the draft release
+      id-token: write # build provenance
+      attestations: write # build provenance
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.RUSTIUM_UPDATE_SIGNING_KEY != '' }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: SHA-256 sums
+        working-directory: dist
+        run: |
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # The app's updater checks this signature when it carries the matching public key
+      # (UPDATE_PUBLIC_KEY in crates/engine/src/update/verify.rs). Without the secret the
+      # release has sums only, and the updater relies on them and HTTPS.
+      - name: Sign the sums
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          SIGNING_KEY: ${{ secrets.RUSTIUM_UPDATE_SIGNING_KEY }}
+        working-directory: dist
+        run: |
+          umask 077
+          printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/update-key.pem"
+          openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/update-key.pem" -in SHA256SUMS.txt -out SHA256SUMS.sig.bin
+          base64 -w0 SHA256SUMS.sig.bin > SHA256SUMS.txt.sig
+          rm -f SHA256SUMS.sig.bin "$RUNNER_TEMP/update-key.pem"
+
+      # Anyone can check a download with: gh attestation verify <file> --repo rustium-app/downloader
+      # (GitHub keeps attestations for public repositories on every plan.)
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${TAG#v}"
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            --verify-tag \
+            --title "Rustium Downloader $VERSION" \
+            --generate-notes

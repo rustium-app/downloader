@@ -1,0 +1,35 @@
+Rustium Downloader
+Copyright 2026 The Rustium Downloader authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The names "Rustium" and "Rustium Downloader", the Rustium logos and the
+Rustium Block font are not covered by that licence. They may be shared
+unchanged as part of Rustium Downloader; see TRADEMARKS.md for what else is
+allowed.
+
+Third-party software
+--------------------
+
+Rustium Downloader is built with open-source Rust crates, each under its own
+licence (mostly MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 and MPL-2.0).
+Every release carries THIRD-PARTY-NOTICES.txt, made from the exact crates in
+that build by scripts/third_party_notices.py, with each crate's licence text
+and copyright notices. Notable parts:
+
+- GPUI and GPUI Kit (the interface toolkit of the Zed editor), Apache-2.0.
+- librqbit (BitTorrent), Apache-2.0.
+- rustls, ring and webpki-roots (secure connections). ring is
+  Apache-2.0 AND ISC and includes code from BoringSSL.
+- tokio, hyper, reqwest and the wider Rust async stack, MIT.
+
+Acknowledgement
+---------------
+
+The multi-network design (one download over several network adapters, each
+connection pinned to its adapter) follows Plexo
+(https://github.com/anmolkapil/plexo, MIT licence). Rustium Downloader is an
+independent Rust implementation and contains no Plexo code.
+
+Rust is a trademark of the Rust Foundation. Rustium is an independent
+project, not affiliated with or endorsed by the Rust Foundation.

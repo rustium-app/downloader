@@ -4,7 +4,8 @@
 //! the adapter with the best metric, so traffic for "the phone" goes out over Wi-Fi. Like Plexo's
 //! deviceBinding.ts, each socket also gets IP_UNICAST_IF / IPV6_UNICAST_IF (the adapter's
 //! interface index; network byte order for IPv4) before it binds and connects, which makes
-//! Windows send it out that adapter whatever the routing table prefers. Like Plexo's routes.ts,
+//! Windows send it out that adapter whatever the routing table prefers. macOS does the same with
+//! IP_BOUND_IF / IPV6_BOUND_IF (host byte order there). Like Plexo's routes.ts,
 //! DNS is resolved here and the addresses are raced (RFC 8305), over IPv4 and, where the adapter
 //! has it, IPv6. reqwest has no hook for that socket option on Windows, so connections are made
 //! here and handed to hyper, with rustls on top.
@@ -41,7 +42,7 @@ pub(crate) struct Binding {
     /// Interface index for IP[V6]_UNICAST_IF; 0 binds the IPv4 source address only.
     pub if_index: u32,
     /// The adapter has a global IPv6 address and an IPv6 gateway. IPv6 connections are pinned
-    /// by interface index alone, so Windows picks the source among that adapter's addresses
+    /// by interface index alone, so the OS picks the source among that adapter's addresses
     /// (temporary privacy addresses rotate; binding one would go stale).
     pub v6: bool,
 }
@@ -203,7 +204,32 @@ fn pin_interface(socket: &TcpSocket, if_index: u32, v6: bool) -> io::Result<()> 
     Ok(())
 }
 
-#[cfg(not(windows))]
+/// Forces the socket out of interface `if_index` (IP_BOUND_IF / IPV6_BOUND_IF). macOS then
+/// uses that interface's scoped default route, whichever service is primary.
+#[cfg(target_os = "macos")]
+fn pin_interface(socket: &TcpSocket, if_index: u32, v6: bool) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+    // Both take the index in host byte order.
+    let (level, option) =
+        if v6 { (libc::IPPROTO_IPV6, libc::IPV6_BOUND_IF) } else { (libc::IPPROTO_IP, libc::IP_BOUND_IF) };
+    let value = if_index as libc::c_int;
+    // SAFETY: valid descriptor owned by `socket`; option value is a 4-byte integer.
+    let rc = unsafe {
+        libc::setsockopt(
+            socket.as_raw_fd(),
+            level,
+            option,
+            &value as *const libc::c_int as *const libc::c_void,
+            size_of::<libc::c_int>() as libc::socklen_t,
+        )
+    };
+    if rc != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn pin_interface(_socket: &TcpSocket, _if_index: u32, _v6: bool) -> io::Result<()> {
     Ok(())
 }

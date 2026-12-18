@@ -3,6 +3,9 @@
 pub(crate) mod adapters;
 pub(crate) mod classify;
 pub(crate) mod connector;
+// macOS rules, kept platform-free so their tests run everywhere.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) mod mac_rules;
 
 use crate::lock;
 use crate::speed::Meter;

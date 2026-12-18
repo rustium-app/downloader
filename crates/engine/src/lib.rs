@@ -17,6 +17,8 @@ mod state;
 mod store;
 mod torrent;
 pub mod types;
+// Automatic updates from GitHub Releases (platform branch).
+pub mod update;
 
 pub use config::EngineConfig;
 pub use engine::Engine;

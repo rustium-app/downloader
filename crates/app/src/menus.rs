@@ -42,6 +42,8 @@ fn app_menus() -> Vec<Menu> {
     vec![Menu {
         name: "Rustium Downloader".into(),
         items: vec![
+            MenuItem::action("Check for Updates\u{2026}", crate::updates::CheckForUpdates),
+            MenuItem::separator(),
             MenuItem::action("Hide Rustium Downloader", HideApp),
             MenuItem::action("Hide Others", HideOthers),
             MenuItem::action("Show All", ShowAll),
@@ -87,6 +89,6 @@ mod tests {
     fn menu_ends_with_quit() {
         let menus = app_menus();
         assert_eq!(menus.len(), 1);
-        assert_eq!(menus[0].items.len(), 5);
+        assert_eq!(menus[0].items.len(), 7);
     }
 }

@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = ["crates/engine", "crates/app", "crates/cast"]
+# Patched copies of other people's crates (see [patch.crates-io] below) are not ours to lint.
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.1.0"
@@ -20,3 +22,8 @@ debug = false
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# GPUI's Windows renderer with one change: GPUI_FORCE_WARP draws with Direct3D's software
+# renderer, for graphics drivers that crash (vendor/gpui-pre-d3d11/RUSTIUM-PATCH.md).
+[patch.crates-io]
+gpui-pre-d3d11 = { path = "vendor/gpui-pre-d3d11" }

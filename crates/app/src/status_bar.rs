@@ -65,6 +65,8 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
                             .child(h_flex().gap_1().child(icons::sized(Glyph::Upload, 13., cx)).child(format::speed(up))),
                     )
                 })
+                // Platform branch: "Restart to update" once an update is ready.
+                .children(crate::updates::status_chip(cx))
                 .child(
                     Button::new("speed-limits")
                         .xsmall()

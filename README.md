@@ -40,4 +40,6 @@ Written in Rust with GPUI, the interface toolkit of the Zed editor. It draws its
 
 ## Licence
 
-Apache License 2.0 (see [LICENSE](LICENSE)). Rust is a trademark of the Rust Foundation. Rustium is an independent project and is not affiliated with or endorsed by the Rust Foundation.
+Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The Rustium name and logos are not part of that licence: see [TRADEMARKS.md](TRADEMARKS.md).
+
+Rust is a trademark of the Rust Foundation. Rustium is an independent project and is not affiliated with or endorsed by the Rust Foundation.

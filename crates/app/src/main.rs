@@ -32,6 +32,9 @@ mod thumbs;
 mod toolbar;
 mod tour;
 mod tv;
+// Platform branch: automatic updates, and safe (software) drawing for graphics that crash.
+mod drawing;
+mod updates;
 
 // The dashboard: its numbers, its charts and the view that shows them.
 mod breakdown;
@@ -88,15 +91,32 @@ fn register_fonts(cx: &mut App) {
 }
 
 fn main() {
+    // Platform branch, keep first: a copy started by "Restart to update" waits for the old
+    // one to quit.
+    rustium_engine::update::wait_for_previous();
     let mut config = EngineConfig::default();
+    // A portable copy (portable.txt beside the exe) keeps its data in a folder beside it.
+    let portable = rustium_engine::update::portable_data_dir();
     // Test runs keep their own download list and files apart from the real ones.
     if let Some(dir) = std::env::var_os("RUSTIUM_DATA_DIR") {
         config.data_dir = dir.into();
+    } else if let Some(dir) = portable.clone() {
+        config.data_dir = dir;
     }
     if let Some(dir) = std::env::var_os("RUSTIUM_DOWNLOAD_DIR") {
         config.download_dir = dir.into();
     }
-    move_old_data(&config.data_dir);
+    if portable.is_none() {
+        move_old_data(&config.data_dir);
+    }
+    // Platform branch: an update downloaded last time installs now, before any window opens;
+    // the installer (or the new copy) then starts the app again.
+    if rustium_engine::update::apply_pending(&config.data_dir, env!("CARGO_PKG_VERSION")) {
+        return;
+    }
+    // Platform branch: Windows draws in software when the graphics driver crashed last time.
+    drawing::choose(&config.data_dir);
+    let updater = rustium_engine::update::Updater::new(&config.data_dir, env!("CARGO_PKG_VERSION"));
     let data_dir = config.data_dir.clone();
     let engine = match Engine::new(config) {
         Ok(engine) => engine,
@@ -114,17 +134,27 @@ fn main() {
             thumbs::init(&data_dir, cx);
             theme::install(None, cx);
             app::bind_keys(cx);
+            updates::init(updater.clone(), cx);
             menus::install(cx);
             // Closing the last window quits, which also stops the engine.
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
+                    drawing::clean_exit();
                     cx.quit();
                 }
             })
             .detach();
 
+            // Test switch (platform branch): RUSTIUM_TEST_OFFSCREEN=1 opens the window far off
+            // the screen without taking focus, for tests that restart the app (updates).
+            let offscreen = std::env::var_os("RUSTIUM_TEST_OFFSCREEN").is_some();
             let options = WindowOptions {
-                window_bounds: Some(WindowBounds::centered(None, size(px(1080.), px(700.)), cx)),
+                window_bounds: Some(if offscreen {
+                    WindowBounds::Windowed(Bounds { origin: point(px(-4000.), px(80.)), size: size(px(1080.), px(700.)) })
+                } else {
+                    WindowBounds::centered(None, size(px(1080.), px(700.)), cx)
+                }),
+                focus: !offscreen,
                 window_min_size: Some(size(px(760.), px(480.))),
                 // Windows 11 glass behind the title bar and sidebar; opaque
                 // elsewhere (macOS included).
