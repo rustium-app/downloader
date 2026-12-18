@@ -295,12 +295,17 @@ pub fn render(d: &DownloadSnapshot, x: &DownloadDetails, networks: &[NetworkInfo
     let flow = match d.source {
         Source::Http => flow_graph::web_flow(d, x, networks, running),
         Source::Torrent => flow_graph::torrent_flow(d, x, running),
+        // [video] One connection on one network, drawn like a web download.
+        #[cfg(feature = "video-sites")]
+        Source::Video => flow_graph::web_flow(d, x, networks, running),
     };
     let (fg, muted) = (white().opacity(0.88), white().opacity(0.46));
     let Some(flow) = flow else {
         let note = match (matches!(d.state, DownloadState::Downloading | DownloadState::Connecting), d.source) {
             (true, Source::Torrent) => "The flow appears as soon as peers start sending data.",
             (true, Source::Http) => "The flow appears as soon as data starts arriving.",
+            #[cfg(feature = "video-sites")]
+            (true, Source::Video) => "Video downloads use one network, so there is no split to show.",
             (false, _) => "The flow shows while this download runs.",
         };
         let empty = div().h(px(CHART_H + CAPTION_H)).flex().items_center().justify_center().text_xs().text_color(muted).child(note);

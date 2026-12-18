@@ -17,10 +17,18 @@ mod state;
 mod store;
 mod torrent;
 pub mod types;
+// Video and social sites through yt-dlp. Not in store editions.
+#[cfg(feature = "video-sites")]
+mod video;
 
 pub use config::EngineConfig;
 pub use engine::Engine;
 pub use types::*;
+#[cfg(feature = "video-sites")]
+pub use video::{
+    is_video_site, may_hold_video, CookieBrowser, ListItem, ProbeKind, SubtitleTrack, Subtitles, UpdateStatus,
+    VideoOptions, VideoProbe, VideoQuality, VideoRequest, VideoTools,
+};
 
 /// Whether `RUSTIUM_DEBUG` is set: connection and error events then go to stderr.
 pub(crate) fn debug_enabled() -> bool {

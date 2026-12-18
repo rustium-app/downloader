@@ -5,6 +5,12 @@ edition.workspace = true
 license.workspace = true
 description = "Rustium Downloader: a fast download manager for Windows, written in Rust"
 
+[features]
+default = ["video-sites"]
+# Video and social sites (YouTube, Instagram, TikTok, X and the rest yt-dlp knows).
+# Store editions build with --no-default-features and contain none of it.
+video-sites = ["rustium-engine/video-sites"]
+
 [dependencies]
 anyhow = "1"
 # The local time zone, for the dashboard's days and hours.
@@ -15,7 +21,7 @@ image = "0.25"
 qrcode = { version = "0.14", default-features = false }
 raw-window-handle = "0.6"
 rustium-cast = { path = "../cast" }
-rustium-engine = { path = "../engine" }
+rustium-engine = { path = "../engine", default-features = false }
 
 [build-dependencies]
 # Windows: builds the app icon into the exe (see build.rs).

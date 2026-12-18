@@ -97,7 +97,8 @@ pub fn build(
         menu = limit_menu(menu, "Download limit", IconName::ArrowDown, app, d, true, window, cx);
         if torrent {
             menu = limit_menu(menu, "Upload limit", IconName::ArrowUp, app, d, false, window, cx);
-        } else {
+        } else if d.source == Source::Http {
+            // [video] Video downloads use one connection on one network: nothing to choose.
             menu = connections_menu(menu, app, d, default_connections, window, cx);
         }
     }
@@ -247,6 +248,8 @@ impl RustiumApp {
         let link = match d.source {
             Source::Torrent => self.engine.details(id).and_then(|x| x.magnet).unwrap_or_else(|| d.url.clone()),
             Source::Http => d.url.clone(),
+            #[cfg(feature = "video-sites")]
+            Source::Video => d.url.clone(),
         };
         cx.write_to_clipboard(ClipboardItem::new_string(link));
         window.push_notification(Notification::success("The link is on the clipboard."), cx);

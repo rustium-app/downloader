@@ -84,6 +84,12 @@ impl Shared {
                     restart(e);
                 }
             }
+            // yt-dlp takes its limit when it starts: a running video restarts, carrying on
+            // from its partial files.
+            #[cfg(feature = "video-sites")]
+            if e.source == Source::Video && is_running(e) {
+                restart(e);
+            }
         });
     }
 

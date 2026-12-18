@@ -117,6 +117,9 @@ pub struct RustiumApp {
     pub tour_targets: tour::Targets,
     /// The speed limits dialog's fields.
     pub limits: limits::Form,
+    /// [video] The Add dialog's video part: the looked-up link and the choices made.
+    #[cfg(feature = "video-sites")]
+    pub video_form: Entity<crate::video_add::VideoForm>,
     /// The light or dark tint last given to the window glass; cleared when
     /// Windows changes it, so the next frame sets it again.
     material_dark: Option<bool>,
@@ -156,6 +159,23 @@ impl RustiumApp {
         });
         let downloads = engine.snapshot();
         let networks = engine.networks();
+        // [video] The link field drives the video look-up; yt-dlp is checked once a day.
+        #[cfg(feature = "video-sites")]
+        let (video_form, video_sub) = {
+            let form = cx.new(|_| crate::video_add::VideoForm::new(engine.clone()));
+            let sub = cx.subscribe(&link_input, |this: &mut Self, state, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    let link = state.read(cx).value().to_string();
+                    this.video_form.update(cx, |form, cx| form.link_changed(&link, cx));
+                }
+            });
+            engine.check_video_tools(false);
+            (form, sub)
+        };
+        #[allow(unused_mut)]
+        let mut subscriptions = vec![search_sub, appearance_sub];
+        #[cfg(feature = "video-sites")]
+        subscriptions.push(video_sub);
         Self {
             engine,
             downloads,
@@ -174,10 +194,12 @@ impl RustiumApp {
             tour: tour::first_run().then_some(0),
             tour_targets: Default::default(),
             limits: limits::Form::new(window, cx),
+            #[cfg(feature = "video-sites")]
+            video_form,
             material_dark: None,
             focus: cx.focus_handle(),
             _poll: poll,
-            _subscriptions: vec![search_sub, appearance_sub],
+            _subscriptions: subscriptions,
         }
     }
 
@@ -332,6 +354,11 @@ impl RustiumApp {
             .split_whitespace()
             .filter(|w| is_link(w))
             .collect();
+        // [video] Video links open the Add dialog, so their quality can be chosen.
+        #[cfg(feature = "video-sites")]
+        if crate::video_add::paste(self, &links, window, cx) {
+            return;
+        }
         if links.is_empty() {
             window.push_notification(
                 Notification::info(crate::menus::native_keys("Copy a download link, then press Ctrl+V here."))

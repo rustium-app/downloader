@@ -32,6 +32,9 @@ mod thumbs;
 mod toolbar;
 mod tour;
 mod tv;
+// [video] Video and social sites in the Add dialog (not in store editions).
+#[cfg(feature = "video-sites")]
+mod video_add;
 
 // The dashboard: its numbers, its charts and the view that shows them.
 mod breakdown;
@@ -125,6 +128,11 @@ fn main() {
 
             let options = WindowOptions {
                 window_bounds: Some(WindowBounds::centered(None, size(px(1080.), px(700.)), cx)),
+                // [video] Test switch, the same one feat/integrations has (keep theirs at merge):
+                // RUSTIUM_OFFSCREEN=1 opens hidden and unfocused; the test script parks the
+                // window off screen and shows it there, so it never covers the user's screen.
+                focus: std::env::var_os("RUSTIUM_OFFSCREEN").is_none(),
+                show: std::env::var_os("RUSTIUM_OFFSCREEN").is_none(),
                 window_min_size: Some(size(px(760.), px(480.))),
                 // Windows 11 glass behind the title bar and sidebar; opaque
                 // elsewhere (macOS included).

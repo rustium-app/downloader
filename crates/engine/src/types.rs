@@ -60,6 +60,9 @@ pub enum Source {
     Http,
     /// A magnet link or a .torrent file.
     Torrent,
+    /// A video or social site, through yt-dlp (video-sites builds only).
+    #[cfg(feature = "video-sites")]
+    Video,
 }
 
 /// Bytes and speed one network has carried for one download.
@@ -105,6 +108,8 @@ pub struct DownloadSnapshot {
     pub up_limit_bps: u64,
     /// Connections the user chose for this web download (2, 4, 6 or 8). None: the default.
     pub connections_limit: Option<u8>,
+    /// A picture of it from where it came from (a video's thumbnail), saved on this computer.
+    pub preview: Option<PathBuf>,
 }
 
 /// Connection counts a user may pick for one web download.
