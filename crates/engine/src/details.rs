@@ -63,6 +63,10 @@ impl Shared {
                         }
                     }
                 }
+                #[cfg(feature = "video-sites")]
+                Source::Video => {
+                    d.host = Url::parse(&e.url).ok().and_then(|u| u.host_str().map(str::to_string));
+                }
                 Source::Torrent => {
                     d.info_hash = e.info_hash.clone();
                     if let Some(t) = &e.tlive {

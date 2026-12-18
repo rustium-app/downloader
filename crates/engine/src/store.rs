@@ -32,6 +32,12 @@ pub(crate) enum StoredSource {
     #[default]
     Http,
     Torrent,
+    #[cfg(feature = "video-sites")]
+    Video,
+    /// A kind this build doesn't have (a video download in a store edition, say): the entry
+    /// is left out instead of the whole list being thrown away.
+    #[serde(other)]
+    Unknown,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -81,6 +87,10 @@ pub(crate) struct StoredDownload {
     /// Torrents: peers that were connected recently, tried first on the next start.
     #[serde(default)]
     pub peers: Vec<String>,
+    /// Video downloads: options, title and file name.
+    #[cfg(feature = "video-sites")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video: Option<crate::video::entries::StoredVideo>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -96,6 +106,10 @@ pub(crate) struct StoreFile {
     pub up_limit: u64,
     #[serde(default)]
     pub downloads: Vec<StoredDownload>,
+    /// Video downloads: the browser whose sign-in yt-dlp may use (None: off).
+    #[cfg(feature = "video-sites")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video_cookies: Option<String>,
 }
 
 /// Writes `bytes` to `path` via a temporary file and a rename, so a crash never leaves a
@@ -137,6 +151,8 @@ pub(crate) fn load(path: &Path) -> StoreFile {
         down_limit: 0,
         up_limit: 0,
         downloads: Vec::new(),
+        #[cfg(feature = "video-sites")]
+        video_cookies: None,
     };
     let Ok(bytes) = std::fs::read(path) else { return empty };
     match serde_json::from_slice::<StoreFile>(&bytes) {
@@ -178,6 +194,8 @@ pub(crate) fn to_stored(e: &Entry) -> StoredDownload {
         source: match e.source {
             Source::Http => StoredSource::Http,
             Source::Torrent => StoredSource::Torrent,
+            #[cfg(feature = "video-sites")]
+            Source::Video => StoredSource::Video,
         },
         info_hash: e.info_hash.clone(),
         metainfo: e.metainfo.clone(),
@@ -185,6 +203,8 @@ pub(crate) fn to_stored(e: &Entry) -> StoredDownload {
         up_limit: e.tuning.up(),
         connections: e.tuning.connections().unwrap_or(0),
         peers: e.current_peers().iter().map(|p| p.to_string()).collect(),
+        #[cfg(feature = "video-sites")]
+        video: e.video.as_ref().map(crate::video::entries::to_stored),
     }
 }
 
@@ -193,6 +213,9 @@ pub(crate) fn to_stored(e: &Entry) -> StoredDownload {
 pub(crate) fn restore(file: &StoreFile) -> List {
     let mut entries = Vec::new();
     for d in &file.downloads {
+        if d.source == StoredSource::Unknown {
+            continue;
+        }
         let mut e = Entry::new(DownloadId(d.id), d.url.clone(), d.file_name.clone(), d.path.clone());
         e.final_url = d.final_url.clone();
         e.name_decided = d.name_decided;
@@ -225,10 +248,16 @@ pub(crate) fn restore(file: &StoreFile) -> List {
                 e.kind = crate::download::naming::file_kind(&meta.largest);
             }
         }
+        #[cfg(feature = "video-sites")]
+        if d.source == StoredSource::Video {
+            let Some(v) = &d.video else { continue };
+            e.source = Source::Video;
+            e.video = Some(crate::video::entries::from_stored(v));
+        }
         e.downloaded = match e.state {
             DownloadState::Completed => d.downloaded,
             // librqbit re-checks a torrent's data when it resumes; until then, the last count.
-            _ if e.source == Source::Torrent => d.downloaded,
+            _ if e.source != Source::Http => d.downloaded,
             _ if !e.resumable => 0,
             _ => sidecar::load(&naming::sidecar_path(&d.path))
                 .map(|s| RangeSet::from_ranges(&s.done, s.total).len())
@@ -249,5 +278,25 @@ pub(crate) fn to_file(list: &List, disabled_networks: Vec<String>, limits: Speed
         down_limit: limits.down_bps,
         up_limit: limits.up_bps,
         downloads: list.entries.iter().map(to_stored).collect(),
+        #[cfg(feature = "video-sites")]
+        video_cookies: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sources_this_build_lacks_are_left_out_not_fatal() {
+        let json = r#"{"version":1,"next_id":9,"downloads":[
+            {"id":1,"url":"https://e.com/a.zip","file_name":"a.zip","path":"a.zip","state":"paused","source":"http"},
+            {"id":2,"url":"https://e.com/v","file_name":"v.mp4","path":"v.mp4","state":"paused","source":"from_the_future"}
+        ]}"#;
+        let file: StoreFile = serde_json::from_str(json).expect("the list still loads");
+        assert_eq!(file.downloads[1].source, StoredSource::Unknown);
+        let list = restore(&file);
+        assert_eq!(list.entries.len(), 1);
+        assert_eq!(list.next_id, 9);
     }
 }

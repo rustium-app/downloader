@@ -9,7 +9,8 @@ impl Entry {
         let running = matches!(self.state, DownloadState::Connecting | DownloadState::Downloading);
         let (mut peers, mut upload_bps, mut checking) = (0, 0, false);
         let mut total = self.total.or_else(|| self.live.as_ref().and_then(|l| l.total));
-        let (downloaded, mut speed, mut connections, per_network) = match (&self.tlive, &self.live) {
+        #[allow(unused_mut)]
+        let (mut downloaded, mut speed, mut connections, mut per_network) = match (&self.tlive, &self.live) {
             (Some(t), _) => {
                 let t = lock(t);
                 (peers, upload_bps, checking) = (t.peers, t.up_bps, t.checking);
@@ -24,6 +25,12 @@ impl Entry {
             }
             (None, None) => (self.downloaded, 0, 0, self.shares.clone()),
         };
+        // Video downloads: one connection on one network, numbers from yt-dlp.
+        #[cfg(feature = "video-sites")]
+        if let Some((d, t, s, shares)) = self.video_numbers() {
+            (downloaded, speed, connections, per_network) = (d, s, u32::from(running), shares);
+            total = t.or(total);
+        }
         if !running {
             (speed, connections, peers, upload_bps, checking) = (0, 0, 0, 0, false);
         }
@@ -54,6 +61,10 @@ impl Entry {
             down_limit_bps: self.tuning.down.get(),
             up_limit_bps: self.tuning.up(),
             connections_limit: self.tuning.connections(),
+            #[cfg(feature = "video-sites")]
+            preview: self.video_preview(),
+            #[cfg(not(feature = "video-sites"))]
+            preview: None,
         }
     }
 }

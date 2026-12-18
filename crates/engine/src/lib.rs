@@ -21,11 +21,19 @@ mod torrent;
 pub mod types;
 // Automatic updates from GitHub Releases (platform branch).
 pub mod update;
+// Video and social sites through yt-dlp. Not in store editions.
+#[cfg(feature = "video-sites")]
+mod video;
 
 pub use config::EngineConfig;
 pub use engine::Engine;
 pub use prefs::{DEFAULT_RETRIES, Folders};
 pub use types::*;
+#[cfg(feature = "video-sites")]
+pub use video::{
+    is_video_site, may_hold_video, CookieBrowser, ListItem, ProbeKind, SubtitleTrack, Subtitles, UpdateStatus,
+    VideoOptions, VideoProbe, VideoQuality, VideoRequest, VideoTools,
+};
 
 /// Whether `RUSTIUM_DEBUG` is set: connection and error events then go to stderr.
 pub(crate) fn debug_enabled() -> bool {

@@ -70,6 +70,9 @@ pub(crate) struct Entry {
     /// The last run's traffic flow, kept (at rest) once it ends: its connections, or its peers.
     pub flow_conns: Vec<ConnectionFlow>,
     pub flow_peers: Vec<PeerFlow>,
+    /// Video downloads: their options, file name and live numbers.
+    #[cfg(feature = "video-sites")]
+    pub video: Option<crate::video::entries::VideoEntry>,
 }
 
 impl Entry {
@@ -104,6 +107,8 @@ impl Entry {
             peers: Vec::new(),
             flow_conns: Vec::new(),
             flow_peers: Vec::new(),
+            #[cfg(feature = "video-sites")]
+            video: None,
         }
     }
 
@@ -116,6 +121,10 @@ impl Entry {
     }
 
     pub(crate) fn current_downloaded(&self) -> u64 {
+        #[cfg(feature = "video-sites")]
+        if let Some((downloaded, ..)) = self.video_numbers() {
+            return downloaded;
+        }
         if let Some(t) = &self.tlive {
             return lock(t).downloaded;
         }
@@ -149,6 +158,9 @@ pub(crate) struct Shared {
     pub global_up: AtomicU64,
     /// The web downloads' share of the overall download limit.
     pub web_limit: Arc<Limiter>,
+    /// Video downloads: the helper programs, their updates, browser sign-in.
+    #[cfg(feature = "video-sites")]
+    pub video: crate::video::tools::VideoShared,
 }
 
 fn same_path(a: &Path, b: &Path) -> bool {
@@ -220,6 +232,8 @@ impl Shared {
             let join = match e.source {
                 Source::Http => self.rt.spawn(runner::run(shared, id, gen, c, prev)),
                 Source::Torrent => self.rt.spawn(torrent::runner::run(shared, id, gen, c, prev)),
+                #[cfg(feature = "video-sites")]
+                Source::Video => self.rt.spawn(crate::video::runner::run(shared, id, gen, c, prev)),
             };
             e.run = Some(Run { cancel, join });
             if !e.forced {
@@ -282,6 +296,9 @@ impl Shared {
             let Some(i) = list.entries.iter().position(|e| e.id == id) else { return };
             list.entries.remove(i)
         };
+        // Video downloads: the partial files' folder and the picture.
+        #[cfg(feature = "video-sites")]
+        let (video_work, video_preview) = removed.video_leftovers();
         let mut joins = Vec::new();
         if let Some(run) = removed.run {
             run.cancel.cancel();
@@ -312,6 +329,21 @@ impl Shared {
                 }
                 if delete_file && completed {
                     let _ = std::fs::remove_file(&path);
+                }
+                #[cfg(feature = "video-sites")]
+                {
+                    // A stopped yt-dlp may hold its partial file a moment longer.
+                    if let Some(work) = video_work {
+                        for _ in 0..20 {
+                            if std::fs::remove_dir_all(&work).is_ok() || !work.exists() {
+                                break;
+                            }
+                            std::thread::sleep(std::time::Duration::from_millis(250));
+                        }
+                    }
+                    if let Some(preview) = video_preview {
+                        let _ = std::fs::remove_file(preview);
+                    }
                 }
             })
             .await;
@@ -431,6 +463,8 @@ impl Shared {
                             .map(|c| ConnectionFlow { speed_bps: 0, open: false, ..c })
                             .collect();
                     }
+                    #[cfg(feature = "video-sites")]
+                    e.settle_video();
                     e.run = None;
                 }
                 match outcome {
@@ -441,6 +475,10 @@ impl Shared {
                             e.file_name = name.to_string_lossy().into_owned();
                         }
                         e.path = path;
+                        #[cfg(feature = "video-sites")]
+                        if e.source == Source::Video {
+                            e.kind = naming::file_kind(&e.file_name);
+                        }
                         match e.total {
                             Some(t) => e.downloaded = t,
                             None => e.total = Some(e.downloaded),

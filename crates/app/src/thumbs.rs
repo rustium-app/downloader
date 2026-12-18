@@ -180,7 +180,8 @@ struct Job {
 /// The thumbnails of this session, kept app-wide.
 struct Thumbs {
     dir: PathBuf,
-    known: HashMap<u64, Known>,
+    /// By download: the file the thumbnail is made from, and what is known about it.
+    known: HashMap<u64, (PathBuf, Known)>,
     queue: VecDeque<Job>,
     busy: bool,
 }
@@ -196,33 +197,44 @@ pub fn init(data_dir: &Path, cx: &mut App) {
 /// finished file is seen this looks in the cache, and queues one to be made
 /// if there is none yet.
 pub fn for_row(d: &DownloadSnapshot, cx: &mut App) -> Option<PathBuf> {
-    if !wanted(d.kind, &d.state) || !cx.has_global::<Thumbs>() {
+    // A picture from where the download came from (a video's thumbnail) works for every
+    // format on every system, so it is used whenever there is one, except while the
+    // downloading tile shows.
+    let busy = matches!(d.state, DownloadState::Connecting | DownloadState::Downloading);
+    let (source, kind) = match &d.preview {
+        Some(picture) if !busy => (picture.clone(), FileKind::Image),
+        _ if wanted(d.kind, &d.state) => (d.path.clone(), d.kind),
+        _ => return None,
+    };
+    if !cx.has_global::<Thumbs>() {
         return None;
     }
     let id = d.id.0;
     let thumbs = cx.global_mut::<Thumbs>();
-    if let Some(known) = thumbs.known.get(&id) {
-        return match known {
-            Known::Ready(path) => Some(path.clone()),
-            Known::Waiting | Known::Missing => None,
-        };
+    if let Some((seen, known)) = thumbs.known.get(&id) {
+        if *seen == source {
+            return match known {
+                Known::Ready(path) => Some(path.clone()),
+                Known::Waiting | Known::Missing => None,
+            };
+        }
     }
-    let Some(stamp) = Stamp::of(&d.path) else {
-        thumbs.known.insert(id, Known::Missing);
+    let Some(stamp) = Stamp::of(&source) else {
+        thumbs.known.insert(id, (source, Known::Missing));
         return None;
     };
     match lookup(&thumbs.dir, id, stamp) {
         Cached::Image(path) => {
-            thumbs.known.insert(id, Known::Ready(path.clone()));
+            thumbs.known.insert(id, (source, Known::Ready(path.clone())));
             Some(path)
         }
         Cached::NoPreview => {
-            thumbs.known.insert(id, Known::Missing);
+            thumbs.known.insert(id, (source, Known::Missing));
             None
         }
         Cached::Unknown => {
-            thumbs.known.insert(id, Known::Waiting);
-            thumbs.queue.push_back(Job { id, stamp, path: d.path.clone(), kind: d.kind });
+            thumbs.known.insert(id, (source.clone(), Known::Waiting));
+            thumbs.queue.push_back(Job { id, stamp, path: source, kind });
             pump(cx);
             None
         }
@@ -239,7 +251,7 @@ fn pump(cx: &mut App) {
     thumbs.busy = true;
     let dir = thumbs.dir.clone();
     cx.spawn(async move |cx| {
-        let id = job.id;
+        let (id, source) = (job.id, job.path.clone());
         let made = cx
             .background_executor()
             .spawn(async move { make(&dir, job.id, job.stamp, &job.path, job.kind) })
@@ -251,7 +263,7 @@ fn pump(cx: &mut App) {
                 Made::Image(path) => Known::Ready(path),
                 Made::NoPreview | Made::TryLater => Known::Missing,
             };
-            thumbs.known.insert(id, known);
+            thumbs.known.insert(id, (source, known));
             cx.refresh_windows();
             pump(cx);
         });

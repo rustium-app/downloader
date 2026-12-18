@@ -100,7 +100,14 @@ impl Engine {
             global_down: AtomicU64::new(stored.down_limit),
             global_up: AtomicU64::new(stored.up_limit),
             web_limit: Arc::new(Limiter::new(stored.down_limit)),
+            #[cfg(feature = "video-sites")]
+            video: Default::default(),
         });
+        #[cfg(feature = "video-sites")]
+        {
+            *lock(&shared.video.cookies) =
+                stored.video_cookies.as_deref().and_then(crate::video::CookieBrowser::from_key);
+        }
         rt.spawn(saver(shared.clone()));
         if rescan {
             rt.spawn(monitor(shared.clone()));
@@ -269,12 +276,63 @@ impl Engine {
     }
 }
 
+/// Video and social sites (video-sites builds only).
+#[cfg(feature = "video-sites")]
+impl Engine {
+    /// Looks a link up for the Add dialog: one video's title, picture, length, qualities and
+    /// subtitles, or a playlist's or channel's items. Fetches yt-dlp first if it is missing.
+    pub fn probe_video(
+        &self,
+        url: &str,
+    ) -> impl std::future::Future<Output = anyhow::Result<crate::video::VideoProbe>> + Send + 'static {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let (shared, url) = (self.shared().clone(), url.to_string());
+        self.shared().rt.spawn(async move {
+            let _ = tx.send(crate::video::probe::run(shared, url).await);
+        });
+        async move { rx.await.unwrap_or_else(|_| Err(anyhow::anyhow!("The download engine stopped"))) }
+    }
+
+    /// Adds one video; it starts now or waits as Queued, like any download.
+    pub fn add_video(&self, request: crate::video::VideoRequest) -> anyhow::Result<DownloadId> {
+        self.shared().add_video(request)
+    }
+
+    /// yt-dlp's version, whether ffmpeg and a JavaScript runtime are there, and how the
+    /// last update check went.
+    pub fn video_tools(&self) -> crate::video::VideoTools {
+        crate::video::tools::status(self.shared())
+    }
+
+    /// Checks for a newer yt-dlp and installs it once its checksum matches. `forced` (the
+    /// user asked) checks now; otherwise at most once a day.
+    pub fn check_video_tools(&self, forced: bool) {
+        let shared = self.shared().clone();
+        self.shared().rt.spawn(crate::video::tools::check(shared, forced));
+    }
+
+    /// The browser whose sign-in video downloads may use. None (the default): no cookies.
+    pub fn video_cookies(&self) -> Option<crate::video::CookieBrowser> {
+        *lock(&self.shared().video.cookies)
+    }
+
+    pub fn set_video_cookies(&self, browser: Option<crate::video::CookieBrowser>) {
+        *lock(&self.shared().video.cookies) = browser;
+        self.shared().request_save();
+    }
+}
+
 fn serialize(shared: &Shared) -> Vec<u8> {
     let disabled = lock(&shared.nets).disabled_ids();
-    let file = {
+    #[allow(unused_mut)]
+    let mut file = {
         let list = lock(&shared.list);
         store::to_file(&list, disabled, shared.global_limits())
     };
+    #[cfg(feature = "video-sites")]
+    {
+        file.video_cookies = lock(&shared.video.cookies).map(|b| b.key().to_string());
+    }
     serde_json::to_vec_pretty(&file).unwrap_or_default()
 }
 

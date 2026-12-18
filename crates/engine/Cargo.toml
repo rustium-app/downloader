@@ -5,6 +5,12 @@ edition.workspace = true
 license.workspace = true
 description = "Multi-network segmented download engine for Rustium Downloader"
 
+[features]
+default = ["video-sites"]
+# Video and social sites (YouTube, Instagram, TikTok...) through yt-dlp.
+# Store editions build without it and carry none of that code.
+video-sites = ["dep:sha2", "tokio/process", "tokio/io-util"]
+
 [dependencies]
 anyhow = "1"
 bytes = "1"
@@ -27,6 +33,8 @@ semver = "1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# video-sites: checks downloaded yt-dlp updates against their published SHA-256.
+sha2 = { version = "0.10", optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "net", "macros", "fs", "io-util"] }
 tokio-util = "0.7"
 tower-service = "0.3"
@@ -41,12 +49,16 @@ windows-sys = { version = "0.61", features = [
     "Win32_Networking_WinSock",
     "Win32_System_IO",
     "Win32_System_Ioctl",
+    # video-sites: yt-dlp and its helpers run in a job object, so pausing stops them all.
+    "Win32_Security",
+    "Win32_System_JobObjects",
     "Win32_System_Threading",
 ] }
 
 [target.'cfg(unix)'.dependencies]
 # macOS: getifaddrs, the routing table (sysctl) and IP_BOUND_IF for multi-network; the updater
 # checks a process id with it.
+# video-sites: stops yt-dlp's whole process group on pause.
 libc = "0.2"
 
 [dev-dependencies]

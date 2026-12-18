@@ -5,6 +5,12 @@ edition.workspace = true
 license.workspace = true
 description = "Rustium Downloader: a fast download manager for Windows, written in Rust"
 
+[features]
+default = ["video-sites"]
+# Video and social sites (YouTube, Instagram, TikTok, X and the rest yt-dlp knows).
+# Store editions build with --no-default-features and contain none of it.
+video-sites = ["rustium-engine/video-sites"]
+
 [dependencies]
 anyhow = "1"
 # The local time zone, for the dashboard's days and hours.
@@ -20,7 +26,7 @@ serde_json = "1"
 # Browser extension helper, one copy at a time, Explorer and Finder entries.
 rustium-handoff = { path = "../handoff" }
 rustium-cast = { path = "../cast" }
-rustium-engine = { path = "../engine" }
+rustium-engine = { path = "../engine", default-features = false }
 
 # Downloads from video sites (YouTube, Instagram...). Store editions build
 # without it: `--no-default-features`. Settings shows the Video sites page

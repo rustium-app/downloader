@@ -45,6 +45,10 @@ mod settings;
 mod shortcut_sheet;
 mod shortcuts;
 
+// [video] Video and social sites in the Add dialog (not in store editions).
+#[cfg(feature = "video-sites")]
+mod video_add;
+
 // The dashboard: its numbers, its charts and the view that shows them.
 mod breakdown;
 mod charts;

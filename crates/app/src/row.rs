@@ -242,6 +242,7 @@ fn meta_line(app: &RustiumApp, d: &DownloadSnapshot, cx: &App) -> impl IntoEleme
         }
         DownloadState::Failed(reason) => parts.push(reason.clone()),
         DownloadState::Connecting if torrent => parts.push("Getting the torrent's details".into()),
+        DownloadState::Connecting if is_video(d) => parts.push("Getting the video's details".into()),
         DownloadState::Connecting => parts.push("Connecting".into()),
         state => {
             parts.push(format::progress(d.downloaded, d.total));
@@ -287,6 +288,17 @@ fn meta_line(app: &RustiumApp, d: &DownloadSnapshot, cx: &App) -> impl IntoEleme
                     .map(|share| network_chip(app, share.network.0.as_str(), &share.network, share.speed_bps, cx)),
             )
         })
+}
+
+/// [video] A download from a video or social site (never, in store editions).
+fn is_video(d: &DownloadSnapshot) -> bool {
+    #[cfg(feature = "video-sites")]
+    return d.source == Source::Video;
+    #[cfg(not(feature = "video-sites"))]
+    {
+        let _ = d;
+        false
+    }
 }
 
 fn network_chip(
