@@ -220,7 +220,8 @@ fn swap_portable(dir: &Path, zip: &Path) -> anyhow::Result<()> {
             let _ = std::fs::copy(entry.path(), folder.join(&name));
         }
     }
-    Command::new(&exe).current_dir(&folder).spawn()?;
+    // The new copy waits for this one to end, so it can delete the old exe at its start.
+    Command::new(&exe).current_dir(&folder).env(WAIT_ENV, std::process::id().to_string()).spawn()?;
     Ok(())
 }
 
