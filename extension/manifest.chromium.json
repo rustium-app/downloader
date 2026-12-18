@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Rustium Downloader",
+  "short_name": "Rustium",
+  "version": "0.1.0",
+  "description": "Download links, whole pages of links and videos with Rustium Downloader, the free download manager for Windows and Mac.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApdvy0mMl6L3Mtc2tOxO5D2hvvKtj+z5fOTvKyNkR1QycqaXlBQFmEFSdgJKv90LdwXlsevwTF2jP1dFU/iDgN0tar64NI0EPPeh929pJi/nUpv/mmjRhqp5uS5URu4bu29EvPM4DMgB9SIwZl7puBWQw41GzjoUQLU13WVX/XsdHvjiD7XzGEDTAPruYUYROzRaWJ+u/HhKpwednF4oVnOk8cIZedJmChr6rPnkxccTEAeRIkpDyayquDzjGCUHAK4iBOP29GK1sZK2Wre+EjzLht7KLlAhOpOz/fRYYbB9vY48CnYGakjrY34xmxBgyLQCm8QhdF3pTyRsawyYezwIDAQAB",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Rustium Downloader",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "contextMenus", "downloads", "nativeMessaging", "scripting", "storage"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js", "grabber.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Open the Rustium Downloader panel"
+    },
+    "grab-links": {
+      "suggested_key": { "default": "Alt+Shift+L" },
+      "description": "Download all links on this page"
+    }
+  }
+}

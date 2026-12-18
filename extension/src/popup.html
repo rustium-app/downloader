@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rustium Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img class="logo" src="logo.svg" alt="Rustium Downloader" height="16">
+    <span class="version" id="version"></span>
+  </header>
+  <div class="line"></div>
+
+  <section class="status" id="status" data-state="checking">
+    <span class="dot"></span>
+    <div>
+      <p class="title" id="status-title">Checking the app</p>
+      <p class="detail" id="status-detail"></p>
+    </div>
+  </section>
+
+  <section class="help" id="help" hidden>
+    <p>Rustium Downloader isn't answering. Open the app once to connect it. Still stuck? In the app, open Browsers and press Repair.</p>
+    <div class="row">
+      <a class="button primary" id="get-app" target="_blank" rel="noopener" title="Download Rustium Downloader for Windows or Mac">Get the app</a>
+      <button class="button" id="retry" title="Check the connection again">Try again</button>
+    </div>
+  </section>
+
+  <section class="options">
+    <label class="switch" title="Send the browser's downloads to Rustium Downloader">
+      <span>Catch downloads</span><input type="checkbox" id="catch"><i></i>
+    </label>
+    <label class="switch" id="site-row" title="Let this site's downloads stay with the browser">
+      <span>Catch downloads on <b id="site">this site</b></span><input type="checkbox" id="site-on"><i></i>
+    </label>
+    <label class="switch" title="Show a Download video button over videos that play">
+      <span>Video button on pages</span><input type="checkbox" id="video"><i></i>
+    </label>
+    <p class="hint" id="alt-hint"></p>
+  </section>
+
+  <section class="actions">
+    <button class="button wide" id="grab" title="Pick links on this page to download  Alt+Shift+L">
+      Download all links on this page<kbd>Alt+Shift+L</kbd>
+    </button>
+    <div class="row">
+      <button class="button" id="open" title="Bring Rustium Downloader to the front">Open the app</button>
+      <button class="button" id="browsers" title="See each browser's connection in the app">Browsers</button>
+    </div>
+  </section>
+  <script src="popup.js"></script>
+</body>
+</html>

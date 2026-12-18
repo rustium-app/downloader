@@ -11,6 +11,8 @@ mod flow_graph;
 mod flow_view;
 mod icons;
 mod format;
+// [integrations] Browser extension helper, one copy at a time, Explorer and Finder.
+mod integrations;
 mod limits;
 mod list;
 mod menus;
@@ -124,6 +126,12 @@ fn main() {
     if let Some(dir) = std::env::var_os("RUSTIUM_DOWNLOAD_DIR") {
         config.download_dir = dir.into();
     }
+    // [integrations] The browser's helper, installer steps and second launches
+    // (Explorer, .torrent files, magnet links) end here without a window.
+    let handoff = match integrations::early(&config.data_dir) {
+        integrations::Early::Exit(code) => std::process::exit(code),
+        integrations::Early::Run(handoff) => handoff,
+    };
     if portable.is_none() {
         move_old_data(&config.data_dir);
     }
@@ -149,9 +157,9 @@ fn main() {
         }
     };
 
-    gpui_kit::application()
-        .with_assets(gpui_kit::assets::AllAssets)
-        .run(move |cx| {
+    let application = gpui_kit::application().with_assets(gpui_kit::assets::AllAssets);
+    integrations::on_open_urls(&application); // [integrations] Mac: Finder and magnet links
+    application.run(move |cx| {
             gpui_kit::init(cx);
             register_fonts(cx);
             thumbs::init(&data_dir, cx);
@@ -174,12 +182,13 @@ fn main() {
             // the screen without taking focus, for tests that restart the app (updates).
             let offscreen = std::env::var_os("RUSTIUM_TEST_OFFSCREEN").is_some();
             let options = WindowOptions {
-                window_bounds: Some(if offscreen {
+                // [integrations] RUSTIUM_OFFSCREEN=1 (tests) opens it off screen too.
+                window_bounds: integrations::offscreen_bounds().or_else(|| Some(if offscreen {
                     WindowBounds::Windowed(Bounds { origin: point(px(-4000.), px(80.)), size: size(px(1080.), px(700.)) })
                 } else {
                     WindowBounds::centered(None, size(px(1080.), px(700.)), cx)
-                }),
-                focus: !offscreen,
+                })),
+                focus: !offscreen && !integrations::offscreen(),
                 window_min_size: Some(size(px(760.), px(480.))),
                 // Windows 11 glass behind the title bar and sidebar; opaque
                 // elsewhere (macOS included).
@@ -212,6 +221,7 @@ fn main() {
                 if std::env::var("RUSTIUM_START_VIEW").as_deref() == Ok("dashboard") {
                     view.update(cx, |app, cx| app.open_dashboard(cx));
                 }
+                integrations::attach(&view, handoff, window, cx); // [integrations]
                 let focus = view.read(cx).focus_handle().clone();
                 focus.focus(window, cx);
                 view

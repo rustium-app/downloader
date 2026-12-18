@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/engine", "crates/app", "crates/cast"]
+members = ["crates/engine", "crates/app", "crates/cast", "crates/handoff"]
 # Patched copies of other people's crates (see [patch.crates-io] below) are not ours to lint.
 exclude = ["vendor"]
 

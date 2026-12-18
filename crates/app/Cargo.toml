@@ -17,6 +17,8 @@ raw-window-handle = "0.6"
 # Settings: saved as settings.json in the data folder (settings branch).
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Browser extension helper, one copy at a time, Explorer and Finder entries.
+rustium-handoff = { path = "../handoff" }
 rustium-cast = { path = "../cast" }
 rustium-engine = { path = "../engine" }
 
