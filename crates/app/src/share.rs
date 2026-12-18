@@ -29,7 +29,7 @@ pub fn ensure_server(app: &mut RustiumApp) -> anyhow::Result<CastServer> {
         CastConfig::default()
     };
     // The TV identity lives with the app's own data, so it survives restarts.
-    config.uuid_file = Some(rustium_engine::EngineConfig::default().data_dir.join("cast-uuid.txt"));
+    config.uuid_file = Some(crate::data_dir().join("cast-uuid.txt"));
     let server = CastServer::start(config)?;
     app.cast = Some(server.clone());
     Ok(server)

@@ -96,7 +96,7 @@ pub fn mark<E: ParentElement + Sized>(el: E, target: Target, targets: &Targets) 
 
 /// A marker file in the app's data folder: present once the tour was seen.
 fn seen_marker() -> PathBuf {
-    rustium_engine::EngineConfig::default().data_dir.join("tour-seen")
+    crate::data_dir().join("tour-seen")
 }
 
 /// Whether to start the tour on launch: only the first time.

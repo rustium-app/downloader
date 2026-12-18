@@ -40,9 +40,8 @@ pub fn unix_now() -> u64 {
 
 impl Dashboard {
     pub fn new() -> Self {
-        // Test runs keep their history apart from the real one, as in `main`.
-        let dir = std::env::var_os("RUSTIUM_DATA_DIR").map_or_else(|| rustium_engine::EngineConfig::default().data_dir, Into::into);
-        let file = dir.join("stats.txt");
+        // The data folder `main` chose (test runs and portable copies keep their own).
+        let file = crate::data_dir().join("stats.txt");
         Self {
             open: false,
             stats: Stats::new(Instant::now(), unix_now(), breakdown::local_offset(), Some(file)),

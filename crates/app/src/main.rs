@@ -49,9 +49,21 @@ mod plot;
 mod ridge;
 mod stats;
 
-use gpui_kit::component::TitleBar;
+use gpui_kit::component::{ActiveTheme as _, TitleBar};
 use gpui_kit::*;
 use rustium_engine::{Engine, EngineConfig};
+
+/// The app's data folder as `main` chose it: RUSTIUM_DATA_DIR for tests, the folder beside a
+/// portable copy, or the normal place. Read it here instead of `EngineConfig::default()`.
+static DATA_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+pub fn data_dir() -> std::path::PathBuf {
+    DATA_DIR
+        .get()
+        .cloned()
+        .or_else(|| std::env::var_os("RUSTIUM_DATA_DIR").map(Into::into))
+        .unwrap_or_else(|| EngineConfig::default().data_dir)
+}
 
 /// Rustium was this app's working name. The first time Rustium Downloader
 /// runs, it moves Rustium's data folder (download list, torrent details,
@@ -118,6 +130,7 @@ fn main() {
     drawing::choose(&config.data_dir);
     let updater = rustium_engine::update::Updater::new(&config.data_dir, env!("CARGO_PKG_VERSION"));
     let data_dir = config.data_dir.clone();
+    let _ = DATA_DIR.set(data_dir.clone());
     let engine = match Engine::new(config) {
         Ok(engine) => engine,
         Err(err) => {
@@ -172,6 +185,16 @@ fn main() {
             gpui_kit::open_window(options, cx, move |window, cx| {
                 window.set_window_title("Rustium Downloader");
                 let view = cx.new(|cx| app::RustiumApp::new(engine, window, cx));
+                // Test switches (platform branch), for screenshots: RUSTIUM_THEME=dark|light
+                // picks the look, RUSTIUM_START_VIEW=dashboard opens the dashboard first.
+                if let Ok(theme) = std::env::var("RUSTIUM_THEME") {
+                    if (theme == "dark") != cx.theme().is_dark() && matches!(theme.as_str(), "dark" | "light") {
+                        theme::toggle(cx);
+                    }
+                }
+                if std::env::var("RUSTIUM_START_VIEW").as_deref() == Ok("dashboard") {
+                    view.update(cx, |app, cx| app.open_dashboard(cx));
+                }
                 let focus = view.read(cx).focus_handle().clone();
                 focus.focus(window, cx);
                 view
