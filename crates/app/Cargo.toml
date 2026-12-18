@@ -9,13 +9,24 @@ description = "Rustium Downloader: a fast download manager for Windows, written 
 anyhow = "1"
 # The local time zone, for the dashboard's days and hours.
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
-gpui-kit = "0.13"
+# "speech": the kit's microphone input, used by Just ask's push-to-talk.
+gpui-kit = { version = "0.13", features = ["speech"] }
 # Thumbnails: decode photos and store the small squares (already built for GPUI).
 image = "0.25"
 qrcode = { version = "0.14", default-features = false }
 raw-window-handle = "0.6"
 rustium-cast = { path = "../cast" }
 rustium-engine = { path = "../engine" }
+# Just ask: speech to text on this computer (Apache-2.0). Its build fetches
+# sherpa-onnx's prebuilt static libraries from the project's GitHub releases.
+sherpa-onnx = "2.0.4"
+# Just ask: fetching, checking and unpacking the voice model; forgiving word match.
+bzip2 = "0.4"
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "blocking"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.10"
+strsim = "0.11"
+tar = "0.4"
 
 [build-dependencies]
 # Windows: builds the app icon into the exe (see build.rs).

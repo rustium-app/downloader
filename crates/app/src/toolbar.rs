@@ -164,6 +164,11 @@ fn tools_pill(app: &RustiumApp, window: &Window, marks: &tour::Targets, cx: &mut
     let dark = cx.theme().is_dark();
     let add = cx.listener(|this, _, window, cx| add_dialog::open(this, window, cx));
     pill(cx)
+        // Just ask: the orb opens the command bar.
+        .child(
+            tip(ask_tile(cx), "Just ask", Some(Box::new(crate::ask::OpenAsk)))
+                .on_click(cx.listener(|this, _, window, cx| crate::ask::open(this, window, cx))),
+        )
         .child(tour::mark(div().child(search(app, window, cx)), Target::Search, marks))
         .child(tour::mark(div().child(tv_tile(app, cx)), Target::Tv, marks))
         .child(tour::mark(
@@ -218,6 +223,25 @@ fn tile(id: &'static str, glyph: Glyph, fill: Fill, cx: &App) -> Stateful<Div> {
         .hover(move |s| s.bg(hover_bg))
         .active(move |s| s.bg(press_bg))
         .child(icons::sized(glyph, ICON, cx))
+}
+
+/// Just ask's tile: the orb, still, where other tiles have an icon.
+fn ask_tile(cx: &App) -> Stateful<Div> {
+    let dark = cx.theme().is_dark();
+    let (hover_bg, press_bg) =
+        if dark { (white().opacity(0.08), white().opacity(0.12)) } else { (black().opacity(0.055), black().opacity(0.085)) };
+    div()
+        .id("ask")
+        .size(px(TILE))
+        .flex_shrink_0()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(TILE_RADIUS))
+        .cursor_pointer()
+        .hover(move |s| s.bg(hover_bg))
+        .active(move |s| s.bg(press_bg))
+        .child(crate::ask::toolbar_face(dark))
 }
 
 /// A tooltip naming the tile, with its shortcut when it has one.

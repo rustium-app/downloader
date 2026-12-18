@@ -22,12 +22,14 @@ pub const CONTEXT: &str = "RustiumDownloader";
 /// The app's shortcuts as (Mac, Windows and Linux) pairs: ⌘ on a Mac, Ctrl elsewhere.
 /// Spelled out per system because `KeyBinding::new` cannot resolve "secondary-" and
 /// panics on it at start-up.
-pub const SHORTCUTS: [(&str, &str); 5] = [
+pub const SHORTCUTS: [(&str, &str); 6] = [
     ("cmd-v", "ctrl-v"),
     ("cmd-n", "ctrl-n"),
     ("cmd-o", "ctrl-o"),
     ("cmd-shift-l", "ctrl-shift-l"),
     ("cmd-f", "ctrl-f"),
+    // Just ask: open the command bar; held while it is open, talk.
+    ("cmd-k", "ctrl-k"),
 ];
 
 fn shortcut(ix: usize) -> &'static str {
@@ -42,7 +44,11 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new(shortcut(2), OpenTorrent, Some(CONTEXT)),
         KeyBinding::new(shortcut(3), ToggleTheme, Some(CONTEXT)),
         KeyBinding::new(shortcut(4), FocusSearch, Some(CONTEXT)),
+        // Just ask.
+        KeyBinding::new(shortcut(5), crate::ask::OpenAsk, Some(CONTEXT)),
     ]);
+    // Just ask: the bar's own keys (arrows, Enter, Esc).
+    crate::ask::bind_keys(cx);
 }
 
 /// Which downloads the list shows.
@@ -117,6 +123,8 @@ pub struct RustiumApp {
     pub tour_targets: tour::Targets,
     /// The speed limits dialog's fields.
     pub limits: limits::Form,
+    /// Just ask: the command bar and its voice.
+    pub ask: crate::ask::Ask,
     /// The light or dark tint last given to the window glass; cleared when
     /// Windows changes it, so the next frame sets it again.
     material_dark: Option<bool>,
@@ -156,6 +164,9 @@ impl RustiumApp {
         });
         let downloads = engine.snapshot();
         let networks = engine.networks();
+        // Just ask: the bar, and its test switches once the window is up.
+        let ask = crate::ask::Ask::new(window, cx);
+        cx.defer_in(window, |this, window, cx| crate::ask::test_switches(this, window, cx));
         Self {
             engine,
             downloads,
@@ -174,6 +185,7 @@ impl RustiumApp {
             tour: tour::first_run().then_some(0),
             tour_targets: Default::default(),
             limits: limits::Form::new(window, cx),
+            ask,
             material_dark: None,
             focus: cx.focus_handle(),
             _poll: poll,
@@ -415,6 +427,8 @@ impl Render for RustiumApp {
             .on_action(cx.listener(Self::on_pause_all))
             .on_action(cx.listener(Self::on_resume_all))
             .on_action(cx.listener(Self::on_focus_search))
+            // Just ask: Ctrl+K opens the command bar.
+            .on_action(cx.listener(crate::ask::on_open))
             .relative()
             .size_full()
             .bg(premium::on_glass(theme.background, dark))
@@ -445,5 +459,7 @@ impl Render for RustiumApp {
                     ),
             )
             .when_some(self.tour, |this, step| this.child(tour::render(self, step, window, cx)))
+            // Just ask: the command bar over everything.
+            .when(self.ask.open, |this| this.child(crate::ask::render(self, window, cx)))
     }
 }

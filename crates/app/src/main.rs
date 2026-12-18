@@ -5,6 +5,8 @@
 
 mod add_dialog;
 mod app;
+// Just ask: the command bar, push-to-talk and the orb.
+mod ask;
 mod details;
 mod flow;
 mod flow_graph;
@@ -98,6 +100,8 @@ fn main() {
     }
     move_old_data(&config.data_dir);
     let data_dir = config.data_dir.clone();
+    // Just ask: where the voice model lives and the folder "open the folder" opens.
+    ask::init(&config.data_dir, &config.download_dir);
     let engine = match Engine::new(config) {
         Ok(engine) => engine,
         Err(err) => {
