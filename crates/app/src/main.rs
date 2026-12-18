@@ -34,6 +34,7 @@ mod tour;
 mod tv;
 // Platform branch: automatic updates, and safe (software) drawing for graphics that crash.
 mod drawing;
+mod offscreen;
 mod updates;
 
 // The dashboard: its numbers, its charts and the view that shows them.
@@ -158,16 +159,13 @@ fn main() {
             })
             .detach();
 
-            // Test switch (platform branch): RUSTIUM_TEST_OFFSCREEN=1 opens the window far off
-            // the screen without taking focus, for tests that restart the app (updates).
-            let offscreen = std::env::var_os("RUSTIUM_TEST_OFFSCREEN").is_some();
+            // Test switch (platform branch): RUSTIUM_TEST_OFFSCREEN=1 opens the window hidden,
+            // then offscreen::show moves it off the screen (see offscreen.rs).
+            let hidden = offscreen::on();
             let options = WindowOptions {
-                window_bounds: Some(if offscreen {
-                    WindowBounds::Windowed(Bounds { origin: point(px(-4000.), px(80.)), size: size(px(1080.), px(700.)) })
-                } else {
-                    WindowBounds::centered(None, size(px(1080.), px(700.)), cx)
-                }),
-                focus: !offscreen,
+                window_bounds: Some(WindowBounds::centered(None, size(px(1080.), px(700.)), cx)),
+                focus: !hidden,
+                show: !hidden,
                 window_min_size: Some(size(px(760.), px(480.))),
                 // Windows 11 glass behind the title bar and sidebar; opaque
                 // elsewhere (macOS included).
@@ -194,6 +192,9 @@ fn main() {
                 }
                 if std::env::var("RUSTIUM_START_VIEW").as_deref() == Ok("dashboard") {
                     view.update(cx, |app, cx| app.open_dashboard(cx));
+                }
+                if hidden {
+                    offscreen::show(window);
                 }
                 let focus = view.read(cx).focus_handle().clone();
                 focus.focus(window, cx);
