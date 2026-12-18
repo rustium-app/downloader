@@ -330,8 +330,14 @@ impl Shared {
                 }
                 #[cfg(feature = "video-sites")]
                 {
+                    // A stopped yt-dlp may hold its partial file a moment longer.
                     if let Some(work) = video_work {
-                        let _ = std::fs::remove_dir_all(work);
+                        for _ in 0..20 {
+                            if std::fs::remove_dir_all(&work).is_ok() || !work.exists() {
+                                break;
+                            }
+                            std::thread::sleep(std::time::Duration::from_millis(250));
+                        }
                     }
                     if let Some(preview) = video_preview {
                         let _ = std::fs::remove_file(preview);

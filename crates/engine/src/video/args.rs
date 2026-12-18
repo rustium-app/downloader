@@ -103,6 +103,21 @@ pub(crate) struct Download<'a> {
     pub rate: u64,
 }
 
+/// Formats no larger than a quality class: a 1080p cap takes 1920 x 804 films and
+/// 1080 x 1920 phone videos, but nothing wider (or, upright, taller) than 1920. Falls back to
+/// the best when a site gives no sizes.
+fn capped_format(h: u32, ffmpeg: bool) -> String {
+    let long = (h * 16).div_ceil(9);
+    let fit = [format!("[aspect_ratio>=1][width<={long}]"), format!("[aspect_ratio<1][height<={long}]")];
+    let mut choices: Vec<String> = Vec::new();
+    if ffmpeg {
+        choices.extend(fit.iter().map(|f| format!("bv*{f}+ba")));
+    }
+    choices.extend(fit.iter().map(|f| format!("b{f}")));
+    choices.push(if ffmpeg { "bv*+ba/b".into() } else { "b".into() });
+    choices.join("/")
+}
+
 /// The format choice and the steps after downloading.
 fn format_args(args: &mut Vec<OsString>, options: &VideoOptions, ffmpeg: bool) {
     match options.quality {
@@ -119,10 +134,14 @@ fn format_args(args: &mut Vec<OsString>, options: &VideoOptions, ffmpeg: bool) {
         quality => {
             // Picture and sound come separately from most sites; ffmpeg joins them. Without
             // it, only formats that already hold both can be used.
-            push(args, &["-f", if ffmpeg { "bv*+ba/b" } else { "b" }]);
-            if let Some(h) = quality.height() {
-                // "res" is the short side, so tall phone videos count the same way.
-                push(args, &["-S", &format!("res:{h}")]);
+            match quality.height() {
+                None => push(args, &["-f", if ffmpeg { "bv*+ba/b" } else { "b" }]),
+                Some(h) => {
+                    push(args, &["-f", &capped_format(h, ffmpeg)]);
+                    // The sharpest that fits, and of those H.264 with AAC sound, which
+                    // every TV and phone plays.
+                    push(args, &["-S", "res,vcodec:h264,acodec:aac"]);
+                }
             }
             if ffmpeg {
                 push(args, &["--merge-output-format", "mp4/mkv"]);
@@ -216,8 +235,15 @@ mod tests {
     #[test]
     fn capped_video_uses_the_short_side_and_joins_into_mp4() {
         let a = sample(VideoQuality::P720, None, true);
-        assert!(has_pair(&a, "-f", "bv*+ba/b"));
-        assert!(has_pair(&a, "-S", "res:720"));
+        assert!(has_pair(
+            &a,
+            "-f",
+            "bv*[aspect_ratio>=1][width<=1280]+ba/bv*[aspect_ratio<1][height<=1280]+ba/b[aspect_ratio>=1][width<=1280]/b[aspect_ratio<1][height<=1280]/bv*+ba/b"
+        ));
+        assert!(has_pair(&a, "-S", "res,vcodec:h264,acodec:aac"));
+        let p480 = sample(VideoQuality::P480, None, false);
+        assert!(p480.iter().any(|s| s.contains("[width<=854]")), "480p is 854 wide");
+        assert!(!p480.iter().any(|s| s.contains("+ba")), "nothing to join without ffmpeg");
         assert!(has_pair(&a, "--merge-output-format", "mp4/mkv"));
         assert!(has_pair(&a, "-o", "100%% Pure.%(ext)s"), "percent signs are escaped");
         assert!(has_pair(&a, "--ffmpeg-location", "C:/tools/ffmpeg.exe"));
@@ -241,7 +267,8 @@ mod tests {
         assert!(has_pair(&a, "--sub-langs", "en"));
         assert!(a.contains(&"--write-auto-subs".to_string()));
         assert!(a.contains(&"--embed-subs".to_string()));
-        assert!(!a.iter().any(|s| s.starts_with("res:")));
+        assert!(has_pair(&a, "-f", "bv*+ba/b"));
+        assert!(!a.iter().any(|s| s.starts_with("res")), "Best is not capped");
         let audio = sample(VideoQuality::AudioM4a, Some(Subtitles { lang: "en".into(), auto: false }), true);
         assert!(!audio.contains(&"--write-subs".to_string()), "no subtitles for sound only");
     }

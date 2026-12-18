@@ -54,6 +54,14 @@ impl Proc {
         #[cfg(windows)]
         if let Some(job) = &self.job {
             job.terminate();
+            // Ending a job's processes takes a moment; until it is empty they still hold
+            // their files open.
+            for _ in 0..60 {
+                if job.active() == 0 {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            }
         }
         #[cfg(unix)]
         if let Some(pid) = self.child.id() {
@@ -72,8 +80,10 @@ mod job {
     use std::ffi::c_void;
     use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
     use windows_sys::Win32::System::JobObjects::{
-        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject,
-        TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+        AssignProcessToJobObject, CreateJobObjectW, JobObjectBasicAccountingInformation,
+        JobObjectExtendedLimitInformation, QueryInformationJobObject, SetInformationJobObject, TerminateJobObject,
+        JOBOBJECT_BASIC_ACCOUNTING_INFORMATION, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
     };
 
     /// A job object that ends its processes when it is closed.
@@ -105,6 +115,22 @@ mod job {
                     return None;
                 }
                 Some(job)
+            }
+        }
+
+        /// Processes still running in the job (0 when it can't be asked).
+        pub(super) fn active(&self) -> u32 {
+            // SAFETY: the handle is open until drop; the buffer is the size Windows expects.
+            unsafe {
+                let mut info: JOBOBJECT_BASIC_ACCOUNTING_INFORMATION = std::mem::zeroed();
+                let ok = QueryInformationJobObject(
+                    self.0,
+                    JobObjectBasicAccountingInformation,
+                    &mut info as *mut _ as *mut c_void,
+                    std::mem::size_of::<JOBOBJECT_BASIC_ACCOUNTING_INFORMATION>() as u32,
+                    std::ptr::null_mut(),
+                );
+                if ok == 0 { 0 } else { info.ActiveProcesses }
             }
         }
 

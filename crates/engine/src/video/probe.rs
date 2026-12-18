@@ -72,8 +72,19 @@ fn subtitles(v: &Value) -> Vec<SubtitleTrack> {
             }
         }
     }
+    // English first, then the rest as the site lists them.
+    tracks.sort_by_key(|t| !(t.lang == "en" || t.lang.starts_with("en-")));
     tracks.truncate(MAX_SUBTITLES);
     tracks
+}
+
+/// The quality class of a picture, as sites name it: a 1920 x 804 film and a 1080 x 1920
+/// phone video are both "1080p" (the short side, or the long side's 16:9 match if larger).
+pub(crate) fn quality_class(width: Option<u64>, height: u64) -> u32 {
+    match width {
+        Some(w) => w.min(height).max(w.max(height) * 9 / 16) as u32,
+        None => height as u32,
+    }
 }
 
 fn max_height(v: &Value) -> Option<u32> {
@@ -84,10 +95,28 @@ fn max_height(v: &Value) -> Option<u32> {
         .filter_map(|f| {
             let w = f.get("width").and_then(Value::as_u64);
             let h = f.get("height").and_then(Value::as_u64)?;
-            // The short side, as quality choices count it.
-            Some(w.map_or(h, |w| w.min(h)) as u32)
+            Some(quality_class(w, h))
         })
         .max()
+}
+
+/// Friendlier names for yt-dlp's site keys.
+pub(crate) fn site_name(key: &str) -> String {
+    let base = key.trim_end_matches("Tab").trim_end_matches("Playlist").trim_end_matches("User");
+    match base.to_ascii_lowercase().as_str() {
+        "youtube" => "YouTube".into(),
+        "twitter" => "X".into(),
+        "tiktok" => "TikTok".into(),
+        "facebook" => "Facebook".into(),
+        "instagram" => "Instagram".into(),
+        "vimeo" => "Vimeo".into(),
+        "dailymotion" => "Dailymotion".into(),
+        "soundcloud" => "SoundCloud".into(),
+        "peertube" => "PeerTube".into(),
+        "bilibili" => "Bilibili".into(),
+        _ if base.is_empty() => key.to_string(),
+        _ => base.to_string(),
+    }
 }
 
 fn item(e: &Value) -> Option<ListItem> {
@@ -104,7 +133,7 @@ fn item(e: &Value) -> Option<ListItem> {
 /// Reads yt-dlp's JSON for a link.
 pub(crate) fn parse(json: &Value, link: &str) -> anyhow::Result<(VideoProbe, Option<String>)> {
     let title = text(json, "title").unwrap_or_else(|| "Video".to_string());
-    let site = text(json, "extractor_key").or_else(|| text(json, "extractor")).unwrap_or_default();
+    let site = text(json, "extractor_key").or_else(|| text(json, "extractor")).map(|k| site_name(&k)).unwrap_or_default();
     let uploader = text(json, "channel").or_else(|| text(json, "uploader"));
     let url = text(json, "webpage_url").unwrap_or_else(|| link.trim().to_string());
     let kind = if json.get("_type").and_then(Value::as_str) == Some("playlist") {
@@ -249,6 +278,7 @@ mod tests {
         });
         let (p, thumb) = parse(&v, "https://youtu.be/aqz-KE-bpKQ").unwrap();
         assert_eq!(p.title, "Big Buck Bunny");
+        assert_eq!(p.site, "YouTube");
         assert_eq!(p.duration_secs, Some(635));
         assert_eq!(p.uploader.as_deref(), Some("Blender"));
         assert_eq!(p.url, "https://www.youtube.com/watch?v=aqz-KE-bpKQ");
@@ -288,6 +318,19 @@ mod tests {
             }
             other => panic!("not a list: {other:?}"),
         }
+    }
+
+    #[test]
+    fn quality_classes_follow_how_sites_name_them() {
+        assert_eq!(quality_class(Some(1920), 804), 1080, "a widescreen film is 1080p");
+        assert_eq!(quality_class(Some(1080), 1920), 1080, "a phone video is 1080p");
+        assert_eq!(quality_class(Some(3840), 2160), 2160);
+        assert_eq!(quality_class(Some(640), 480), 480);
+        assert_eq!(quality_class(None, 720), 720);
+        assert_eq!(site_name("YoutubeTab"), "YouTube");
+        assert_eq!(site_name("Twitter"), "X");
+        assert_eq!(site_name("PeerTube"), "PeerTube");
+        assert_eq!(site_name("Generic"), "Generic");
     }
 
     #[test]

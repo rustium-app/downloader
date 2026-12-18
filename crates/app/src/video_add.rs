@@ -244,7 +244,7 @@ impl VideoForm {
 
     fn subtitle_row(&self, tracks: Vec<(String, String, bool)>, cx: &mut Context<Self>) -> impl IntoElement {
         let current = self.subtitles.clone();
-        let off = chip("subs-off", "Off", current.is_none()).on_click(cx.listener(|this, _, _, cx| {
+        let off = chip("subs-off", "Off", current.is_none()).tooltip("No subtitles").on_click(cx.listener(|this, _, _, cx| {
             this.subtitles = None;
             cx.notify();
         }));
@@ -364,7 +364,7 @@ impl VideoForm {
 
     fn checklist(&self, items: &[ListItem], cx: &mut Context<Self>) -> impl IntoElement {
         let t = cx.theme();
-        let (muted, border) = (t.muted_foreground, t.border);
+        let (muted, border, hover) = (t.muted_foreground, t.border, t.list_hover);
         let usable = items.iter().filter(|i| i.available).count();
         let chosen = items.iter().zip(&self.picked).filter(|(i, on)| **on && i.available).count();
         let all = chosen == usable && usable > 0;
@@ -375,6 +375,7 @@ impl VideoForm {
                     .checked(all)
                     .indeterminate(chosen > 0 && !all)
                     .label("Select all")
+                    .tooltip("Tick or clear every video in the list")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         let on = !all;
                         if let Look::Found(VideoProbe { kind: ProbeKind::List { items, .. }, .. }) = &this.look {
@@ -387,20 +388,22 @@ impl VideoForm {
             .child(div().text_xs().text_color(muted).child(format!("{chosen} of {usable} chosen")));
         let rows = items.iter().enumerate().map(|(i, item)| {
             let on = self.picked.get(i).copied().unwrap_or(false);
+            let available = item.available;
+            // The whole row is the target; the box only shows the state.
             h_flex()
+                .id(("pick-row", i))
                 .gap_2()
                 .py_0p5()
-                .child(
-                    Checkbox::new(("pick", i))
-                        .checked(on && item.available)
-                        .disabled(!item.available)
-                        .on_click(cx.listener(move |this, checked: &bool, _, cx| {
-                            if let Some(p) = this.picked.get_mut(i) {
-                                *p = *checked;
-                            }
-                            cx.notify();
-                        })),
-                )
+                .px_1()
+                .rounded(px(6.))
+                .when(available, |this| this.cursor_pointer().hover(|s| s.bg(hover)))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(p) = this.picked.get_mut(i).filter(|_| available) {
+                        *p = !*p;
+                    }
+                    cx.notify();
+                }))
+                .child(Checkbox::new(("pick", i)).checked(on && available).disabled(!available).tab_stop(false))
                 .child(
                     div()
                         .flex_1()
@@ -467,7 +470,7 @@ impl Render for VideoForm {
                         .gap_2()
                         .child(icons::sized(Glyph::Warning, 14., cx))
                         .child(div().flex_1().text_xs().text_color(cx.theme().red).child(error))
-                        .child(Button::new("look-again").small().outline().label("Try again").on_click(cx.listener(
+                        .child(Button::new("look-again").small().outline().label("Try again").tooltip("Look the link up again").on_click(cx.listener(
                             |this, _, _, cx| {
                                 this.look_up(false, cx);
                                 cx.notify();
