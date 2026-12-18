@@ -14,6 +14,8 @@ gpui-kit = "0.13"
 image = "0.25"
 qrcode = { version = "0.14", default-features = false }
 raw-window-handle = "0.6"
+# Browser extension helper, one copy at a time, Explorer and Finder entries.
+rustium-handoff = { path = "../handoff" }
 rustium-cast = { path = "../cast" }
 rustium-engine = { path = "../engine" }
 

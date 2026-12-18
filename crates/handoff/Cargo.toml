@@ -1,0 +1,27 @@
+[package]
+name = "rustium-handoff"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "How Rustium Downloader hears from its browser extension, Explorer, Finder and second launches"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+# Named pipe (single instance), registry (browser helper, Explorer entries,
+# file types) and the browser window that started the helper.
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
