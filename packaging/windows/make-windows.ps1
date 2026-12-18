@@ -55,9 +55,10 @@ Copy-Item "NOTICE" (Join-Path $folder "NOTICE.txt")
 Copy-Item (Join-Path $PSScriptRoot "portable.txt") (Join-Path $folder "portable.txt")
 $zip = Join-Path $out "Rustium-Downloader-$version-windows-x64-portable.zip"
 if (Test-Path $zip) { Remove-Item -Force $zip }
-# tar.exe (bsdtar, part of Windows 10 and later) writes standard zip entries; Windows
-# PowerShell's Compress-Archive writes backslashes that other unzip tools mishandle.
-& tar.exe -a -c -f $zip -C $portable "Rustium Downloader"
+# Windows' own tar.exe (bsdtar, part of Windows 10 and later) writes standard zip entries;
+# Windows PowerShell's Compress-Archive writes backslashes that other unzip tools mishandle.
+# Called by full path: Git's GNU tar, often first on PATH, cannot write zip files.
+& "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C $portable "Rustium Downloader"
 if ($LASTEXITCODE -ne 0) { throw "tar failed ($LASTEXITCODE)" }
 
 Remove-Item -Recurse -Force $stage, $portable

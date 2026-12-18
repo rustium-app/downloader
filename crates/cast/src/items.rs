@@ -233,7 +233,7 @@ impl Library {
     pub fn list(&self) -> Vec<Entry> {
         let g = self.inner.read().unwrap_or_else(|e| e.into_inner());
         let mut v: Vec<Entry> = g.by_id.values().cloned().collect();
-        v.sort_by(|a, b| b.seq.cmp(&a.seq));
+        v.sort_by_key(|a| std::cmp::Reverse(a.seq));
         v
     }
 }

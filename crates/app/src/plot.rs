@@ -141,6 +141,7 @@ pub fn draw(path: PathBuilder, color: impl Into<Background>, window: &mut Window
 
 /// Paints one line of text; `anchor` is the point of the text (0 to 1 across
 /// and down) that lands on `pos`.
+#[allow(clippy::too_many_arguments)]
 pub fn write(
     text: impl Into<SharedString>,
     size: f32,

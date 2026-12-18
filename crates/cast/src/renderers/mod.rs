@@ -90,7 +90,7 @@ impl RendererCache {
             .filter(|e| e.last_seen.elapsed() < STALE_AFTER)
             .map(|e| e.renderer.clone())
             .collect();
-        v.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+        v.sort_by_key(|a| a.name.to_lowercase());
         v
     }
 
