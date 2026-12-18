@@ -67,6 +67,22 @@ mod tests {
         assert_eq!(swap_ctrl("Press Ctrl+V here.", false), "Press Ctrl+V here.");
     }
 
+    /// Every shortcut must parse the way `KeyBinding::new` parses it, or the app
+    /// panics at start-up (it did once, with "secondary-").
+    #[test]
+    fn every_shortcut_parses() {
+        let mut all: Vec<&'static str> = vec!["cmd-q", "cmd-h", "cmd-alt-h"];
+        for (mac, other) in crate::app::SHORTCUTS {
+            all.push(mac);
+            all.push(other);
+        }
+        for keys in all {
+            assert!(gpui_kit::Keystroke::parse(keys).is_ok(), "{keys} does not parse");
+        }
+        // The trap this guards against.
+        assert!(gpui_kit::Keystroke::parse("secondary-v").is_err());
+    }
+
     #[test]
     fn menu_ends_with_quit() {
         let menus = app_menus();

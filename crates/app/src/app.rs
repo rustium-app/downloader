@@ -19,14 +19,29 @@ actions!(rustium, [PasteLink, NewDownload, OpenTorrent, ToggleTheme, PauseAll, R
 
 pub const CONTEXT: &str = "RustiumDownloader";
 
-/// "secondary" is ⌘ on a Mac and Ctrl elsewhere.
+/// The app's shortcuts as (Mac, Windows and Linux) pairs: ⌘ on a Mac, Ctrl elsewhere.
+/// Spelled out per system because `KeyBinding::new` cannot resolve "secondary-" and
+/// panics on it at start-up.
+pub const SHORTCUTS: [(&str, &str); 5] = [
+    ("cmd-v", "ctrl-v"),
+    ("cmd-n", "ctrl-n"),
+    ("cmd-o", "ctrl-o"),
+    ("cmd-shift-l", "ctrl-shift-l"),
+    ("cmd-f", "ctrl-f"),
+];
+
+fn shortcut(ix: usize) -> &'static str {
+    let (mac, other) = SHORTCUTS[ix];
+    if cfg!(target_os = "macos") { mac } else { other }
+}
+
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new("secondary-v", PasteLink, Some(CONTEXT)),
-        KeyBinding::new("secondary-n", NewDownload, Some(CONTEXT)),
-        KeyBinding::new("secondary-o", OpenTorrent, Some(CONTEXT)),
-        KeyBinding::new("secondary-shift-l", ToggleTheme, Some(CONTEXT)),
-        KeyBinding::new("secondary-f", FocusSearch, Some(CONTEXT)),
+        KeyBinding::new(shortcut(0), PasteLink, Some(CONTEXT)),
+        KeyBinding::new(shortcut(1), NewDownload, Some(CONTEXT)),
+        KeyBinding::new(shortcut(2), OpenTorrent, Some(CONTEXT)),
+        KeyBinding::new(shortcut(3), ToggleTheme, Some(CONTEXT)),
+        KeyBinding::new(shortcut(4), FocusSearch, Some(CONTEXT)),
     ]);
 }
 

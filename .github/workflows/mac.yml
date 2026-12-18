@@ -33,10 +33,9 @@ jobs:
       - name: Make Rustium Downloader.app and the .dmg
         run: bash packaging/macos/make-app.sh
 
-      # A quick check that the packaged app starts. GitHub's Macs have a screen, but this
-      # step never blocks the build: a runner quirk should not hide the .dmg.
+      # A quick check that the packaged app starts. GitHub's Macs have a screen. A crash
+      # here fails the build (one start-up panic slipped through while this only warned).
       - name: Open the app for 15 seconds
-        continue-on-error: true
         run: |
           export RUSTIUM_DATA_DIR="$RUNNER_TEMP/rustium-data"
           "dist/Rustium Downloader.app/Contents/MacOS/rustium-downloader" > "$RUNNER_TEMP/app.log" 2>&1 &
@@ -53,6 +52,7 @@ jobs:
           fi
 
       - name: Keep the .dmg as a download
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: rustium-downloader-macos-dmg
@@ -60,6 +60,7 @@ jobs:
           retention-days: 14
 
       - name: Keep the screenshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mac-screenshot
