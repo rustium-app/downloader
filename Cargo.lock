@@ -7848,6 +7848,7 @@ dependencies = [
  "hyper",
  "hyper-rustls",
  "hyper-util",
+ "libc",
  "librqbit",
  "librqbit-core",
  "librqbit-sha1-wrapper",
