@@ -1,7 +1,7 @@
 //! Settings > Shortcuts: the full list with a search field, and a button for
 //! the sheet that opens over the main window.
 
-use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::button::Button;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::{Sizable as _, h_flex};
 use gpui_kit::*;

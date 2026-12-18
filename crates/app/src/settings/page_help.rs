@@ -9,7 +9,7 @@ use super::help::{self, HelpPage};
 use super::page_general::v_flex_page;
 use super::ui::{card, heading, row};
 use super::{Section, SettingsWindow};
-use crate::icons::{self, Glyph};
+use crate::icons;
 use crate::shortcuts::{self, Id};
 use crate::{dash_parts, menus, palette, tour};
 
@@ -98,7 +98,8 @@ fn one_page(page: &'static HelpPage, cx: &mut Context<SettingsWindow>) -> AnyEle
                 Button::new("help-back")
                     .ghost()
                     .xsmall()
-                    .child(icons::with_label(Glyph::Left, "All guides", cx))
+                    .icon(gpui_kit::assets::IconName::ChevronLeft)
+                    .label("All guides")
                     .tooltip("Back to the list of guides")
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.help_page = None;

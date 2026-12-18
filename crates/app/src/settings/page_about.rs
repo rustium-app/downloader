@@ -10,7 +10,7 @@ use gpui_kit::*;
 
 use super::page_general::v_flex_page;
 use super::prefs::{self, update};
-use super::ui::{card, heading, link_button, row, switch, text_row};
+use super::ui::{card, heading, link_button, row, switch};
 use super::updates::{self, Found};
 use super::{Check, Section, SettingsWindow};
 use crate::{dash_parts, icons, palette};

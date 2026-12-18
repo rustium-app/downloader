@@ -14,7 +14,7 @@ use crate::shortcuts::*;
 use crate::{limits, settings, shortcut_sheet, stream_picker, tour, tv};
 
 /// Adds every handler to the window's root element.
-pub fn listen(el: Stateful<Div>, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
+pub fn listen(el: Stateful<Div>, cx: &Context<RustiumApp>) -> Stateful<Div> {
     el.on_action(cx.listener(|this, _: &OpenSettings, window, cx| settings::open(this, None, window, cx)))
         .on_action(cx.listener(|_, _: &ShowShortcuts, window, cx| shortcut_sheet::open(window, cx)))
         .on_action(cx.listener(|this, _: &StreamMode, window, cx| tv::open(this, window, cx)))

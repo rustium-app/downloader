@@ -56,7 +56,6 @@ glyphs! {
     Download => "download",
     Ethernet => "ethernet",
     File => "file",
-    Flow => "flow",
     Folder => "folder",
     Force => "force",
     Globe => "globe",
