@@ -17,7 +17,9 @@ mod run;
 mod voice;
 mod words;
 
+use std::cell::Cell;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
@@ -26,7 +28,7 @@ use gpui_kit::component::speech::{SpeechError, SpeechEvent, SpeechState};
 use gpui_kit::*;
 
 use crate::app::RustiumApp;
-use face::{Face, Mood};
+use face::{Answer, Cue, Mood, OrbView};
 use intent::{Command, Ctx, Intent, Understood};
 use model::{Model, Status};
 
@@ -83,7 +85,10 @@ pub struct Ask {
     suggestions: Vec<Command>,
     /// The last answer and whether it went as asked.
     reply: Option<(String, bool)>,
-    face: Face,
+    answer: Answer,
+    /// The orb, a view of its own, and what the bar tells it each frame.
+    orb: Entity<OrbView>,
+    cue: Rc<Cell<Cue>>,
     model: Model,
     moonshine: voice::Moonshine,
     speech: Entity<SpeechState>,
@@ -113,13 +118,17 @@ impl Ask {
         let heard = cx.subscribe_in(&speech, window, |app, _, event: &SpeechEvent, window, cx| heard(app, event, window, cx));
         let redraw = cx.observe(&speech, |_, _, cx| cx.notify());
         let seen = model.status();
+        let cue = Rc::new(Cell::new(Cue::default()));
+        let orb = cx.new(|_| OrbView::new(cue.clone()));
         Ask {
             open: false,
             input,
             highlight: 0,
             suggestions: Vec::new(),
             reply: None,
-            face: Face::default(),
+            answer: Answer::default(),
+            orb,
+            cue,
             model,
             moonshine,
             speech,
@@ -134,7 +143,7 @@ impl Ask {
 
     fn say(&mut self, reply: impl Into<String>, ok: bool) {
         self.reply = Some((reply.into(), ok));
-        self.face.set(if ok { Mood::Done } else { Mood::Unsure });
+        self.answer.set(if ok { Mood::Done } else { Mood::Unsure });
     }
 }
 
@@ -198,7 +207,7 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
     app.ask.reply = None;
     app.ask.offer = false;
     app.ask.highlight = 0;
-    app.ask.face.set(Mood::Idle);
+    app.ask.answer.set(Mood::Idle);
     app.ask.input.update(cx, |state, cx| {
         state.set_value("", window, cx);
         state.focus(window, cx);
@@ -386,11 +395,11 @@ fn remove_voice(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     cx.notify();
 }
 
-/// What the face should show now.
-fn mood(app: &mut RustiumApp, cx: &App) -> Mood {
+/// What the face should show now, and which answer it is showing.
+fn mood(app: &mut RustiumApp, cx: &App) -> (Mood, u32) {
     if let Some(held) = held_mood() {
-        app.ask.face.hold(held);
-        return held;
+        app.ask.answer.hold(held);
+        return (held, app.ask.answer.now().1);
     }
     let status = app.ask.speech.read(cx).status();
     let model = app.ask.model.status();
@@ -406,13 +415,13 @@ fn mood(app: &mut RustiumApp, cx: &App) -> Mood {
         }
         app.ask.seen = model.clone();
     }
+    let (answer, stamp) = app.ask.answer.now();
     if status.is_capturing() {
-        Mood::Listening
+        (Mood::Listening, stamp)
     } else if status.is_active() || matches!(model, Status::Getting(_) | Status::Checking) {
-        Mood::Thinking
+        (Mood::Thinking, stamp)
     } else {
-        app.ask.face.settle();
-        app.ask.face.mood()
+        (answer, stamp)
     }
 }
 

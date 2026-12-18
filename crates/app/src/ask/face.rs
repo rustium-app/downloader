@@ -4,7 +4,9 @@
 //! turns gently, listening breathes with the voice, thinking turns faster
 //! with a light running round it, done brightens once and settles.
 
+use std::cell::Cell;
 use std::f32::consts::{PI, TAU};
+use std::rc::Rc;
 use std::time::Instant;
 
 use gpui_kit::*;
@@ -53,9 +55,64 @@ impl Look {
     }
 }
 
-/// The face's own clock and its eased look.
-pub struct Face {
+/// The answer's mood: done or unsure for a moment after a command, then idle.
+pub struct Answer {
     mood: Mood,
+    since: Instant,
+    /// Counts answers, so a second "done" brightens again.
+    stamp: u32,
+}
+
+impl Default for Answer {
+    fn default() -> Self {
+        Answer { mood: Mood::Idle, since: Instant::now(), stamp: 0 }
+    }
+}
+
+impl Answer {
+    pub fn set(&mut self, mood: Mood) {
+        self.mood = mood;
+        self.since = Instant::now();
+        self.stamp = self.stamp.wrapping_add(1);
+    }
+
+    /// Holds a mood for screenshots, starting it over every few seconds so a
+    /// done brightening comes back.
+    pub fn hold(&mut self, mood: Mood) {
+        if mood != self.mood || self.since.elapsed().as_secs_f32() > 2.5 {
+            self.set(mood);
+        }
+    }
+
+    /// The mood now, and which answer it is: done and unsure last a moment,
+    /// then it is idle again.
+    pub fn now(&mut self) -> (Mood, u32) {
+        if matches!(self.mood, Mood::Done | Mood::Unsure) && self.since.elapsed().as_secs_f32() > 1.6 {
+            self.mood = Mood::Idle;
+        }
+        (self.mood, self.stamp)
+    }
+}
+
+/// What the orb is told each time the bar draws: the mood, the voice's
+/// loudness (0 to 1), which answer it shows, and whether to draw the dark round.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Cue {
+    pub mood: Mood,
+    pub level: f32,
+    pub stamp: u32,
+    pub well: bool,
+}
+
+impl Default for Cue {
+    fn default() -> Self {
+        Cue { mood: Mood::Idle, level: 0.0, stamp: 0, well: false }
+    }
+}
+
+/// The orb's clock and its eased look.
+pub struct Face {
+    cue: Option<Cue>,
     since: Instant,
     last: Option<Instant>,
     look: Look,
@@ -63,50 +120,24 @@ pub struct Face {
 
 impl Default for Face {
     fn default() -> Self {
-        Face { mood: Mood::Idle, since: Instant::now(), last: None, look: Look::still() }
+        Face { cue: None, since: Instant::now(), last: None, look: Look::still() }
     }
 }
 
 impl Face {
-    pub fn mood(&self) -> Mood {
-        self.mood
-    }
-
-    pub fn set(&mut self, mood: Mood) {
-        if mood != self.mood {
-            self.mood = mood;
+    /// The next frame's look for this cue.
+    pub fn frame(&mut self, cue: Cue) -> Look {
+        if self.cue.is_none_or(|c| c.mood != cue.mood || c.stamp != cue.stamp) {
             self.since = Instant::now();
         }
-    }
-
-    /// Holds a mood for screenshots, starting it over every few seconds so a
-    /// done brightening comes back.
-    pub fn hold(&mut self, mood: Mood) {
-        if mood != self.mood || self.since.elapsed().as_secs_f32() > 2.5 {
-            self.mood = mood;
-            self.since = Instant::now();
-        }
-    }
-
-    /// Done and Unsure last a moment, then the face is idle again.
-    pub fn settle(&mut self) {
-        let held = self.since.elapsed().as_secs_f32();
-        if matches!(self.mood, Mood::Done | Mood::Unsure) && held > 1.6 {
-            self.set(Mood::Idle);
-        }
-    }
-
-    /// The next frame's look for `mood` (the voice's listening and thinking
-    /// come from outside; done and unsure are the face's own). `level` is
-    /// the voice's loudness, 0 to 1.
-    pub fn frame(&mut self, mood: Mood, level: f32) -> Look {
+        self.cue = Some(cue);
         let now = Instant::now();
         let dt = self.last.map_or(0.0, |l| now.duration_since(l).as_secs_f32()).min(0.1);
         self.last = Some(now);
         let held = self.since.elapsed().as_secs_f32();
-        let level = level.clamp(0.0, 1.0);
+        let level = cue.level.clamp(0.0, 1.0);
         // Where each mood wants the look to be.
-        let (speed, glow, swell, size, sweep, warm) = match mood {
+        let (speed, glow, swell, size, sweep, warm) = match cue.mood {
             Mood::Idle => (0.45, 1.0, 1.0, 1.0, 0.0, 0.0),
             Mood::Listening => (0.7, 1.18 + 0.35 * level, 1.4 + 2.2 * level, 1.02 + 0.05 * level, 0.0, 0.0),
             Mood::Thinking => (1.5, 1.15, 1.2, 0.98, 1.0, 0.0),
@@ -128,7 +159,27 @@ impl Face {
         };
         self.look
     }
+}
 
+/// The orb as a view of its own, so its motion redraws only the orb and not
+/// the whole window.
+pub struct OrbView {
+    face: Face,
+    cue: Rc<Cell<Cue>>,
+}
+
+impl OrbView {
+    pub fn new(cue: Rc<Cell<Cue>>) -> OrbView {
+        OrbView { face: Face::default(), cue }
+    }
+}
+
+impl Render for OrbView {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let cue = self.cue.get();
+        let look = self.face.frame(cue);
+        div().size_full().child(orb(look, cue.well, true))
+    }
 }
 
 fn rgb_of(c: Hsla) -> [f32; 3] {
@@ -260,7 +311,7 @@ pub fn orb(look: Look, well: bool, animate: bool) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use super::{Face, Look, Mood, ring};
+    use super::{Answer, Cue, Face, Look, Mood, ring};
 
     #[test]
     fn rings_stay_round_the_middle() {
@@ -276,13 +327,14 @@ mod tests {
     #[test]
     fn moods_ease_without_jumps() {
         let mut face = Face::default();
-        let a = face.frame(Mood::Idle, 0.0);
+        let a = face.frame(Cue::default());
         std::thread::sleep(std::time::Duration::from_millis(20));
-        let b = face.frame(Mood::Listening, 1.0);
+        let b = face.frame(Cue { mood: Mood::Listening, level: 1.0, ..Cue::default() });
         // It moved towards listening, but only part of the way.
         assert!(b.glow > a.glow && b.glow < 1.5);
         assert!(b.t >= a.t);
-        face.set(Mood::Done);
-        assert_eq!(face.mood(), Mood::Done);
+        let mut answer = Answer::default();
+        answer.set(Mood::Done);
+        assert_eq!(answer.now().0, Mood::Done);
     }
 }

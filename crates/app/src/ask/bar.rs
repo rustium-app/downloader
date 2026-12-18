@@ -11,7 +11,7 @@ use gpui_kit::component::{ActiveTheme as _, Sizable as _, StyledExt as _, h_flex
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::face::{self, Look, Mood};
+use super::face::{self, Cue, Look, Mood};
 use super::intent::Intent;
 use super::model::{ARCHIVE_BYTES, Status};
 use super::{CONTEXT, Talk};
@@ -43,9 +43,9 @@ fn glyph(intent: Intent) -> Glyph {
 /// The bar, over the whole window.
 pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) -> impl IntoElement {
     let dark = cx.theme().is_dark();
-    let mood = super::mood(app, cx);
+    let (mood, stamp) = super::mood(app, cx);
     let level = app.ask.speech.read(cx).levels().last().unwrap_or(0.0);
-    let look = app.ask.face.frame(mood, level);
+    app.ask.cue.set(Cue { mood, level, stamp, well: !dark });
 
     let theme = cx.theme();
     let (fg, muted) = (theme.foreground, theme.muted_foreground);
@@ -61,7 +61,7 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         .flex_shrink_0()
         .rounded_full()
         .cursor_pointer()
-        .child(face::orb(look, !dark, true))
+        .child(app.ask.orb.clone())
         .tooltip(|window, cx| Tooltip::new(native_keys("Hold to talk, or hold Ctrl+K")).build(window, cx))
         .on_mouse_down(
             MouseButton::Left,

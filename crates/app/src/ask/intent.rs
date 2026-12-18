@@ -163,7 +163,10 @@ pub fn understand(text: &str, ctx: &Ctx) -> Option<Understood> {
     if (has_any(&said, NETWORKS) && has_any(&said, EVERY)) || (has_any(&said, WIFI) && several) {
         return Some(command(Intent::EveryNetwork));
     }
-    if has_any(&said, FOLDER) || (said.iter().any(|w| w == "open" || w == "show") && !has_any(&said, STREAM)) {
+    let when = has_any(&said, WHEN) || has_run(&said, &["how", "long"]) || has_run(&said, &["time", "left"]);
+    let asks_time = when || has_any(&said, LEFT);
+    let opens = said.iter().any(|w| w == "open" || w == "show") && !has_any(&said, STREAM) && !asks_time;
+    if has_any(&said, FOLDER) || opens {
         return Some(match target(Want::Any) {
             Target::One(id) => command(Intent::OpenFolder(Some(id))),
             Target::Nothing => command(Intent::OpenFolder(None)),
@@ -177,8 +180,7 @@ pub fn understand(text: &str, ctx: &Ctx) -> Option<Understood> {
             Target::Missing(words) => missing(words),
         });
     }
-    let when = has_any(&said, WHEN) || has_run(&said, &["how", "long"]) || has_run(&said, &["time", "left"]);
-    if when || has_any(&said, LEFT) {
+    if asks_time {
         return Some(match target(Want::Unfinished) {
             Target::One(id) => command(Intent::Finish(Some(id))),
             Target::Nothing if when && !has_any(&said, LEFT) => command(Intent::Finish(None)),
@@ -193,7 +195,9 @@ pub fn understand(text: &str, ctx: &Ctx) -> Option<Understood> {
             Target::Missing(words) => missing(words),
         });
     }
-    if has_any(&said, PAUSE) {
+    // "Unpause" is close to "pause" but means the opposite.
+    let unpause = said.iter().any(|w| w == "unpause");
+    if has_any(&said, PAUSE) && !unpause {
         return Some(match target(Want::Running) {
             Target::One(id) => command(Intent::Pause(id)),
             Target::Nothing => command(Intent::PauseAll),

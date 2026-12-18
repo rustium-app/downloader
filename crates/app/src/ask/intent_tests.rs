@@ -83,6 +83,7 @@ fn everything_at_once() {
     assert_eq!(intent("resume all"), Intent::ResumeAll);
     assert_eq!(intent("Continue the downloads"), Intent::ResumeAll);
     assert_eq!(intent("keep going"), Intent::ResumeAll);
+    assert_eq!(intent("unpause everything"), Intent::ResumeAll);
 }
 
 #[test]
@@ -115,6 +116,7 @@ fn questions() {
     assert_eq!(intent("what is left"), Intent::Left);
     assert_eq!(intent("how much is remaining"), Intent::Left);
     assert_eq!(intent("what can you do"), Intent::Help);
+    assert_eq!(intent("show me what is left"), Intent::Left);
 }
 
 #[test]
