@@ -36,7 +36,7 @@ On a Mac, Xcode is needed too: the interface is drawn with Metal.
 
 ## How it is made
 
-Written in Rust with GPUI, the interface toolkit of the Zed editor. It draws its own interface on the graphics card and carries no browser engine. AI coding tools help write the code.
+Written in Rust with GPUI, the interface toolkit of the Zed editor. It draws its own interface on the graphics card and carries no browser engine.
 
 ## Licence
 
