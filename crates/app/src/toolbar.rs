@@ -1,6 +1,6 @@
 //! The title bar: the app's name on the left, then two glass pills on the
 //! right (Paste, Pause all and Resume all; then search, TV, help,
-//! appearance and Add link, the one filled tile). The title and the empty
+//! appearance, Settings and Add link, the one filled tile). The title and the empty
 //! space move the window.
 //!
 //! The window buttons follow the platform: on Windows the bar draws
@@ -13,13 +13,13 @@ use std::time::Duration;
 
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::Input;
-use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::StyledExt as _;
 use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, TitleBar, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use crate::app::{CONTEXT, FocusSearch, NewDownload, PasteLink, PauseAll, ResumeAll, RustiumApp, ToggleTheme};
+use crate::app::{PasteLink, RustiumApp};
+use crate::shortcuts::{self, Id};
 use crate::tour::{self, Target};
 use crate::icons::{self, Glyph};
 use crate::{add_dialog, palette, premium, theme, tv};
@@ -130,7 +130,7 @@ fn transfer_pill(marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
     pill(cx)
         .child(tour::mark(
             div().child(
-                tip(tile("paste-link", Glyph::Paste, Fill::Plain, cx), "Paste link", Some(Box::new(PasteLink)))
+                tip(tile("paste-link", Glyph::Paste, Fill::Plain, cx), Id::Paste)
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(PasteLink), cx)),
             ),
             Target::Paste,
@@ -141,14 +141,14 @@ fn transfer_pill(marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
             h_flex()
                 .gap(px(INSET))
                 .child(
-                    tip(tile("pause-all", Glyph::Pause, Fill::Tint(amber), cx), "Pause all", Some(Box::new(PauseAll)))
+                    tip(tile("pause-all", Glyph::Pause, Fill::Tint(amber), cx), Id::PauseAll)
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.engine.pause_all();
                             cx.notify();
                         })),
                 )
                 .child(
-                    tip(tile("resume-all", Glyph::Play, Fill::Tint(green), cx), "Resume all", Some(Box::new(ResumeAll)))
+                    tip(tile("resume-all", Glyph::Play, Fill::Tint(green), cx), Id::ResumeAll)
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.engine.resume_all();
                             cx.notify();
@@ -168,19 +168,21 @@ fn tools_pill(app: &RustiumApp, window: &Window, marks: &tour::Targets, cx: &mut
         .child(tour::mark(div().child(tv_tile(app, cx)), Target::Tv, marks))
         .child(tour::mark(
             div().child(
-                tip(tile("help", Glyph::Help, Fill::Plain, cx), "Take the tour", None)
+                tip(tile("help", Glyph::Help, Fill::Plain, cx), Id::Tour)
                     .on_click(cx.listener(|this, _, _, cx| tour::start(this, cx))),
             ),
             Target::Help,
             marks,
         ))
         .child(
-            tip(
-                tile("theme", if dark { Glyph::Today } else { Glyph::Moon }, Fill::Plain, cx),
-                if dark { "Light appearance" } else { "Dark appearance" },
-                Some(Box::new(ToggleTheme)),
-            )
-            .on_click(|_, _, cx| theme::toggle(cx)),
+            tile("theme", if dark { Glyph::Today } else { Glyph::Moon }, Fill::Plain, cx)
+                .tooltip(shortcuts::labelled(if dark { "Light appearance" } else { "Dark appearance" }, Id::Theme))
+                .on_click(|_, _, cx| theme::toggle(cx)),
+        )
+        // Settings branch: the sliders tile opens Settings.
+        .child(
+            tip(tile("settings", Glyph::Control, Fill::Plain, cx), Id::Settings)
+                .on_click(cx.listener(|this, _, window, cx| crate::settings::open(this, None, window, cx))),
         )
         .child(tour::mark(div().child(key_tile(add)), Target::AddLink, marks))
 }
@@ -220,16 +222,9 @@ fn tile(id: &'static str, glyph: Glyph, fill: Fill, cx: &App) -> Stateful<Div> {
         .child(icons::sized(glyph, ICON, cx))
 }
 
-/// A tooltip naming the tile, with its shortcut when it has one.
-fn tip(el: Stateful<Div>, text: &'static str, action: Option<Box<dyn Action>>) -> Stateful<Div> {
-    el.tooltip(move |window, cx| {
-        let tooltip = Tooltip::new(text);
-        match &action {
-            Some(action) => tooltip.action(action.as_ref(), Some(CONTEXT)),
-            None => tooltip,
-        }
-        .build(window, cx)
-    })
+/// A tooltip naming the tile, with its shortcut (from `shortcuts::ALL`).
+fn tip(el: Stateful<Div>, id: Id) -> Stateful<Div> {
+    el.tooltip(shortcuts::tooltip(id))
 }
 
 /// A thin upright line between groups inside a pill.
@@ -268,8 +263,7 @@ fn key_tile(on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> 
             .active(move |s| s.bg(pressed))
             .on_click(on_click)
             .child(Icon::new(IconName::Plus).size(px(15.))),
-        "Add link",
-        Some(Box::new(NewDownload)),
+        Id::AddLink,
     )
 }
 
@@ -280,7 +274,7 @@ fn search(app: &RustiumApp, window: &Window, cx: &mut Context<RustiumApp>) -> An
     let state = app.search.read(cx);
     let focused = state.focus_handle(cx).is_focused(window);
     if !focused && state.value().is_empty() {
-        return tip(tile("search", Glyph::Search, Fill::Plain, cx), "Search", Some(Box::new(FocusSearch)))
+        return tip(tile("search", Glyph::Search, Fill::Plain, cx), Id::Search)
             .on_click(cx.listener(|this, _, window, cx| this.search.update(cx, |state, cx| state.focus(window, cx))))
             .into_any_element();
     }
@@ -348,8 +342,8 @@ fn tv_tile(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
     let sharing = app.cast.is_some();
     let choosing = app.stream_select;
     let lav = palette::lavender();
-    tip(
-        tile("tv", Glyph::Tv, if choosing { Fill::Lit(lav) } else { Fill::Plain }, cx),
+    tile("tv", Glyph::Tv, if choosing { Fill::Lit(lav) } else { Fill::Plain }, cx)
+    .tooltip(shortcuts::labelled(
         if choosing {
             "Stop choosing what to stream"
         } else if sharing {
@@ -357,8 +351,8 @@ fn tv_tile(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
         } else {
             "Choose what to watch on a TV or phone"
         },
-        None,
-    )
+        Id::StreamMode,
+    ))
     .relative()
     .on_click(cx.listener(|this, _, window, cx| tv::open(this, window, cx)))
     .when(sharing, |this| {

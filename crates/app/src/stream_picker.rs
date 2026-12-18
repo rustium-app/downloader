@@ -119,6 +119,7 @@ pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEl
                     Button::new("stream-cancel")
                         .ghost()
                         .label("Cancel")
+                        .tooltip_with_action("Leave stream mode", &crate::shortcuts::Back, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, _, cx| cancel(this, cx))),
                 )
                 .child(
@@ -128,6 +129,7 @@ pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEl
                         .icon(IconName::Tv)
                         .label(label)
                         .disabled(kinds.is_empty())
+                        .tooltip_with_action("Start streaming", &crate::shortcuts::OpenSelected, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, window, cx| start(this, window, cx))),
                 ),
         )
@@ -162,7 +164,7 @@ fn noun(kind: FileKind) -> &'static str {
 }
 
 /// Shares exactly the chosen files, leaves stream mode and shows the address to open.
-fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
+pub fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
     let server = match share::ensure_server(app) {
         Ok(server) => server,
         Err(err) => {

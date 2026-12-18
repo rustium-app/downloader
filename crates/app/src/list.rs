@@ -126,18 +126,21 @@ fn empty_state(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEleme
                             // On a filled button the icon stays a plain dark line.
                             .icon(IconName::ClipboardPaste)
                             .label("Paste link")
+                            .tooltip_with_action("Paste link", &PasteLink, Some(crate::app::CONTEXT))
                             .on_click(|_, window, cx| window.dispatch_action(Box::new(PasteLink), cx)),
                     )
                     .child(
                         Button::new("empty-add")
                             .outline()
                             .child(icons::with_label(Glyph::Plus, "Add link", cx))
+                            .tooltip_with_action("Add link", &crate::app::NewDownload, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(|this, _, window, cx| add_dialog::open(this, window, cx))),
                     )
                     .child(
                         Button::new("empty-torrent")
                             .outline()
                             .child(icons::with_label(Glyph::Magnet, "Open .torrent", cx))
+                            .tooltip_with_action("Open .torrent file", &crate::app::OpenTorrent, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(|_, _, window, cx| crate::open_torrent::pick(window, cx))),
                     ),
             )

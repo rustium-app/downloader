@@ -160,10 +160,17 @@ pub(crate) async fn session(shared: &Shared) -> anyhow::Result<Arc<Session>> {
                     config_filename: Some(dir.join("dht.json")),
                 }),
             });
+            // No listener unless the user chose a port in Settings: then other peers may
+            // connect in on it (never UPnP port mapping).
+            let port = shared.live.torrent_port.load(Ordering::Relaxed);
+            let listen = (port > 0).then(|| librqbit::ListenerOptions {
+                listen_addr: (std::net::Ipv4Addr::UNSPECIFIED, port).into(),
+                enable_upnp_port_forwarding: false,
+                ..Default::default()
+            });
             let opts = SessionOptions {
                 dht,
-                // No listener: no incoming connections and no UPnP port mapping.
-                listen: None,
+                listen,
                 persistence: None,
                 disable_local_service_discovery: true,
                 cancellation_token: Some(shared.shutdown.child_token()),

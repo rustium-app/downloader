@@ -44,6 +44,15 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
             })
             .child(
                 v_flex()
+                    // Settings branch: Ctrl+O works while the link field has the keys.
+                    .key_context(crate::shortcuts::ADD_DIALOG)
+                    .on_action({
+                        let view = view.clone();
+                        move |_: &crate::app::OpenTorrent, window, cx| {
+                            window.close_dialog(cx);
+                            view.update(cx, |_, cx| open_torrent::pick(window, cx));
+                        }
+                    })
                     .gap_2()
                     .child(Input::new(&input).cleanable(true))
                     .child(
@@ -61,7 +70,7 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                         Button::new("open-torrent")
                             .ghost()
                             .child(icons::with_label(Glyph::Magnet, "Open .torrent file", cx))
-                            .tooltip(crate::menus::native_keys("Choose .torrent files on this computer (Ctrl+O)"))
+                            .tooltip_with_action("Choose .torrent files on this computer", &crate::app::OpenTorrent, Some(crate::shortcuts::ADD_DIALOG))
                             .on_click({
                                 let view = view.clone();
                                 move |_, window, cx| {
@@ -73,8 +82,8 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(DialogClose::new().child(Button::new("cancel").outline().label("Cancel")))
-                            .child(DialogAction::new().child(Button::new("start").primary().label("Download"))),
+                            .child(DialogClose::new().child(Button::new("cancel").outline().label("Cancel").tooltip_with_action("Cancel", &gpui_kit::base::actions::Cancel, Some("Dialog"))))
+                            .child(DialogAction::new().child(Button::new("start").primary().label("Download").tooltip_with_action("Download", &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
                     ),
             )
     });

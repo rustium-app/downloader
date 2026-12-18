@@ -87,6 +87,7 @@ impl Engine {
             }
         };
         let shared = Arc::new(Shared {
+            live: crate::prefs::Live::new(&config),
             config,
             list: Mutex::new(store::restore(&stored)),
             nets: Mutex::new(table),
@@ -215,7 +216,7 @@ impl Engine {
 
     /// Connections a web download uses on each network when the user chose none.
     pub fn default_connections(&self) -> u8 {
-        self.shared().config.connections_per_network as u8
+        self.shared().live.connections() as u8
     }
 
     /// Speed limits for all downloads together.
@@ -225,6 +226,46 @@ impl Engine {
 
     pub fn set_global_limits(&self, limits: SpeedLimits) {
         self.shared().set_global_limits(limits);
+    }
+
+    // ---- Settings the app changes while running (settings branch) ----
+
+    /// How many downloads run at once; raising it starts waiting ones now.
+    pub fn set_max_active(&self, n: usize) {
+        self.shared().live.set_max_active(n);
+        self.shared().pump();
+    }
+
+    pub fn max_active(&self) -> usize {
+        self.shared().live.max_active()
+    }
+
+    /// Connections each network opens per web download (1 to 16). Running
+    /// downloads adjust on their next check.
+    pub fn set_connections_per_network(&self, n: usize) {
+        self.shared().live.set_connections(n);
+    }
+
+    /// Where new downloads are saved. Downloads already named keep their place.
+    pub fn set_folders(&self, folders: crate::prefs::Folders) {
+        self.shared().live.set_folders(folders);
+    }
+
+    pub fn folders(&self) -> crate::prefs::Folders {
+        self.shared().live.folders()
+    }
+
+    /// Torrents: the port other peers may connect in on (0: none) and whether
+    /// to find peers over DHT. Both take effect when the first torrent starts,
+    /// so the app sets them right after starting the engine.
+    pub fn set_torrent_network(&self, port: u16, dht: bool) {
+        self.shared().live.torrent_port.store(port, Ordering::Relaxed);
+        self.shared().torrent_dht.store(dht, Ordering::Relaxed);
+    }
+
+    /// Failed tries in a row before one connection gives up (1 to 50).
+    pub fn set_retries(&self, n: u32) {
+        crate::prefs::set_retries(n);
     }
 }
 

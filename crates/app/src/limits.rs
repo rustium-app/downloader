@@ -165,7 +165,10 @@ fn unit_switch(key: &'static str, download: bool, field: &Field, view: &Entity<R
     h_flex().gap_1().children([Unit::Kb, Unit::Mb].map(|unit| {
         let view = view.clone();
         let id = SharedString::from(format!("{key}-{}", unit.label()));
-        let button = Button::new(id).small().label(unit.label());
+        let button = Button::new(id).small().label(unit.label()).tooltip(match unit {
+            Unit::Kb => "Kilobytes per second",
+            Unit::Mb => "Megabytes per second",
+        });
         let button = if unit == current { button.primary() } else { button.outline() };
         button.on_click(move |_, window, cx| {
             view.update(cx, |this, cx| {
@@ -208,7 +211,11 @@ fn connections_row(current: Option<u8>, automatic: u8, view: &Entity<RustiumApp>
     let choice = |choice: Option<u8>, label: String| {
         let view = view.clone();
         let id = SharedString::from(format!("conns-{label}"));
-        let button = Button::new(id).small().label(label);
+        let tip = match choice {
+            Some(n) => format!("{n} connections for this download"),
+            None => "Let Rustium choose".to_string(),
+        };
+        let button = Button::new(id).small().label(label).tooltip(tip);
         let button = if choice == current { button.primary() } else { button.outline() };
         button.on_click(move |_, window, cx| {
             view.update(cx, |this, cx| {
@@ -310,7 +317,7 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
                 DialogFooter::new()
                     .gap_2()
                     .justify_between()
-                    .child(Button::new("no-limit").ghost().label("No limit").on_click({
+                    .child(Button::new("no-limit").ghost().label("No limit").tooltip("Clear both limits, then press Apply").on_click({
                         let view = view.clone();
                         move |_, window, cx| {
                             view.update(cx, |this, cx| {
@@ -323,8 +330,8 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(DialogClose::new().child(Button::new("cancel").outline().label("Cancel")))
-                            .child(DialogAction::new().child(Button::new("apply").primary().label("Apply"))),
+                            .child(DialogClose::new().child(Button::new("cancel").outline().label("Cancel").tooltip_with_action("Cancel", &gpui_kit::base::actions::Cancel, Some("Dialog"))))
+                            .child(DialogAction::new().child(Button::new("apply").primary().label("Apply").tooltip_with_action("Apply", &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
                     ),
             )
     });

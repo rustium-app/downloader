@@ -19,30 +19,15 @@ actions!(rustium, [PasteLink, NewDownload, OpenTorrent, ToggleTheme, PauseAll, R
 
 pub const CONTEXT: &str = "RustiumDownloader";
 
-/// The app's shortcuts as (Mac, Windows and Linux) pairs: ⌘ on a Mac, Ctrl elsewhere.
-/// Spelled out per system because `KeyBinding::new` cannot resolve "secondary-" and
-/// panics on it at start-up.
-pub const SHORTCUTS: [(&str, &str); 5] = [
-    ("cmd-v", "ctrl-v"),
-    ("cmd-n", "ctrl-n"),
-    ("cmd-o", "ctrl-o"),
-    ("cmd-shift-l", "ctrl-shift-l"),
-    ("cmd-f", "ctrl-f"),
-];
-
-fn shortcut(ix: usize) -> &'static str {
-    let (mac, other) = SHORTCUTS[ix];
-    if cfg!(target_os = "macos") { mac } else { other }
-}
+/// Every shortcut, with its keys spelled out per system: ⌘ on a Mac, Ctrl
+/// elsewhere (`KeyBinding::new` cannot resolve "secondary-" and panics on it
+/// at start-up). Settings branch: the list itself is `shortcuts::ALL`, where
+/// each entry also carries the label and group the tooltips and the shortcuts
+/// sheet show. Add new shortcuts there.
+pub const SHORTCUTS: &[crate::shortcuts::Shortcut] = crate::shortcuts::ALL;
 
 pub fn bind_keys(cx: &mut App) {
-    cx.bind_keys([
-        KeyBinding::new(shortcut(0), PasteLink, Some(CONTEXT)),
-        KeyBinding::new(shortcut(1), NewDownload, Some(CONTEXT)),
-        KeyBinding::new(shortcut(2), OpenTorrent, Some(CONTEXT)),
-        KeyBinding::new(shortcut(3), ToggleTheme, Some(CONTEXT)),
-        KeyBinding::new(shortcut(4), FocusSearch, Some(CONTEXT)),
-    ]);
+    crate::shortcuts::bind(cx);
 }
 
 /// Which downloads the list shows.
@@ -389,6 +374,7 @@ impl Focusable for RustiumApp {
 
 impl Render for RustiumApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::settings::main_window_tick(self, window, cx); // settings branch
         let dark = cx.theme().is_dark();
         if self.material_dark != Some(dark) {
             premium::apply_material(window, dark);
@@ -415,6 +401,8 @@ impl Render for RustiumApp {
             .on_action(cx.listener(Self::on_pause_all))
             .on_action(cx.listener(Self::on_resume_all))
             .on_action(cx.listener(Self::on_focus_search))
+            // Settings branch: the keys from shortcuts.rs the code above does not handle.
+            .map(|this| crate::key_actions::listen(this, cx))
             .relative()
             .size_full()
             .bg(premium::on_glass(theme.background, dark))

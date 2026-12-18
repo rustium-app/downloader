@@ -131,6 +131,8 @@ pub(crate) struct List {
 
 pub(crate) struct Shared {
     pub config: EngineConfig,
+    /// Folders, queue size, connections: changeable while running.
+    pub live: crate::prefs::Live,
     pub list: Mutex<List>,
     pub nets: Mutex<NetworkTable>,
     pub save_notify: Notify,
@@ -181,7 +183,7 @@ impl Shared {
             let mut list = lock(&self.list);
             let id = DownloadId(list.next_id);
             list.next_id += 1;
-            let path = self.config.download_dir.join(&name);
+            let path = self.live.folder_for(&name).join(&name);
             list.entries.push(Entry::new(id, url.to_string(), name, path));
             id
         };
@@ -207,7 +209,7 @@ impl Shared {
             if e.state != DownloadState::Queued || e.run.is_some() {
                 continue;
             }
-            if !e.forced && running >= self.config.max_active {
+            if !e.forced && running >= self.live.max_active() {
                 continue;
             }
             e.gen += 1;
@@ -370,7 +372,7 @@ impl Shared {
                     .filter(|e| e.id != id && e.name_decided && e.state != DownloadState::Completed)
                     .map(|e| e.path.clone())
                     .collect();
-                let path = naming::unique_path(&self.config.download_dir, &name, |p| {
+                let path = naming::unique_path(&self.live.folder_for(&name), &name, |p| {
                     naming::free_on_disk(p) && !reserved.iter().any(|r| same_path(r, p))
                 });
                 let e = &mut list.entries[idx];

@@ -72,7 +72,7 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
                         .xsmall()
                         .ghost()
                         .child(h_flex().gap_1().child(icons::sized(Glyph::Speed, 13., cx)).child(limit_label))
-                        .tooltip("Limit how fast everything downloads and uploads")
+                        .tooltip_with_action("Limit how fast everything downloads and uploads", &crate::shortcuts::SpeedLimits, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, window, cx| limits::open(this, limits::Target::All, window, cx))),
                 ),
         )

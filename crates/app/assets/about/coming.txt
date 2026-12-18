@@ -1,0 +1,12 @@
+# What's coming, shown in Settings > About. One item per line; lines that
+# start with # are notes and stay hidden. Keep each line short and plain.
+Queues and a schedule: start at night, stop at a set time, shut down when done
+A link grabber that collects every link on a page
+Checksums to prove a finished file is intact
+A small window that stays on top while you work
+Rules per site: headers, cookies and a proxy
+Bring your list over from other download managers
+Every network at once on the Mac
+More languages
+A command line and a local API for scripts and assistants
+Linux

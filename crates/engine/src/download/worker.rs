@@ -23,8 +23,8 @@ const IDLE_POLL: Duration = Duration::from_millis(300);
 const WRITE_CHUNK: usize = 512 * 1024;
 /// ...or after this long, so a slow connection's bytes still reach the disk promptly.
 const MAX_BUFFER_AGE: Duration = Duration::from_millis(500);
-/// Failed requests in a row before a connection gives up (its network then rests a while).
-pub(crate) const MAX_FAILURES: u32 = 8;
+// Failed requests in a row before a connection gives up (its network then rests a while):
+// `crate::prefs::retries()`, 8 unless the user chose otherwise (settings branch).
 const BACKOFF_BASE: Duration = Duration::from_secs(1);
 const BACKOFF_MAX: Duration = Duration::from_secs(15);
 
@@ -160,7 +160,7 @@ pub(crate) async fn run(
                     wait = wait.max(after.unwrap_or_default()).min(MAX_BUSY_WAIT);
                 }
                 failures += 1;
-                if failures >= MAX_FAILURES {
+                if failures >= crate::prefs::retries() {
                     return Exit::Exhausted;
                 }
                 tokio::select! {

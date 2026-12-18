@@ -36,6 +36,12 @@ mod tv;
 mod drawing;
 mod updates;
 
+// Settings branch: the Settings window, the shortcut list and its keys.
+mod key_actions;
+mod settings;
+mod shortcut_sheet;
+mod shortcuts;
+
 // The dashboard: its numbers, its charts and the view that shows them.
 mod breakdown;
 mod charts;
@@ -131,6 +137,10 @@ fn main() {
     let updater = rustium_engine::update::Updater::new(&config.data_dir, env!("CARGO_PKG_VERSION"));
     let data_dir = config.data_dir.clone();
     let _ = DATA_DIR.set(data_dir.clone());
+    // Settings branch: saved settings set the engine's start values.
+    let prefs = settings::prefs::Prefs::load(&data_dir);
+    prefs.fill_config(&mut config);
+    let background = std::env::args().any(|a| a == settings::system::BACKGROUND_FLAG);
     let engine = match Engine::new(config) {
         Ok(engine) => engine,
         Err(err) => {
@@ -146,12 +156,14 @@ fn main() {
             register_fonts(cx);
             thumbs::init(&data_dir, cx);
             theme::install(None, cx);
+            settings::prefs::init(prefs, data_dir.clone(), engine.clone(), cx); // settings branch
             app::bind_keys(cx);
             updates::init(updater.clone(), cx);
             menus::install(cx);
             // Closing the last window quits, which also stops the engine.
+            // Settings left open on its own does not keep the app running.
             cx.on_window_closed(|cx, _| {
-                if cx.windows().is_empty() {
+                if cx.windows().is_empty() || settings::only_settings_left(cx) {
                     drawing::clean_exit();
                     cx.quit();
                 }
@@ -184,6 +196,11 @@ fn main() {
             let engine = engine.clone();
             gpui_kit::open_window(options, cx, move |window, cx| {
                 window.set_window_title("Rustium Downloader");
+                // Settings branch: close to tray, and opening quietly at sign-in.
+                settings::system::guard_close(window, cx);
+                if background {
+                    window.defer(cx, |window, _| window.minimize_window());
+                }
                 let view = cx.new(|cx| app::RustiumApp::new(engine, window, cx));
                 // Test switches (platform branch), for screenshots: RUSTIUM_THEME=dark|light
                 // picks the look, RUSTIUM_START_VIEW=dashboard opens the dashboard first.
