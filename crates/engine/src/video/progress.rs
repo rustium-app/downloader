@@ -146,7 +146,7 @@ pub(crate) fn friendly(error: &str) -> String {
         "The site could not be reached. Check the connection and try again.".into()
     } else {
         // yt-dlp starts with "[site] id: "; the rest is the reason.
-        let reason = error.splitn(2, "] ").nth(1).unwrap_or(error);
+        let reason = error.split_once("] ").map(|(_, rest)| rest).unwrap_or(error);
         let reason = reason.split_once(": ").map(|(id, r)| if id.contains(' ') { reason } else { r }).unwrap_or(reason);
         reason.chars().take(160).collect()
     }
