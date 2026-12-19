@@ -79,7 +79,7 @@ pub fn status() -> Vec<BrowserStatus> {
 
 /// Sets the browser's link to the app up again. Returns what to tell the user.
 pub fn repair(browser: Browser) -> Result<String, String> {
-    Err(format!("The {} extension is not part of this build yet.", browser.name()))
+    Err(t!("browsers-repair-missing", browser = browser.name()))
 }
 
 fn installed(browser: Browser) -> bool {

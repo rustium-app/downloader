@@ -141,6 +141,20 @@ impl Engine {
         lock(&self.shared().nets).infos()
     }
 
+    /// Every network a speed test can measure: each detected one, switched on or not (or the
+    /// system default route when none is detected).
+    pub fn speed_test_networks(&self) -> Vec<NetworkInfo> {
+        lock(&self.shared().nets).all_bound().into_iter().map(|(info, _)| info).collect()
+    }
+
+    /// Starts a speed test on the engine's runtime: each network of `plan` alone, then (with
+    /// `plan.together`) all of them at once. Read its progress from the handle; dropping the
+    /// handle stops it.
+    pub fn start_speed_test(&self, plan: crate::speedtest::SpeedPlan) -> crate::speedtest::SpeedTest {
+        let nets = lock(&self.shared().nets).all_bound();
+        crate::speedtest::start(&self.shared().rt, nets, plan)
+    }
+
     /// Turns a network on or off for every download; running downloads adjust within a second.
     pub fn set_network_enabled(&self, id: &NetworkId, enabled: bool) {
         lock(&self.shared().nets).set_enabled(id, enabled);

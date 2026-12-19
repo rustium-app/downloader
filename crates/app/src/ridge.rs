@@ -145,8 +145,13 @@ pub fn landscape(data: Ridges, ink: Ink) -> impl IntoElement {
                 let text = if s == 0.0 { "0".to_string() } else { short(format::speed((data.scale * s as f64) as u64)) };
                 label(text, place(s, 0.0, 0.0), (-8.0, 8.0), (1.0, 0.3));
             }
-            for (s, text) in [(0.0, "Now"), (0.5, "5 min"), (1.0, "10 min ago")] {
-                label(text.to_string(), place(1.0, s, 0.0), (8.0, 8.0), (0.0, 0.3));
+            let ages = [
+                (0.0, t!("chart-now")),
+                (0.5, t!("time-minutes", m = 5)),
+                (1.0, t!("chart-time-ago", time = t!("time-minutes", m = 10))),
+            ];
+            for (s, text) in ages {
+                label(text, place(1.0, s, 0.0), (8.0, 8.0), (0.0, 0.3));
             }
         },
     )

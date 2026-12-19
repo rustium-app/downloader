@@ -106,8 +106,8 @@ impl Model {
     }
 
     fn fetch(&self) -> Result<(), String> {
-        let parent = self.dir.parent().ok_or("No data folder")?;
-        fs::create_dir_all(parent).map_err(|e| format!("Could not make the voice folder: {e}"))?;
+        let parent = self.dir.parent().ok_or_else(|| t!("ask-model-no-folder"))?;
+        fs::create_dir_all(parent).map_err(|e| t!("ask-model-folder-failed", error = e.to_string()))?;
         let part = self.dir.with_extension("part");
         download(&part, |done| self.set(Status::Getting(done)))?;
         self.set(Status::Checking);
@@ -136,32 +136,32 @@ fn download(to: &Path, progress: impl Fn(u64)) -> Result<(), String> {
         .connect_timeout(Duration::from_secs(20))
         .timeout(Duration::from_secs(30 * 60))
         .build()
-        .map_err(|e| format!("Could not start the download: {e}"))?;
+        .map_err(|e| t!("ask-model-start-failed", error = e.to_string()))?;
     let mut response = client
         .get(URL)
         .send()
         .and_then(|r| r.error_for_status())
-        .map_err(|e| format!("Could not reach GitHub: {e}"))?;
-    let mut file = File::create(to).map_err(|e| format!("Could not save the voice model: {e}"))?;
+        .map_err(|e| t!("ask-model-unreachable", error = e.to_string()))?;
+    let mut file = File::create(to).map_err(|e| t!("ask-model-save-failed", error = e.to_string()))?;
     let mut hash = Sha256::new();
     let mut buffer = vec![0u8; 64 * 1024];
     let mut done = 0u64;
     loop {
-        let n = response.read(&mut buffer).map_err(|e| format!("The download stopped: {e}"))?;
+        let n = response.read(&mut buffer).map_err(|e| t!("ask-model-stopped", error = e.to_string()))?;
         if n == 0 {
             break;
         }
         done += n as u64;
         if done > ARCHIVE_BYTES {
-            return Err("The file was bigger than the voice model should be".into());
+            return Err(t!("ask-model-too-big"));
         }
         hash.update(&buffer[..n]);
-        file.write_all(&buffer[..n]).map_err(|e| format!("Could not save the voice model: {e}"))?;
+        file.write_all(&buffer[..n]).map_err(|e| t!("ask-model-save-failed", error = e.to_string()))?;
         progress(done);
     }
-    file.flush().map_err(|e| format!("Could not save the voice model: {e}"))?;
+    file.flush().map_err(|e| t!("ask-model-save-failed", error = e.to_string()))?;
     if done != ARCHIVE_BYTES || hex(&hash.finalize()) != ARCHIVE_SHA256 {
-        return Err("The file did not match the voice model's fingerprint, so it was thrown away".into());
+        return Err(t!("ask-model-bad-fingerprint"));
     }
     Ok(())
 }
@@ -171,41 +171,41 @@ fn download(to: &Path, progress: impl Fn(u64)) -> Result<(), String> {
 fn unpack(archive: &Path, dir: &Path) -> Result<(), String> {
     let staging = dir.with_extension("unpacking");
     let _ = fs::remove_dir_all(&staging);
-    fs::create_dir_all(&staging).map_err(|e| format!("Could not unpack the voice model: {e}"))?;
-    let file = File::open(archive).map_err(|e| format!("Could not open the voice model: {e}"))?;
+    fs::create_dir_all(&staging).map_err(|e| t!("ask-model-unpack-failed", error = e.to_string()))?;
+    let file = File::open(archive).map_err(|e| t!("ask-model-open-failed", error = e.to_string()))?;
     let mut tar = tar::Archive::new(bzip2::read::BzDecoder::new(file));
     let mut found = 0;
-    let entries = tar.entries().map_err(|e| format!("Could not read the voice model: {e}"))?;
+    let entries = tar.entries().map_err(|e| t!("ask-model-read-failed", error = e.to_string()))?;
     for entry in entries {
-        let mut entry = entry.map_err(|e| format!("Could not read the voice model: {e}"))?;
-        let path = entry.path().map_err(|e| format!("Could not read the voice model: {e}"))?.to_path_buf();
+        let mut entry = entry.map_err(|e| t!("ask-model-read-failed", error = e.to_string()))?;
+        let path = entry.path().map_err(|e| t!("ask-model-read-failed", error = e.to_string()))?.to_path_buf();
         // Only the plain file names we expect; nothing is written outside the folder.
         let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
         let Some((name, bytes, sha)) = FILES.iter().find(|(n, _, _)| *n == name) else { continue };
         if entry.size() != *bytes {
-            return Err(format!("{name} in the voice model has the wrong size"));
+            return Err(t!("ask-model-wrong-size", file = *name));
         }
-        let mut out = File::create(staging.join(name)).map_err(|e| format!("Could not unpack the voice model: {e}"))?;
+        let mut out = File::create(staging.join(name)).map_err(|e| t!("ask-model-unpack-failed", error = e.to_string()))?;
         let mut hash = Sha256::new();
         let mut buffer = vec![0u8; 64 * 1024];
         loop {
-            let n = entry.read(&mut buffer).map_err(|e| format!("Could not unpack the voice model: {e}"))?;
+            let n = entry.read(&mut buffer).map_err(|e| t!("ask-model-unpack-failed", error = e.to_string()))?;
             if n == 0 {
                 break;
             }
             hash.update(&buffer[..n]);
-            out.write_all(&buffer[..n]).map_err(|e| format!("Could not unpack the voice model: {e}"))?;
+            out.write_all(&buffer[..n]).map_err(|e| t!("ask-model-unpack-failed", error = e.to_string()))?;
         }
         if hex(&hash.finalize()) != *sha {
-            return Err(format!("{name} in the voice model did not match its fingerprint"));
+            return Err(t!("ask-model-file-fingerprint", file = *name));
         }
         found += 1;
     }
     if found != FILES.len() {
-        return Err("The voice model was missing a file".into());
+        return Err(t!("ask-model-missing-file"));
     }
     let _ = fs::remove_dir_all(dir);
-    fs::rename(&staging, dir).map_err(|e| format!("Could not put the voice model in place: {e}"))?;
+    fs::rename(&staging, dir).map_err(|e| t!("ask-model-place-failed", error = e.to_string()))?;
     Ok(())
 }
 

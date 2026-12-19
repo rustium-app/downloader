@@ -45,22 +45,23 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
         // On Windows 11 the sidebar is clear glass; the content layer's edge
         // separates the two.
         .when(!glass, |this| this.bg(bg).border_r_1().border_color(edge))
-        .child(heading("Library", cx))
+        .child(heading(t!("sidebar-library"), cx))
         .child(dashboard_row(app, cx))
+        .child(speed_test_row(app, cx))
         .child(filter_row(app, Filter::All, Glyph::Inbox, cx))
         .child(filter_row(app, Filter::Active, Glyph::Download, cx))
         .child(filter_row(app, Filter::Completed, Glyph::Done, cx))
-        .child(heading("Kinds", cx));
+        .child(heading(t!("sidebar-kinds"), cx));
     for kind in KINDS {
         list = list.child(filter_row(app, Filter::Kind(kind), theme::kind_icon(kind), cx));
     }
-    list = list.child(heading("Networks", cx));
+    list = list.child(heading(t!("sidebar-networks"), cx));
     for (ix, net) in app.networks.iter().enumerate() {
         let row = network_row(net.id.clone(), net.name.clone(), net.kind, net.enabled, net.speed_bps, cx);
         // Settings branch: Ctrl+Alt+1 to 5 switch the first five networks.
         let row = match ix {
             0..5 => row.tooltip(crate::shortcuts::labelled(
-                format!("Use {} for downloads", net.name),
+                t!("sidebar-network-tip", name = net.name.as_str()),
                 crate::shortcuts::Id::Network(ix as u8 + 1),
             )),
             _ => row,
@@ -71,7 +72,7 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
 }
 
 /// A group's small heading.
-fn heading(label: &'static str, cx: &App) -> Div {
+fn heading(label: String, cx: &App) -> Div {
     let t = cx.theme();
     div()
         .mt_1()
@@ -110,10 +111,17 @@ fn row(id: impl Into<ElementId>, glyph: Glyph, label: impl Into<SharedString>, a
 }
 
 fn dashboard_row(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
-    row("dashboard-item", Glyph::Dashboard, "Dashboard", app.on_dashboard(), cx)
+    row("dashboard-item", Glyph::Dashboard, t!("sidebar-dashboard"), app.on_dashboard(), cx)
         .tooltip(crate::shortcuts::tooltip(crate::shortcuts::Id::Dashboard))
         .cursor_pointer()
         .on_click(cx.listener(|this, _, _, cx| this.open_dashboard(cx)))
+}
+
+fn speed_test_row(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
+    row("speed-test-item", Glyph::Speed, t!("sidebar-speed-test"), app.on_speed_test(), cx)
+        .tooltip(crate::shortcuts::tooltip(crate::shortcuts::Id::SpeedTest))
+        .cursor_pointer()
+        .on_click(cx.listener(|this, _, _, cx| this.open_speed_test(cx)))
 }
 
 fn filter_row(app: &RustiumApp, filter: Filter, glyph: Glyph, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
@@ -123,9 +131,10 @@ fn filter_row(app: &RustiumApp, filter: Filter, glyph: Glyph, cx: &mut Context<R
         Filter::All => "all".to_string(),
         Filter::Active => "active".to_string(),
         Filter::Completed => "completed".to_string(),
-        Filter::Kind(kind) => format!("kind-{}", theme::kind_label(kind)),
+        // Not the shown name, which changes with the language.
+        Filter::Kind(kind) => format!("kind-{kind:?}"),
     };
-    let active = app.filter == filter && !app.on_dashboard();
+    let active = app.filter == filter && app.on_list();
     row(SharedString::from(id), glyph, filter.title(), active, cx)
         // Settings branch: Ctrl+1 to Ctrl+9 pick the rows.
         .tooltip(crate::shortcuts::labelled(filter.title(), match filter {

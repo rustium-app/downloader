@@ -26,12 +26,12 @@ fn hairline(cx: &App) -> Hsla {
 
 /// A page's heading: its name, one quiet line under it and a short thread
 /// of the download ramp's light.
-pub fn heading(title: &'static str, line: impl Into<SharedString>, cx: &App) -> Div {
+pub fn heading(title: impl Into<SharedString>, line: impl Into<SharedString>, cx: &App) -> Div {
     let ramp = palette::download_ramp();
     v_flex()
         .gap(px(4.))
         .pb(px(8.))
-        .child(div().text_size(px(20.)).line_height(px(26.)).font_semibold().child(title))
+        .child(div().text_size(px(20.)).line_height(px(26.)).font_semibold().child(title.into()))
         .child(div().text_size(px(12.5)).line_height(px(18.)).text_color(cx.theme().muted_foreground).child(line.into()))
         .child(
             div()
@@ -44,7 +44,7 @@ pub fn heading(title: &'static str, line: impl Into<SharedString>, cx: &App) -> 
 }
 
 /// A card holding rows, with an optional title row of its own.
-pub fn card(title: Option<&'static str>, cx: &App) -> Div {
+pub fn card(title: Option<String>, cx: &App) -> Div {
     dash_parts::card(cx)
         .p(px(0.))
         .gap(px(0.))
@@ -169,7 +169,17 @@ pub fn stepper(
             .on_click(move |_, window, cx| on_change(to, window, cx))
     };
     let dark = cx.theme().is_dark();
+    let on_wheel = on_change.clone();
     h_flex()
+        // The wheel turns the number one step a notch.
+        .on_scroll(move |event, window, cx| {
+            let steps = crate::wheel::steps(event);
+            let to = crate::wheel::nudge(value as f64, steps, 1., (min as f64, max as f64)) as u64;
+            if steps != 0 && to != value {
+                cx.stop_propagation();
+                on_wheel(to, window, cx);
+            }
+        })
         .h(px(28.))
         .p(px(2.))
         .gap(px(2.))
@@ -216,20 +226,20 @@ pub fn folder_control(
             Button::new((id, 0usize))
                 .xsmall()
                 .outline()
-                .label("Change")
-                .tooltip("Choose another folder")
+                .label(t!("settings-folder-change"))
+                .tooltip(t!("settings-folder-change-tip"))
                 .on_click(move |_, window, cx| pick_folder(choose.clone(), window, cx)),
         )
         .child(
             icons::icon_button((id, 1usize), Glyph::Folder, cx)
-                .tooltip("Open this folder")
+                .tooltip(t!("settings-folder-open-tip"))
                 .on_click(move |_, _, cx| cx.reveal_path(&reveal)),
         )
         .when(own, |this| {
             let reset = on_pick.clone();
             this.child(
                 icons::icon_button((id, 2usize), Glyph::Close, cx)
-                    .tooltip("Use the main folder again")
+                    .tooltip(t!("settings-folder-reset-tip"))
                     .on_click(move |_, window, cx| reset(None, window, cx)),
             )
         })
@@ -244,7 +254,7 @@ fn pick_folder(done: OnPicked, window: &mut Window, cx: &mut App) {
         files: false,
         directories: true,
         multiple: false,
-        prompt: Some("Use this folder".into()),
+        prompt: Some(t!("settings-folder-pick").into()),
     });
     window
         .spawn(cx, async move |cx| {
@@ -258,7 +268,7 @@ fn pick_folder(done: OnPicked, window: &mut Window, cx: &mut App) {
 }
 
 /// A small button that opens a web page.
-pub fn link_button(id: impl Into<ElementId>, label: &'static str, url: &'static str, cx: &App) -> Button {
+pub fn link_button(id: impl Into<ElementId>, label: impl Into<SharedString>, url: &'static str, cx: &App) -> Button {
     Button::new(id)
         .xsmall()
         .outline()

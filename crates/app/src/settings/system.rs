@@ -155,9 +155,10 @@ pub fn tick(app: &RustiumApp, window: &mut Window, cx: &mut App) {
         fresh
     });
     if !fresh.is_empty() && super::prefs::get(cx).general.notifications {
-        let (title, body) = match fresh.as_slice() {
-            [one] => ("Download finished".to_string(), one.clone()),
-            many => (format!("{} downloads finished", many.len()), many.join(", ")),
+        let title = t!("settings-notify-finished", count = fresh.len());
+        let body = match fresh.as_slice() {
+            [one] => one.clone(),
+            many => many.join(", "),
         };
         // Shown after this frame, as the window cannot change while it draws.
         window.defer(cx, move |window, cx| {

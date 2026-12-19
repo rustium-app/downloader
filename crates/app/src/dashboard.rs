@@ -92,6 +92,26 @@ fn keep_moving(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     }));
 }
 
+/// Opens the speed test page.
+fn speed_test_button(cx: &mut Context<RustiumApp>) -> Stateful<Div> {
+    let t = cx.theme();
+    let hover = t.muted.opacity(0.5);
+    h_flex()
+        .id("dashboard-speed-test")
+        .gap_1p5()
+        .px_3()
+        .py_1p5()
+        .rounded(px(9.))
+        .border_1()
+        .border_color(t.border)
+        .cursor_pointer()
+        .hover(move |s| s.bg(hover))
+        .child(crate::icons::sized(crate::icons::Glyph::Speed, 15., cx))
+        .child(div().text_size(px(12.5)).font_medium().child(t!("dash-speed-test")))
+        .tooltip(crate::shortcuts::tooltip(crate::shortcuts::Id::SpeedTest))
+        .on_click(cx.listener(|this, _, _, cx| this.open_speed_test(cx)))
+}
+
 pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) -> AnyElement {
     let overall = app.dash.stats.overall(&app.downloads);
     let level = orb_level(app, &overall);
@@ -127,6 +147,7 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
     let (kinds, busy) = (cards::kinds(app, unix, ink, cx), cards::busy_hours(app, unix, ink, cx));
     let landscape = cards::landscape(app, ink, cx);
     let (sources, networks) = (cards::sources(app, ink, cx), cards::networks(app, cx));
+    let speeds = crate::speed_history::dashboard_card(app, ink, cx);
     rows.extend(if narrow {
         vec![
             history,
@@ -144,11 +165,12 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
             row(vec![(landscape, 1.), (row(vec![(sources, 1.), (networks, 1.)]), 1.)]),
         ]
     });
+    rows.extend(speeds);
     let progress = cards::progress(&overall, level, moving, ink, cx);
     let speed = cards::speed(app, ink, cx);
     let summary = match overall.active {
-        0 => "Nothing is downloading right now".to_string(),
-        n => format!("{n} downloading at {}", format::speed(app.total_speed())),
+        0 => t!("dash-summary-idle"),
+        n => t!("dash-summary-active", count = n, speed = format::speed(app.total_speed())),
     };
 
     v_flex()
@@ -158,12 +180,17 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         .when(ink.dark, |this| this.bg(palette::page()).when(premium::glass(), |this| this.rounded_tl(px(11.))))
         .font_features(premium::tabular())
         .child(
-            v_flex()
+            h_flex()
                 .px_6()
                 .pt_4()
                 .pb_2p5()
-                .child(div().text_lg().font_semibold().child("Dashboard"))
-                .child(div().text_xs().text_color(cx.theme().muted_foreground).child(summary)),
+                .justify_between()
+                .child(
+                    v_flex()
+                        .child(div().text_lg().font_semibold().child(t!("dash-page-title")))
+                        .child(div().text_xs().text_color(cx.theme().muted_foreground).child(summary)),
+                )
+                .child(speed_test_button(cx)),
         )
         .child(
             div().id("dashboard").flex_1().min_h_0().overflow_y_scroll().child(

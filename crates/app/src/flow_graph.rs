@@ -30,11 +30,11 @@ pub struct Region {
     /// Bytes move right to left here (what is sent to peers).
     pub reverse: bool,
     /// Said in place of the graph when it carries nothing yet.
-    pub note: Option<&'static str>,
+    pub note: Option<String>,
 }
 
 /// A column's caption: its name, a key figure and a few words after it.
-pub type Caption = (&'static str, String, String);
+pub type Caption = (String, String, String);
 
 pub struct Flow {
     pub captions: [Caption; 3],
@@ -63,9 +63,13 @@ fn share(part: u64, whole: u64) -> f32 {
 }
 
 /// The file's caption: "62%" and "of 1.50 GB", or what has arrived when the size is unknown.
-fn file_caption(name: &'static str, d: &DownloadSnapshot) -> Caption {
+fn file_caption(name: String, d: &DownloadSnapshot) -> Caption {
     match d.total.filter(|t| *t > 0) {
-        Some(t) => (name, format!("{:.0}%", (d.downloaded as f64 / t as f64 * 100.0).min(100.0)), format!("of {}", format::bytes(t))),
+        Some(t) => (
+            name,
+            crate::format::percent((d.downloaded as f64 / t as f64 * 100.0).min(100.0)),
+            t!("flow-caption-of-size", size = format::bytes(t)),
+        ),
         None => (name, format::bytes(d.downloaded), String::new()),
     }
 }
@@ -96,7 +100,7 @@ fn group_peers(peers: &[PeerFlow], top: usize, key: impl Fn(&PeerFlow) -> (u64, 
         return busy.iter().map(|p| PeerGroup { name: peer_name(p), peers: 1, bytes: key(p).0, bps: key(p).1 }).collect();
     }
     let mut groups: Vec<PeerGroup> = Vec::new();
-    let mut rest = PeerGroup { name: "Other peers".into(), peers: 0, bytes: 0, bps: 0 };
+    let mut rest = PeerGroup { name: t!("flow-other-peers"), peers: 0, bytes: 0, bps: 0 };
     for p in busy {
         let (bytes, bps) = key(p);
         let family = p.client.as_deref().map(client_family);
@@ -144,12 +148,12 @@ pub fn web_flow(d: &DownloadSnapshot, x: &DownloadDetails, networks: &[NetworkIn
     #[allow(clippy::type_complexity)]
     let mut mids: Vec<(String, u64, u64, Vec<(&rustium_engine::NetworkId, u64)>)> = solo
         .iter()
-        .map(|c| (format!("Connection {}", c.number), c.bytes, c.speed_bps, vec![(&c.network, c.bytes)]))
+        .map(|c| (t!("flow-connection", number = c.number), c.bytes, c.speed_bps, vec![(&c.network, c.bytes)]))
         .collect();
     if !rest.is_empty() {
-        let name = if any_open { "Earlier connections" } else { "Other connections" };
+        let name = if any_open { t!("flow-earlier-connections") } else { t!("flow-other-connections") };
         let nets = rest.iter().map(|c| (&c.network, c.bytes)).collect();
-        mids.push((name.into(), rest.iter().map(|c| c.bytes).sum(), rest.iter().map(|c| c.speed_bps).sum(), nets));
+        mids.push((name, rest.iter().map(|c| c.bytes).sum(), rest.iter().map(|c| c.speed_bps).sum(), nets));
     }
     let mut nets: Vec<&rustium_engine::NetworkId> = Vec::new();
     for (_, _, _, on) in &mids {
@@ -185,13 +189,14 @@ pub fn web_flow(d: &DownloadSnapshot, x: &DownloadDetails, networks: &[NetworkIn
     let open = x.connections.iter().filter(|c| c.open).count();
     Some(Flow {
         captions: [
-            ("Networks", nets.len().to_string(), String::new()),
+            (t!("flow-caption-networks"), nets.len().to_string(), String::new()),
             if running {
-                ("Connections", open.to_string(), "open".into())
+                (t!("flow-caption-connections"), open.to_string(), t!("flow-caption-open", count = open))
             } else {
-                ("Connections", x.connections.len().to_string(), "used".into())
+                let used = x.connections.len();
+                (t!("flow-caption-connections"), used.to_string(), t!("flow-caption-used", count = used))
             },
-            file_caption("File", d),
+            file_caption(t!("flow-caption-file"), d),
         ],
         regions: vec![Region {
             graph: Graph { columns: vec![left, middle, vec![file]], links: vec![first, second] },
@@ -208,9 +213,12 @@ fn torrent_graph(groups: &[PeerGroup], ramp: [Hsla; 5], running: bool, hub: Node
     let colors = sankey::colors(&ramp, groups.len());
     let total: u64 = groups.iter().map(|g| g.bytes).sum();
     let bps: u64 = groups.iter().map(|g| g.bps).sum();
-    let count = |g: &PeerGroup| if g.peers > 1 { format!(" \u{b7} {} peers", g.peers) } else { String::new() };
-    let left: Vec<Node> =
-        groups.iter().zip(&colors).map(|(g, c)| node(g.name.clone(), figure(running, g.bps, g.bytes) + &count(g), *c)).collect();
+    // A group of several peers says how many after its figure.
+    let label = |g: &PeerGroup| {
+        let shown = figure(running, g.bps, g.bytes);
+        if g.peers > 1 { t!("flow-peer-group", figure = shown, count = g.peers) } else { shown }
+    };
+    let left: Vec<Node> = groups.iter().zip(&colors).map(|(g, c)| node(g.name.clone(), label(g), *c)).collect();
     let first: Vec<Link> = groups.iter().enumerate().map(|(i, g)| link(i, 0, g.bytes, if running { share(g.bps, bps) } else { 0.0 }, colors[i])).collect();
     // What reaches each file, scaled so the hub passes on what it took in.
     let weight: u64 = right.iter().map(|(_, w)| *w).sum::<u64>().max(1);
@@ -240,9 +248,9 @@ pub fn torrent_flow(d: &DownloadSnapshot, x: &DownloadDetails, running: bool) ->
     let pieces: Caption = match (x.pieces, d.total.filter(|t| *t > 0)) {
         (Some(n), Some(t)) => {
             let have = ((d.downloaded as f64 / t as f64) * n as f64).round().min(n as f64) as u64;
-            ("Pieces", have.to_string(), format!("of {n}"))
+            (t!("flow-caption-pieces"), have.to_string(), t!("flow-caption-of-pieces", total = n))
         }
-        _ => ("Pieces", String::new(), String::new()),
+        _ => (t!("flow-caption-pieces"), String::new(), String::new()),
     };
     let lavender = palette::lavender();
     // The files that received data, biggest first; the rest together.
@@ -250,7 +258,7 @@ pub fn torrent_flow(d: &DownloadSnapshot, x: &DownloadDetails, running: bool) ->
     if x.files.len() > 1 {
         let mut got: Vec<_> = x.files.iter().filter(|f| f.done > 0).collect();
         got.sort_by_key(|f| std::cmp::Reverse(f.done));
-        let pct = |done: u64, size: u64| format!("{:.0}%", share(done, size.max(1)) * 100.0);
+        let pct = |done: u64, size: u64| crate::format::percent(share(done, size.max(1)) * 100.0);
         for f in got.iter().take(3) {
             let name = f.name.rsplit('/').next().unwrap_or(&f.name).to_string();
             files.push((node(name, pct(f.done, f.size), lavender), f.done));
@@ -258,7 +266,7 @@ pub fn torrent_flow(d: &DownloadSnapshot, x: &DownloadDetails, running: bool) ->
         let rest = &got[got.len().min(3)..];
         if !rest.is_empty() {
             let (done, size) = rest.iter().fold((0, 0), |(a, b), f| (a + f.done, b + f.size));
-            files.push((node(format!("{} other files", rest.len()), pct(done, size), lavender), done));
+            files.push((node(t!("flow-other-files", count = rest.len()), pct(done, size), lavender), done));
         }
     }
     if files.is_empty() {
@@ -268,19 +276,20 @@ pub fn torrent_flow(d: &DownloadSnapshot, x: &DownloadDetails, running: bool) ->
     let sending: u64 = up.iter().map(|g| g.bps).sum();
     // While nothing goes out, what arrives takes nearly all the height.
     let down_h = if up.is_empty() && !down.is_empty() { CHART_H - AXIS_GAP - NOTE_H } else { (CHART_H - AXIS_GAP) * DOWN_SHARE };
-    let hub = node("Pieces", String::new(), lavender);
-    let out_hub = node("Pieces", format::bytes(sent), lavender);
-    let out_file = node(if running { "Sending" } else { "Sent" }, figure(running, sending, sent), lavender);
+    let hub = node(t!("flow-pieces"), String::new(), lavender);
+    let out_hub = node(t!("flow-pieces"), format::bytes(sent), lavender);
+    let out_file = node(if running { t!("flow-sending") } else { t!("flow-sent") }, figure(running, sending, sent), lavender);
     let peers_caption: Caption = if running {
-        ("Peers", x.peers.to_string(), "connected".into())
+        (t!("flow-caption-peers"), x.peers.to_string(), t!("flow-caption-connected", count = x.peers))
     } else {
-        ("Peers", down.iter().map(|g| g.peers).sum::<usize>().to_string(), "sent data".into())
+        let sent_data = down.iter().map(|g| g.peers).sum::<usize>();
+        (t!("flow-caption-peers"), sent_data.to_string(), t!("flow-caption-sent-data", count = sent_data))
     };
     Some(Flow {
         captions: [
             peers_caption,
             pieces,
-            file_caption(if x.files.len() > 1 { "Files" } else { "File" }, d),
+            file_caption(if x.files.len() > 1 { t!("flow-caption-files") } else { t!("flow-caption-file") }, d),
         ],
         regions: vec![
             Region {
@@ -288,14 +297,14 @@ pub fn torrent_flow(d: &DownloadSnapshot, x: &DownloadDetails, running: bool) ->
                 top: 0.,
                 height: down_h,
                 reverse: false,
-                note: down.is_empty().then_some("Nothing received from peers yet"),
+                note: down.is_empty().then(|| t!("flow-nothing-received")),
             },
             Region {
                 graph: torrent_graph(&up, palette::upload_ramp(), running, out_hub, vec![(out_file, 1)]),
                 top: down_h + AXIS_GAP,
                 height: CHART_H - down_h - AXIS_GAP,
                 reverse: true,
-                note: up.is_empty().then_some("Nothing sent to other peers yet"),
+                note: up.is_empty().then(|| t!("flow-nothing-sent")),
             },
         ],
     })

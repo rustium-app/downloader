@@ -22,6 +22,9 @@ and copyright notices. Notable parts:
 - rustls, ring and webpki-roots (secure connections). ring is
   Apache-2.0 AND ISC and includes code from BoringSSL.
 - tokio, hyper, reqwest and the wider Rust async stack, MIT.
+- Inter (the text of the speed test pictures), SIL Open Font License 1.1,
+  Copyright 2016 The Inter Project Authors; the licence is in
+  crates/app/assets/fonts/inter-OFL.txt.
 
 Acknowledgement
 ---------------

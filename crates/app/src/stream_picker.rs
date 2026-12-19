@@ -67,10 +67,7 @@ pub fn pick(app: &mut RustiumApp, id: DownloadId, window: &mut Window, cx: &mut 
     let kinds: Vec<(DownloadId, FileKind)> = app.downloads.iter().map(|d| (d.id, d.kind)).collect();
     let lookup = |p: DownloadId| kinds.iter().find(|(i, _)| *i == p).map(|(_, k)| *k);
     if !toggle(&mut app.stream_pick, id, kind, lookup) {
-        window.push_notification(
-            Notification::info(format!("A slideshow takes up to {MAX_PHOTOS} photos at a time.")),
-            cx,
-        );
+        window.push_notification(Notification::info(t!("stream-photo-limit", count = MAX_PHOTOS)), cx);
     }
     cx.notify();
 }
@@ -89,10 +86,12 @@ pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEl
         .filter_map(|id| app.downloads.iter().find(|d| d.id == *id).map(|d| d.kind))
         .collect();
     let (summary, label) = match kinds.as_slice() {
-        [] => ("Tick one video or song, or up to 20 photos.".to_string(), "Stream".to_string()),
-        [FileKind::Image] => ("1 photo selected".to_string(), "Stream 1 photo".to_string()),
-        [kind] => (format!("1 {} selected", noun(*kind).to_lowercase()), format!("Stream {}", noun(*kind).to_lowercase())),
-        many => (format!("{} photos selected", many.len()), format!("Stream {} photos", many.len())),
+        [] => (t!("stream-pick-hint", count = MAX_PHOTOS), t!("stream-start")),
+        [FileKind::Video] => (t!("stream-selected-video"), t!("stream-start-video")),
+        [FileKind::Music] => (t!("stream-selected-song"), t!("stream-start-song")),
+        [kind] if *kind != FileKind::Image => (t!("stream-selected-file"), t!("stream-start-file")),
+        // One photo or several.
+        photos => (t!("stream-selected-photos", count = photos.len()), t!("stream-start-photos", count = photos.len())),
     };
     let t = cx.theme();
     let (border, surface) = (t.border, t.sidebar);
@@ -119,8 +118,8 @@ pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEl
                 .child(
                     Button::new("stream-cancel")
                         .ghost()
-                        .label("Cancel")
-                        .tooltip_with_action("Leave stream mode", &crate::shortcuts::Back, Some(crate::app::CONTEXT))
+                        .label(t!("stream-cancel"))
+                        .tooltip_with_action(t!("stream-cancel-tip"), &crate::shortcuts::Back, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, _, cx| cancel(this, cx))),
                 )
                 .child(
@@ -130,7 +129,7 @@ pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEl
                         .icon(IconName::Tv)
                         .label(label)
                         .disabled(kinds.is_empty())
-                        .tooltip_with_action("Start streaming", &crate::shortcuts::OpenSelected, Some(crate::app::CONTEXT))
+                        .tooltip_with_action(t!("stream-start-tip"), &crate::shortcuts::OpenSelected, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, window, cx| start(this, window, cx))),
                 ),
         )
@@ -154,22 +153,12 @@ pub fn tick(ticked: bool, cx: &App) -> impl IntoElement {
         .when(ticked, |this| this.child(icons::sized(Glyph::Tick, 13., cx)))
 }
 
-/// "Video", "Song" or "Photo" for one file.
-fn noun(kind: FileKind) -> &'static str {
-    match kind {
-        FileKind::Video => "Video",
-        FileKind::Music => "Song",
-        FileKind::Image => "Photo",
-        _ => "File",
-    }
-}
-
 /// Shares exactly the chosen files, leaves stream mode and shows the address to open.
 pub fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
     let server = match share::ensure_server(app) {
         Ok(server) => server,
         Err(err) => {
-            window.push_notification(Notification::error(err.to_string()).title("Couldn't start sharing"), cx);
+            window.push_notification(Notification::error(err.to_string()).title(t!("stream-share-failed")), cx);
             return;
         }
     };
@@ -194,7 +183,7 @@ pub fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustium
                 first = Some(item);
             }
             Err(err) => {
-                window.push_notification(Notification::error(err.to_string()).title(format!("Couldn't share {name}")), cx);
+                window.push_notification(Notification::error(err.to_string()).title(t!("stream-share-file-failed", name = name.as_str())), cx);
             }
         }
     }
@@ -203,7 +192,7 @@ pub fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustium
     let Some(first) = first else { return };
     let photos = chosen.iter().filter(|c| c.2 == FileKind::Image).count();
     let title = if photos > 1 {
-        format!("{photos} photos")
+        t!("stream-photos-title", count = photos)
     } else {
         chosen.first().map(|c| c.0.clone()).unwrap_or_default()
     };

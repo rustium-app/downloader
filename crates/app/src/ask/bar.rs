@@ -17,11 +17,15 @@ use super::model::{ARCHIVE_BYTES, Status};
 use super::{CONTEXT, Talk};
 use crate::app::RustiumApp;
 use crate::icons::{self, Glyph};
-use crate::menus::native_keys;
 use crate::palette;
 
 const WIDTH: f32 = 560.;
 const ORB: f32 = 56.;
+
+/// The voice model's size as the bar gives it: "29 MB".
+fn model_size() -> String {
+    t!("unit-mb", value = ARCHIVE_BYTES / 1_000_000)
+}
 
 fn glyph(intent: Intent) -> Glyph {
     match intent {
@@ -62,7 +66,7 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         .rounded_full()
         .cursor_pointer()
         .child(app.ask.orb.clone())
-        .tooltip(|window, cx| Tooltip::new(native_keys("Hold to talk, or hold Ctrl+K")).build(window, cx))
+        .tooltip(|window, cx| Tooltip::new(t!("ask-orb-tip", keys = super::talk_keys())).build(window, cx))
         .on_mouse_down(
             MouseButton::Left,
             cx.listener(|app, _, _, cx| {
@@ -74,8 +78,8 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         .on_mouse_up_out(MouseButton::Left, cx.listener(|app, _, _, cx| super::release_orb(app, cx)));
 
     let status_line = match (mood, &app.ask.reply) {
-        (Mood::Listening, _) => Some(("Listening".to_string(), true)),
-        (Mood::Thinking, _) if app.ask.speech.read(cx).status().is_active() => Some(("Thinking".to_string(), true)),
+        (Mood::Listening, _) => Some((t!("ask-listening"), true)),
+        (Mood::Thinking, _) if app.ask.speech.read(cx).status().is_active() => Some((t!("ask-thinking"), true)),
         (_, Some(reply)) => Some(reply.clone()),
         _ => None,
     };
@@ -185,7 +189,7 @@ fn suggestions(app: &RustiumApp, dark: bool, fg: Hsla, cx: &mut Context<RustiumA
             .on_click(cx.listener(move |app, _, window, cx| super::perform(app, intent, window, cx)))
             .child(icons::sized(glyph(intent), 14., cx))
             .child(div().flex_1().min_w_0().truncate().text_size(px(13.)).text_color(fg).child(command.label.clone()))
-            .when(chosen, |this| this.child(Kbd::label("Enter")))
+            .when(chosen, |this| this.child(Kbd::label(t!("key-enter"))))
     });
     v_flex()
         .p(px(6.))
@@ -200,9 +204,9 @@ fn suggestions(app: &RustiumApp, dark: bool, fg: Hsla, cx: &mut Context<RustiumA
                     .text_color(fg.opacity(0.6))
                     // The reply already gives the hint after a command that didn't fit.
                     .child(if app.ask.reply.is_some() {
-                        "No command fits"
+                        t!("ask-no-fit")
                     } else {
-                        "No command fits. Try \"pause all\" or \"what is left\""
+                        t!("ask-no-fit-try", first = t!("ask-example-pause-all"), second = t!("ask-example-what-is-left"))
                     }),
             )
         })
@@ -210,15 +214,13 @@ fn suggestions(app: &RustiumApp, dark: bool, fg: Hsla, cx: &mut Context<RustiumA
 
 /// The card that asks before fetching the voice model.
 fn offer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl IntoElement {
-    let mb = ARCHIVE_BYTES / 1_000_000;
+    let size = model_size();
     let failed = matches!(app.ask.model.status(), Status::Failed(_));
     v_flex()
         .p(px(16.))
         .gap(px(10.))
-        .child(div().text_size(px(14.)).font_semibold().child("Talk to Rustium"))
-        .child(div().text_size(px(12.5)).text_color(muted).child(format!(
-            "Voice runs on this computer. Rustium fetches a small English speech model once ({mb} MB, Moonshine Tiny, MIT licence) from the sherpa-onnx project on GitHub, checks it and keeps it in its own folder. What you say is never saved or sent anywhere."
-        )))
+        .child(div().text_size(px(14.)).font_semibold().child(t!("ask-offer-title")))
+        .child(div().text_size(px(12.5)).text_color(muted).child(t!("ask-offer-text", size = size.as_str())))
         .child(
             h_flex()
                 .gap(px(8.))
@@ -226,16 +228,16 @@ fn offer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl In
                     Button::new("ask-get-voice")
                         .primary()
                         .small()
-                        .label(if failed { format!("Try again  {mb} MB") } else { format!("Turn on voice  {mb} MB") })
-                        .tooltip("Fetch the voice model once")
+                        .label(if failed { t!("ask-offer-retry", size = size.as_str()) } else { t!("ask-offer-turn-on", size = size.as_str()) })
+                        .tooltip(t!("ask-offer-turn-on-tip"))
                         .on_click(cx.listener(|app, _, _, cx| super::get_voice(app, cx))),
                 )
                 .child(
                     Button::new("ask-not-now")
                         .ghost()
                         .small()
-                        .label("Not now")
-                        .tooltip("Keep typing commands  Esc closes the bar")
+                        .label(t!("ask-offer-not-now"))
+                        .tooltip(t!("ask-offer-not-now-tip", key = t!("key-esc")))
                         .on_click(cx.listener(|app, _, _, cx| {
                             app.ask.offer = false;
                             cx.notify();
@@ -246,21 +248,21 @@ fn offer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl In
 
 /// The foot: how to talk (or turn voice on) and the keys.
 fn footer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl IntoElement {
-    let link = |id: &'static str, text: String, tip: &'static str| {
+    let link = |id: &'static str, text: String, tip: String| {
         div()
             .id(id)
             .text_color(palette::lavender())
             .cursor_pointer()
             .hover(|s| s.opacity(0.8))
-            .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
+            .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
             .child(text)
     };
     let voice: AnyElement = match app.ask.model.status() {
         Status::Ready => h_flex()
             .gap(px(10.))
-            .child(native_keys("Hold Ctrl+K or press the orb to talk"))
+            .child(t!("ask-voice-how", keys = super::talk_keys()))
             .child(
-                link("ask-voice-off", "Turn voice off".into(), "Delete the voice model")
+                link("ask-voice-off", t!("ask-voice-off"), t!("ask-voice-off-tip"))
                     .on_click(cx.listener(|app, _, _, cx| super::remove_voice(app, cx))),
             )
             .into_any_element(),
@@ -268,7 +270,7 @@ fn footer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl I
             let share = (done as f32 / ARCHIVE_BYTES as f32).clamp(0.0, 1.0);
             h_flex()
                 .gap(px(10.))
-                .child(format!("Getting the voice model  {}%", (share * 100.0).round()))
+                .child(t!("ask-voice-getting", percent = (share * 100.0).round() as u64))
                 .child(
                     div().w(px(120.)).h(px(3.)).rounded_full().bg(muted.opacity(0.2)).child(
                         div().h_full().w(relative(share)).rounded_full().bg(linear_gradient(
@@ -280,17 +282,13 @@ fn footer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl I
                 )
                 .into_any_element()
         }
-        Status::Checking => div().child("Checking the voice model").into_any_element(),
-        Status::Missing | Status::Failed(_) => link(
-            "ask-voice-on",
-            format!("Turn on voice  {} MB, stays on this computer", ARCHIVE_BYTES / 1_000_000),
-            "Speak your commands, offline",
-        )
-        .on_click(cx.listener(|app, _, _, cx| {
-            app.ask.offer = true;
-            cx.notify();
-        }))
-        .into_any_element(),
+        Status::Checking => div().child(t!("ask-voice-checking")).into_any_element(),
+        Status::Missing | Status::Failed(_) => link("ask-voice-on", t!("ask-voice-on", size = model_size()), t!("ask-voice-on-tip"))
+            .on_click(cx.listener(|app, _, _, cx| {
+                app.ask.offer = true;
+                cx.notify();
+            }))
+            .into_any_element(),
     };
     h_flex()
         .px(px(14.))
@@ -300,7 +298,14 @@ fn footer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl I
         .text_size(px(11.5))
         .text_color(muted)
         .child(voice)
-        .child(h_flex().gap(px(10.)).flex_shrink_0().child("\u{2191}\u{2193} choose").child("Enter run").child("Esc close"))
+        .child(
+            h_flex()
+                .gap(px(10.))
+                .flex_shrink_0()
+                .child(t!("ask-keys-choose", keys = "\u{2191}\u{2193}"))
+                .child(t!("ask-keys-run", key = t!("key-enter")))
+                .child(t!("ask-keys-close", key = t!("key-esc"))),
+        )
 }
 
 /// The orb for the toolbar tile: still, small.

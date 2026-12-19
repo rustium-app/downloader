@@ -269,7 +269,7 @@ fn caption(c: usize, (name, value, suffix): Caption, fg: Hsla, muted: Hsla) -> i
         .bottom_0()
         .gap_1p5()
         .items_baseline()
-        .child(small(name.to_string()))
+        .child(small(name))
         .child(div().text_size(px(14.)).line_height(px(CAPTION_H)).font_family(palette::FIGURES_FONT).text_color(fg).child(value))
         .child(small(suffix))
 }
@@ -302,11 +302,11 @@ pub fn render(d: &DownloadSnapshot, x: &DownloadDetails, networks: &[NetworkInfo
     let (fg, muted) = (white().opacity(0.88), white().opacity(0.46));
     let Some(flow) = flow else {
         let note = match (matches!(d.state, DownloadState::Downloading | DownloadState::Connecting), d.source) {
-            (true, Source::Torrent) => "The flow appears as soon as peers start sending data.",
-            (true, Source::Http) => "The flow appears as soon as data starts arriving.",
+            (true, Source::Torrent) => t!("flow-empty-torrent"),
+            (true, Source::Http) => t!("flow-empty-web"),
             #[cfg(feature = "video-sites")]
-            (true, Source::Video) => "Video downloads use one network, so there is no split to show.",
-            (false, _) => "The flow shows while this download runs.",
+            (true, Source::Video) => t!("flow-empty-video"),
+            (false, _) => t!("flow-empty-idle"),
         };
         let empty = div().h(px(CHART_H + CAPTION_H)).flex().items_center().justify_center().text_xs().text_color(muted).child(note);
         return card().child(empty).into_any_element();
@@ -320,7 +320,7 @@ pub fn render(d: &DownloadSnapshot, x: &DownloadDetails, networks: &[NetworkInfo
     let notes: Vec<AnyElement> = flow
         .regions
         .iter()
-        .filter_map(|r| r.note.map(|n| (r, n)))
+        .filter_map(|r| r.note.clone().map(|n| (r, n)))
         .map(|(r, n)| {
             div().absolute().left_0().right_0().top(px(r.top)).h(px(r.height)).flex().items_center().justify_center().text_size(px(10.5)).text_color(muted).child(n).into_any_element()
         })

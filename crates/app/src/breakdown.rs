@@ -74,7 +74,7 @@ pub fn network_bytes(downloads: &[DownloadSnapshot]) -> HashMap<NetworkId, u64> 
 pub fn top_sites(downloads: &[DownloadSnapshot], n: usize) -> Vec<(String, u64)> {
     let mut sums: HashMap<String, u64> = HashMap::new();
     for d in downloads.iter().filter(|d| d.downloaded > 0) {
-        let site = if d.source == Source::Torrent { "Torrent peers".to_string() } else { host(&d.url).to_string() };
+        let site = if d.source == Source::Torrent { t!("dash-sources-torrent-peers") } else { host(&d.url).to_string() };
         *sums.entry(site).or_insert(0) += d.downloaded;
     }
     let mut sites: Vec<_> = sums.into_iter().collect();
@@ -112,8 +112,16 @@ fn host(url: &str) -> &str {
 }
 
 /// Short weekday name of a day counted from 1 January 1970, a Thursday.
-pub fn weekday(day: i64) -> &'static str {
-    ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"][day.rem_euclid(7) as usize]
+pub fn weekday(day: i64) -> String {
+    match day.rem_euclid(7) {
+        0 => t!("weekday-thu"),
+        1 => t!("weekday-fri"),
+        2 => t!("weekday-sat"),
+        3 => t!("weekday-sun"),
+        4 => t!("weekday-mon"),
+        5 => t!("weekday-tue"),
+        _ => t!("weekday-wed"),
+    }
 }
 
 /// Seconds the user's clock is ahead of UTC, daylight saving time included.

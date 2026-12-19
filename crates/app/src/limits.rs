@@ -30,10 +30,25 @@ impl Unit {
         }
     }
 
-    fn label(self) -> &'static str {
+    /// The unit's part of its button's element id, the same in every language.
+    fn key(self) -> &'static str {
         match self {
-            Unit::Kb => "KB/s",
-            Unit::Mb => "MB/s",
+            Unit::Kb => "kb",
+            Unit::Mb => "mb",
+        }
+    }
+
+    fn label(self) -> String {
+        match self {
+            Unit::Kb => t!("limits-unit-kb"),
+            Unit::Mb => t!("limits-unit-mb"),
+        }
+    }
+
+    fn tip(self) -> String {
+        match self {
+            Unit::Kb => t!("limits-unit-kb-tip"),
+            Unit::Mb => t!("limits-unit-mb-tip"),
         }
     }
 
@@ -140,8 +155,23 @@ fn stepper(key: &'static str, field: &Field, window: &Window, cx: &App) -> impl 
             .active(move |s| s.bg(pressed))
             .child(Icon::new(icon).xsmall())
     };
+    let (input, unit) = (field.input.clone(), field.unit.clone());
     div()
         .id(key)
+        // The wheel turns the number by the unit's step, like the arrows.
+        .on_scroll(move |event, window, cx| {
+            let steps = crate::wheel::steps(event);
+            if steps == 0 {
+                return;
+            }
+            cx.stop_propagation();
+            input.update(cx, |state, cx| {
+                let now = state.value().trim().parse::<f64>().unwrap_or(0.);
+                let next = crate::wheel::nudge(now, steps, unit.get().step(), (0., 999_999.));
+                // "2.5" stays a half; whole numbers show no decimals.
+                state.set_value(format!("{}", (next * 100.).round() / 100.), window, cx);
+            });
+        })
         .w(px(132.))
         .h(px(36.))
         .rounded(t.radius)
@@ -164,11 +194,8 @@ fn unit_switch(key: &'static str, download: bool, field: &Field, view: &Entity<R
     let current = field.unit.get();
     h_flex().gap_1().children([Unit::Kb, Unit::Mb].map(|unit| {
         let view = view.clone();
-        let id = SharedString::from(format!("{key}-{}", unit.label()));
-        let button = Button::new(id).small().label(unit.label()).tooltip(match unit {
-            Unit::Kb => "Kilobytes per second",
-            Unit::Mb => "Megabytes per second",
-        });
+        let id = SharedString::from(format!("{key}-{}", unit.key()));
+        let button = Button::new(id).small().label(unit.label()).tooltip(unit.tip());
         let button = if unit == current { button.primary() } else { button.outline() };
         button.on_click(move |_, window, cx| {
             view.update(cx, |this, cx| {
@@ -183,7 +210,7 @@ fn unit_switch(key: &'static str, download: bool, field: &Field, view: &Entity<R
 
 #[allow(clippy::too_many_arguments)]
 fn limit_row(
-    label: &'static str,
+    label: String,
     icon: IconName,
     key: &'static str,
     download: bool,
@@ -211,10 +238,14 @@ fn connections_row(current: Option<u8>, automatic: u8, view: &Entity<RustiumApp>
     let t = cx.theme();
     let choice = |choice: Option<u8>, label: String| {
         let view = view.clone();
-        let id = SharedString::from(format!("conns-{label}"));
+        // The element id stays the same in every language.
+        let id = SharedString::from(match choice {
+            Some(n) => format!("conns-{n}"),
+            None => "conns-Auto".to_string(),
+        });
         let tip = match choice {
-            Some(n) => format!("{n} connections for this download"),
-            None => "Let Rustium choose".to_string(),
+            Some(n) => t!("limits-connections-tip", count = n),
+            None => t!("limits-connections-auto-tip"),
         };
         let button = Button::new(id).small().label(label).tooltip(tip);
         let button = if choice == current { button.primary() } else { button.outline() };
@@ -236,18 +267,16 @@ fn connections_row(current: Option<u8>, automatic: u8, view: &Entity<RustiumApp>
                         .w(px(110.))
                         .gap_2()
                         .child(crate::icons::sized(crate::icons::Glyph::Connections, 16., cx))
-                        .child(div().text_sm().font_medium().child("Connections")),
+                        .child(div().text_sm().font_medium().child(t!("limits-connections"))),
                 )
                 .child(
                     h_flex()
                         .gap_1()
-                        .child(choice(None, "Auto".into()))
+                        .child(choice(None, t!("limits-connections-auto")))
                         .children(CONNECTION_CHOICES.map(|n| choice(Some(n), n.to_string()))),
                 ),
         )
-        .child(div().text_xs().text_color(t.muted_foreground).child(format!(
-            "How many parts the file is fetched in at the same time. Auto uses {automatic} on each network."
-        )))
+        .child(div().text_xs().text_color(t.muted_foreground).child(t!("limits-connections-note", count = automatic)))
 }
 
 pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut Context<RustiumApp>) {
@@ -277,14 +306,15 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
         let web = one.is_some_and(|d| d.source == Source::Http);
         let subject = match one {
             Some(d) => d.file_name.clone(),
-            None => "All downloads together".to_string(),
+            None => t!("limits-all-downloads"),
         };
         let note = if torrent {
-            "A torrent has no splits to choose: it takes pieces from every peer it finds, up to 128 at once. Its limits can't go below 16 KB/s."
+            // A torrent's limits can't go below 16 KB/s.
+            t!("limits-note-torrent", least = crate::format::limit(16_000))
         } else if web {
-            "This limit is shared by all of this download's connections."
+            t!("limits-note-web")
         } else {
-            "Web downloads and torrents share the download limit. The upload limit is for torrents, which share what they have while they download."
+            t!("limits-note-all")
         };
         let body = v_flex()
             .gap_4()
@@ -292,19 +322,17 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
             .child(
                 v_flex()
                     .gap_3()
-                    .child(limit_row("Download", IconName::ArrowDown, "limit-down", true, &form.down, &view, window, cx))
+                    .child(limit_row(t!("limits-download"), IconName::ArrowDown, "limit-down", true, &form.down, &view, window, cx))
                     .when(!web, |this| {
-                        this.child(limit_row("Upload", IconName::ArrowUp, "limit-up", false, &form.up, &view, window, cx))
+                        this.child(limit_row(t!("limits-upload"), IconName::ArrowUp, "limit-up", false, &form.up, &view, window, cx))
                     }),
             )
-            .child(div().text_xs().text_color(muted).child(format!(
-                "0 means no limit. Use the arrows, or the Up and Down keys. {note}"
-            )))
+            .child(div().text_xs().text_color(muted).child(t!("limits-help", note = note)))
             .when(web, |this| {
                 this.child(connections_row(form.connections, view.read(cx).engine.default_connections(), &view, cx))
             });
         dialog
-            .title("Speed limits")
+            .title(t!("limits-title"))
             .w(px(500.))
             .on_ok({
                 let view = view.clone();
@@ -318,7 +346,7 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
                 DialogFooter::new()
                     .gap_2()
                     .justify_between()
-                    .child(Button::new("no-limit").ghost().label("No limit").tooltip("Clear both limits, then press Apply").on_click({
+                    .child(Button::new("no-limit").ghost().label(t!("limits-no-limit")).tooltip(t!("limits-no-limit-tip")).on_click({
                         let view = view.clone();
                         move |_, window, cx| {
                             view.update(cx, |this, cx| {
@@ -331,8 +359,8 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(DialogClose::new().child(Button::new("cancel").outline().label("Cancel").tooltip_with_action("Cancel", &gpui_kit::base::actions::Cancel, Some("Dialog"))))
-                            .child(DialogAction::new().child(Button::new("apply").primary().label("Apply").tooltip_with_action("Apply", &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
+                            .child(DialogClose::new().child(Button::new("cancel").outline().label(t!("limits-cancel")).tooltip_with_action(t!("limits-cancel"), &gpui_kit::base::actions::Cancel, Some("Dialog"))))
+                            .child(DialogAction::new().child(Button::new("apply").primary().label(t!("limits-apply")).tooltip_with_action(t!("limits-apply"), &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
                     ),
             )
     });

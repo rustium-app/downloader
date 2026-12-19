@@ -69,20 +69,20 @@ impl Section {
         Section::About,
     ];
 
-    pub fn title(self) -> &'static str {
+    pub fn title(self) -> String {
         match self {
-            Section::General => "General",
-            Section::Downloads => "Downloads",
-            Section::Networks => "Networks",
-            Section::Browser => "Browser",
+            Section::General => t!("settings-section-general"),
+            Section::Downloads => t!("settings-section-downloads"),
+            Section::Networks => t!("settings-section-networks"),
+            Section::Browser => t!("settings-section-browser"),
             #[cfg(feature = "video-sites")]
-            Section::VideoSites => "Video sites",
-            Section::Torrents => "Torrents",
-            Section::Sharing => "TV and phone",
-            Section::Shortcuts => "Shortcuts",
-            Section::Help => "Help and tour",
-            Section::Updates => "Updates",
-            Section::About => "About",
+            Section::VideoSites => t!("settings-section-video-sites"),
+            Section::Torrents => t!("settings-section-torrents"),
+            Section::Sharing => t!("settings-section-sharing"),
+            Section::Shortcuts => t!("settings-section-shortcuts"),
+            Section::Help => t!("settings-section-help"),
+            Section::Updates => t!("settings-section-updates"),
+            Section::About => t!("settings-section-about"),
         }
     }
 
@@ -141,6 +141,8 @@ pub struct SettingsWindow {
     pub main: WeakEntity<RustiumApp>,
     pub main_window: AnyWindowHandle,
     pub shortcut_search: Entity<InputState>,
+    /// The language the kept words were last set in (`crate::i18n::epoch`).
+    language_epoch: u64,
     pub share_name: Entity<InputState>,
     /// Help and tour: the help page open, if any.
     pub help_page: Option<usize>,
@@ -188,7 +190,7 @@ pub fn open(app: &mut RustiumApp, section: Option<Section>, window: &mut Window,
     };
     let section = section.unwrap_or(Section::General);
     let task = gpui_kit::open_window(options, cx, move |window, cx| {
-        window.set_window_title("Rustium Downloader Settings");
+        window.set_window_title(&t!("settings-window-title"));
         let view = cx.new(|cx| SettingsWindow::new(section, main, main_window, window, cx));
         view.read(cx).focus.clone().focus(window, cx);
         view
@@ -213,6 +215,7 @@ pub fn only_settings_left(cx: &App) -> bool {
 /// rule, and the test switch that opens Settings on start.
 pub fn main_window_tick(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
     system::tick(app, window, cx);
+    relabel_main(app, window, cx);
     thread_local! {
         static OPENED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     }
@@ -224,6 +227,21 @@ pub fn main_window_tick(app: &mut RustiumApp, window: &mut Window, cx: &mut Cont
         let view = cx.entity();
         window.defer(cx, move |window, cx| view.update(cx, |app, cx| open(app, Some(section), window, cx)));
     }
+}
+
+/// After a language change, the words the main window keeps (its search and link field
+/// placeholders, the Mac menu bar) are set again; everything else is drawn fresh anyway.
+fn relabel_main(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
+    thread_local! {
+        static SEEN: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    }
+    let now = crate::i18n::epoch();
+    if SEEN.with(|s| s.replace(now)) == now {
+        return;
+    }
+    app.search.update(cx, |state, cx| state.set_placeholder(t!("app-search-placeholder"), window, cx));
+    app.link_input.update(cx, |state, cx| state.set_placeholder(t!("app-link-placeholder"), window, cx));
+    crate::menus::relabel(cx);
 }
 
 /// "Check by itself": once a day, at start, ask for a newer version and say
@@ -241,10 +259,8 @@ fn check_for_updates(window: &mut Window, cx: &mut Context<RustiumApp>) {
             prefs::update(cx, |p| p.updates.last_check = crate::dashboard::unix_now());
             if let Ok(updates::Found::Newer { version, .. }) = result {
                 use gpui_kit::component::WindowExt as _;
-                let note = gpui_kit::component::notification::Notification::info(format!(
-                    "Version {version} is ready. Settings, Updates has it."
-                ))
-                .title("A new version is out");
+                let note = gpui_kit::component::notification::Notification::info(t!("updates-ready", version = version.as_str()))
+                    .title(t!("updates-ready-title"));
                 window.push_notification(note, cx);
             }
         })
@@ -255,7 +271,7 @@ fn check_for_updates(window: &mut Window, cx: &mut Context<RustiumApp>) {
 
 impl SettingsWindow {
     fn new(section: Section, main: WeakEntity<RustiumApp>, main_window: AnyWindowHandle, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let shortcut_search = cx.new(|cx| InputState::new(window, cx).placeholder("Search shortcuts"));
+        let shortcut_search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("settings-shortcuts-search")));
         let prefs = prefs::get(cx).clone();
         let share_name = cx.new(|cx| {
             InputState::new(window, cx).placeholder(rustium_cast::CastConfig::default().server_name).default_value(prefs.sharing.name.clone())
@@ -279,6 +295,7 @@ impl SettingsWindow {
             main,
             main_window,
             shortcut_search,
+            language_epoch: crate::i18n::epoch(),
             share_name,
             help_page: None,
             check: Check::Idle,
@@ -363,7 +380,7 @@ impl SettingsWindow {
                     .py(px(8.))
                     .text_size(px(11.))
                     .text_color(muted)
-                    .child(format!("Version {}", updates::current())),
+                    .child(t!("settings-version", version = updates::current())),
             )
     }
 
@@ -382,7 +399,7 @@ impl SettingsWindow {
                         h_flex()
                             .gap(px(8.))
                             .child(icons::sized(Glyph::Control, 18., cx))
-                            .child(div().text_size(px(13.)).font_semibold().child("Settings")),
+                            .child(div().text_size(px(13.)).font_semibold().child(t!("settings-title"))),
                     )
                     .child(h_flex().h_full().child(premium::window_controls(window, cx))),
             )
@@ -414,6 +431,13 @@ impl Focusable for SettingsWindow {
 
 impl Render for SettingsWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // A language change: the title and the search placeholder are kept, so set them again.
+        let epoch = crate::i18n::epoch();
+        if self.language_epoch != epoch {
+            self.language_epoch = epoch;
+            window.set_window_title(&t!("settings-window-title"));
+            self.shortcut_search.update(cx, |state, cx| state.set_placeholder(t!("settings-shortcuts-search"), window, cx));
+        }
         let t = cx.theme();
         let dark = t.is_dark();
         if self.material_dark != Some(dark) {

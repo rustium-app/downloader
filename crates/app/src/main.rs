@@ -3,6 +3,10 @@
 // A windowed app: no black console window opens alongside it.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+// The app's words in every language; `t!` is usable in every module below.
+#[macro_use]
+mod i18n;
+
 mod add_dialog;
 mod app;
 // Just ask: the command bar, push-to-talk and the orb.
@@ -67,6 +71,17 @@ mod orb;
 mod plot;
 mod ridge;
 mod stats;
+
+// Matching the phone app: the speed test and the picture it is shared as, each download's
+// speed over time, and the mouse wheel on number fields.
+mod clip_image;
+mod share_card;
+mod share_picture;
+mod speed_history;
+mod speed_log;
+mod speed_test;
+mod trace_chart;
+mod wheel;
 
 use gpui_kit::component::{ActiveTheme as _, TitleBar};
 use gpui_kit::*;
@@ -162,10 +177,12 @@ fn main() {
     // Settings branch: saved settings set the engine's start values.
     let prefs = settings::prefs::Prefs::load(&data_dir);
     prefs.fill_config(&mut config);
+    // The app's language: the saved choice, or the computer's.
+    settings::language::apply(&prefs.general.language);
     let background = std::env::args().any(|a| a == settings::system::BACKGROUND_FLAG);
     // Just ask: where the voice model lives and the folder "open the folder" opens.
     ask::init(&config.data_dir, &config.download_dir);
-    let engine = match Engine::new(config) {
+    let engine = match speed_test::test_engine(&config).unwrap_or_else(|| Engine::new(config)) {
         Ok(engine) => engine,
         Err(err) => {
             eprintln!("rustium-downloader: could not start the download engine: {err:#}");

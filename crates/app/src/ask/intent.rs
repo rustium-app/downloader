@@ -140,7 +140,7 @@ pub fn understand(text: &str, ctx: &Ctx) -> Option<Understood> {
         return None;
     }
     let target = |want: Want| find(&said, ctx, want);
-    let missing = |words: String| Understood::Unsure(format!("No download called \"{words}\" on the list"));
+    let missing = |words: String| Understood::Unsure(t!("ask-no-such-download", words = words));
 
     if has_any(&said, COPIED) {
         return Some(command(Intent::DownloadCopied));
@@ -152,7 +152,7 @@ pub fn understand(text: &str, ctx: &Ctx) -> Option<Understood> {
         }
         return Some(match words::speed(&said) {
             Some(bps) => command(Intent::Limit(Some(bps))),
-            None => Understood::Unsure("Say a speed too, like \"limit to 2 MB/s\"".into()),
+            None => Understood::Unsure(t!("ask-say-a-speed", example = t!("ask-example-limit"))),
         });
     }
     // "Wi-Fi and Ethernet", "every network": all of them.
@@ -191,7 +191,7 @@ pub fn understand(text: &str, ctx: &Ctx) -> Option<Understood> {
     if has_any(&said, CANCEL) {
         return Some(match target(Want::Unfinished) {
             Target::One(id) => command(Intent::Cancel(id)),
-            Target::Nothing => Understood::Unsure("Say which one to cancel, like \"cancel the movie\"".into()),
+            Target::Nothing => Understood::Unsure(t!("ask-say-which", example = t!("ask-example-cancel-movie"))),
             Target::Missing(words) => missing(words),
         });
     }
@@ -215,7 +215,7 @@ pub fn understand(text: &str, ctx: &Ctx) -> Option<Understood> {
     if let Target::One(id) = target(Want::Any) {
         return Some(command(Intent::Finish(Some(id))));
     }
-    Some(Understood::Unsure("Not sure what to do. Try \"pause all\" or \"what is left\"".into()))
+    Some(Understood::Unsure(t!("ask-not-sure", first = t!("ask-example-pause-all"), second = t!("ask-example-what-is-left"))))
 }
 
 /// Every word that belongs to a command rather than to a name. Verbs count
@@ -322,12 +322,39 @@ pub fn short_name(name: &str) -> String {
     }
 }
 
-fn name_of(id: DownloadId, ctx: &Ctx) -> String {
-    ctx.downloads.iter().find(|d| d.id == id).map(|d| short_name(&d.file_name)).unwrap_or_else(|| "that download".into())
+pub(super) fn name_of(id: DownloadId, ctx: &Ctx) -> String {
+    ctx.downloads.iter().find(|d| d.id == id).map(|d| short_name(&d.file_name)).unwrap_or_else(|| t!("ask-that-download"))
 }
 
 /// The words the bar shows for a command.
 pub fn label(intent: Intent, ctx: &Ctx) -> String {
+    let name = |id| name_of(id, ctx);
+    match intent {
+        Intent::PauseAll => t!("ask-cmd-pause-all"),
+        Intent::ResumeAll => t!("ask-cmd-resume-all"),
+        Intent::Pause(id) => t!("ask-cmd-pause", name = name(id)),
+        Intent::Resume(id) => t!("ask-cmd-resume", name = name(id)),
+        Intent::Cancel(id) => t!("ask-cmd-cancel", name = name(id)),
+        Intent::Finish(Some(id)) => t!("ask-cmd-finish-one", name = name(id)),
+        Intent::Finish(None) => t!("ask-cmd-finish-all"),
+        Intent::Left => t!("ask-cmd-left"),
+        Intent::DownloadCopied => t!("ask-cmd-download-copied"),
+        Intent::Stream(id) => t!("ask-cmd-stream", name = name(id)),
+        Intent::PickStream => t!("ask-cmd-pick-stream"),
+        Intent::OpenFolder(Some(id)) => t!("ask-cmd-show-in-folder", name = name(id)),
+        Intent::OpenFolder(None) => t!("ask-cmd-open-folder"),
+        Intent::Limit(Some(bps)) => t!("ask-cmd-limit", speed = crate::format::limit(bps)),
+        Intent::Limit(None) => t!("ask-cmd-no-limit"),
+        Intent::OnlyWifi => t!("ask-cmd-only-wifi"),
+        Intent::EveryNetwork => t!("ask-cmd-every-network"),
+        Intent::Help => t!("ask-cmd-help"),
+    }
+}
+
+/// The English words typing is matched against, whatever language the bar
+/// shows: commands are typed in English, so these are matching words, not
+/// shown text, and stay English.
+fn match_words(intent: Intent, ctx: &Ctx) -> String {
     let name = |id| name_of(id, ctx);
     match intent {
         Intent::PauseAll => "Pause all".into(),
@@ -438,7 +465,7 @@ pub fn suggest(text: &str, ctx: &Ctx, max: usize) -> Vec<Command> {
         .enumerate()
         .map(|(order, intent)| {
             let command = make(intent);
-            (fit(&typed, &command.label), order, command)
+            (fit(&typed, &match_words(intent, ctx)), order, command)
         })
         .filter(|(score, _, _)| *score >= 0.6)
         .collect();

@@ -38,7 +38,7 @@ pub fn current() -> &'static str {
 /// Asks GitHub for the latest release. Blocking: run it off the UI thread.
 pub fn check() -> Result<Found, String> {
     let body = fetch(RELEASES_API)?;
-    let release: Release = serde_json::from_slice(&body).map_err(|_| "GitHub sent an answer Rustium could not read".to_string())?;
+    let release: Release = serde_json::from_slice(&body).map_err(|_| t!("updates-error-unreadable"))?;
     Ok(if newer(&release.tag_name, current()) {
         Found::Newer { version: release.tag_name.trim_start_matches('v').to_string(), page: release.html_url }
     } else {
@@ -83,13 +83,13 @@ fn fetch(url: &str) -> Result<Vec<u8>, String> {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    let out = cmd.output().map_err(|_| "This computer has no curl to check with".to_string())?;
+    let out = cmd.output().map_err(|_| t!("updates-error-no-curl"))?;
     if out.status.success() {
         Ok(out.stdout)
     } else if String::from_utf8_lossy(&out.stderr).contains("404") {
-        Err("No release is published yet".to_string())
+        Err(t!("updates-error-none-published"))
     } else {
-        Err("Rustium could not reach GitHub. Check the connection and try again".to_string())
+        Err(t!("updates-error-unreachable"))
     }
 }
 

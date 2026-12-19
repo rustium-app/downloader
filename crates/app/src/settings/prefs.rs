@@ -28,7 +28,7 @@ pub struct General {
     pub start_with_computer: bool,
     pub close_to_tray: bool,
     pub notifications: bool,
-    /// "system", or a code from `language::available()`.
+    /// "system", or a code from `language::available()`; applied at start and on change.
     pub language: String,
 }
 
@@ -82,13 +82,13 @@ pub enum Quality {
 impl Quality {
     pub const ALL: [Quality; 5] = [Quality::Best, Quality::P1080, Quality::P720, Quality::P480, Quality::AudioOnly];
 
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Quality::Best => "Best",
-            Quality::P1080 => "1080p",
-            Quality::P720 => "720p",
-            Quality::P480 => "480p",
-            Quality::AudioOnly => "Audio only",
+            Quality::Best => t!("prefs-quality-best"),
+            Quality::P1080 => "1080p".into(),
+            Quality::P720 => "720p".into(),
+            Quality::P480 => "480p".into(),
+            Quality::AudioOnly => t!("prefs-quality-audio-only"),
         }
     }
 }
@@ -345,6 +345,8 @@ pub fn update(cx: &mut App, change: impl FnOnce(&mut Prefs)) {
         let on = store.prefs.general.start_with_computer;
         std::thread::spawn(move || super::system::set_start_with_computer(on));
     }
+    // A new language shows at once: every window draws its words again.
+    super::language::apply(&store.prefs.general.language);
     cx.refresh_windows();
 }
 

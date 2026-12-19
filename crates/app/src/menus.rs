@@ -5,15 +5,16 @@ use gpui_kit::*;
 
 actions!(rustium, [Quit, HideApp, HideOthers, ShowAll]);
 
-/// Rewrites shortcut names written as "Ctrl+X" for the system the app runs on:
-/// "⌘X" on a Mac, unchanged on Windows and Linux.
+/// Rewrites shortcut names written as "Ctrl+X" (with the Ctrl key's name in the language
+/// shown, `key-ctrl`) for the system the app runs on: "⌘X" on a Mac, unchanged on Windows
+/// and Linux.
 pub fn native_keys(text: &str) -> String {
     swap_ctrl(text, cfg!(target_os = "macos"))
 }
 
 fn swap_ctrl(text: &str, mac: bool) -> String {
     if mac {
-        text.replace("Ctrl+", "\u{2318}")
+        text.replace(&format!("{}+", t!("key-ctrl")), "\u{2318}")
     } else {
         text.to_string()
     }
@@ -36,19 +37,26 @@ pub fn install(cx: &mut App) {
     }
 }
 
+/// Fills the Mac menu bar again in the language shown now (after a language change).
+pub fn relabel(cx: &mut App) {
+    if cfg!(target_os = "macos") {
+        cx.set_menus(app_menus());
+    }
+}
+
 /// The menu next to the Apple menu. Built on every system so it is always compiled,
 /// but only shown on a Mac.
 fn app_menus() -> Vec<Menu> {
     vec![Menu {
         name: "Rustium Downloader".into(),
         items: vec![
-            MenuItem::action("Check for Updates\u{2026}", crate::updates::CheckForUpdates),
+            MenuItem::action(t!("menu-check-updates"), crate::updates::CheckForUpdates),
             MenuItem::separator(),
-            MenuItem::action("Hide Rustium Downloader", HideApp),
-            MenuItem::action("Hide Others", HideOthers),
-            MenuItem::action("Show All", ShowAll),
+            MenuItem::action(t!("menu-hide-app"), HideApp),
+            MenuItem::action(t!("menu-hide-others"), HideOthers),
+            MenuItem::action(t!("menu-show-all"), ShowAll),
             MenuItem::separator(),
-            MenuItem::action("Quit Rustium Downloader", Quit),
+            MenuItem::action(t!("menu-quit"), Quit),
         ],
         disabled: false,
     }]

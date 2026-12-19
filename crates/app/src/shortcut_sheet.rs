@@ -18,7 +18,7 @@ pub fn matching(query: &str) -> Vec<&'static Shortcut> {
         .iter()
         .filter(|s| s.applies_here())
         .filter(|s| {
-            let hay = format!("{} {} {}", s.label, s.display(), s.group.title()).to_lowercase();
+            let hay = format!("{} {} {}", s.text(), s.display(), s.group.title()).to_lowercase();
             words.iter().all(|w| hay.contains(w.as_str()))
         })
         .collect()
@@ -32,7 +32,7 @@ pub fn list(query: &str, cx: &App) -> Div {
     let line = if dark { white().opacity(0.07) } else { black().opacity(0.07) };
     let mut out = v_flex().gap(px(12.));
     if found.is_empty() {
-        return out.child(div().py(px(20.)).text_center().text_size(px(12.5)).text_color(muted).child("No shortcut matches that"));
+        return out.child(div().py(px(20.)).text_center().text_size(px(12.5)).text_color(muted).child(t!("sheet-no-match")));
     }
     for group in Group::ALL {
         let rows: Vec<_> = found.iter().filter(|s| s.group == group).collect();
@@ -50,7 +50,7 @@ pub fn list(query: &str, cx: &App) -> Div {
                         .h(px(34.))
                         .justify_between()
                         .when(ix > 0, |this| this.border_t_1().border_color(line))
-                        .child(div().text_size(px(12.5)).child(s.label))
+                        .child(div().text_size(px(12.5)).child(s.text()))
                         .child(Kbd::label(s.display()))
                 })),
         );
@@ -66,7 +66,7 @@ pub struct Sheet {
 
 impl Sheet {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let search = cx.new(|cx| InputState::new(window, cx).placeholder("Search shortcuts"));
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("sheet-search-placeholder")));
         let sub = cx.subscribe(&search, |_, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify();
@@ -96,7 +96,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                 h_flex()
                     .gap(px(8.))
                     .child(icons::sized(Glyph::Code, 16., cx))
-                    .child("Keyboard shortcuts")
+                    .child(t!("sheet-title"))
                     .child(div().text_size(px(11.)).text_color(cx.theme().muted_foreground).child(shortcuts::key(shortcuts::Id::Shortcuts))),
             )
             .w(px(600.))
@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn search_finds_by_label_and_key() {
-        assert!(matching("pause").iter().any(|s| s.label == "Pause all"));
+        assert!(matching("pause").iter().any(|s| s.text() == "Pause all"));
         assert!(matching("").len() > 30);
         assert!(matching("zzzz").is_empty());
     }

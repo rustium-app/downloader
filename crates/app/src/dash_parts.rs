@@ -110,7 +110,7 @@ fn is_number(word: &str) -> bool {
 /// One statistic in the bento grid.
 pub struct Tile {
     pub icon: Glyph,
-    pub label: &'static str,
+    pub label: String,
     pub value: String,
     pub note: String,
     pub color: Hsla,
@@ -149,7 +149,7 @@ pub fn tile(t: Tile, cx: &App) -> Div {
 }
 
 /// A number over its share drawn as fine lines of light.
-pub fn stack(value: String, label: &'static str, share: f64, ramp: [Hsla; 3], cx: &App) -> Div {
+pub fn stack(value: String, label: String, share: f64, ramp: [Hsla; 3], cx: &App) -> Div {
     let ink = ink(cx);
     v_flex()
         .flex_1()

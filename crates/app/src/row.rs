@@ -153,9 +153,9 @@ pub fn render(
 fn state_badge(state: &DownloadState, cx: &App) -> AnyElement {
     let t = cx.theme();
     let (label, fg, bg) = match state {
-        DownloadState::Paused => ("Paused", t.yellow, t.yellow_light),
-        DownloadState::Queued => ("Queued", t.muted_foreground, t.muted),
-        DownloadState::Failed(_) => ("Failed", t.red, t.red_light),
+        DownloadState::Paused => (t!("row-paused"), t.yellow, t.yellow_light),
+        DownloadState::Queued => (t!("row-queued"), t.muted_foreground, t.muted),
+        DownloadState::Failed(_) => (t!("row-failed"), t.red, t.red_light),
         _ => return div().into_any_element(),
     };
     div()
@@ -237,37 +237,37 @@ fn meta_line(app: &RustiumApp, d: &DownloadSnapshot, cx: &App) -> impl IntoEleme
             parts.push(format::bytes(d.total.unwrap_or(d.downloaded)));
             let nets = d.per_network.iter().filter(|s| s.bytes > 0).count();
             if nets > 1 {
-                parts.push(format!("over {nets} networks"));
+                parts.push(t!("row-over-networks", count = nets));
             }
         }
         DownloadState::Failed(reason) => parts.push(reason.clone()),
-        DownloadState::Connecting if torrent => parts.push("Getting the torrent's details".into()),
-        DownloadState::Connecting if is_video(d) => parts.push("Getting the video's details".into()),
-        DownloadState::Connecting => parts.push("Connecting".into()),
+        DownloadState::Connecting if torrent => parts.push(t!("row-torrent-details")),
+        DownloadState::Connecting if is_video(d) => parts.push(t!("row-video-details")),
+        DownloadState::Connecting => parts.push(t!("row-connecting")),
         state => {
             parts.push(format::progress(d.downloaded, d.total));
             if *state == DownloadState::Downloading && torrent {
                 // Torrents show both directions, and say why nothing moves when nothing does.
                 if d.checking {
-                    parts.push("Checking the files on disk".into());
+                    parts.push(t!("row-checking"));
                 } else if d.peers == 0 {
-                    parts.push("Looking for peers".into());
+                    parts.push(t!("row-finding-peers"));
                 } else {
                     parts.push(format!("↓ {}", format::speed(d.speed_bps)));
                     parts.push(format!("↑ {}", format::speed(d.upload_bps)));
-                    parts.push(format!("{} {}", d.peers, if d.peers == 1 { "peer" } else { "peers" }));
+                    parts.push(t!("row-peers", count = d.peers));
                 }
                 if let Some(eta) = d.eta_secs {
-                    parts.push(format!("{} left", format::duration(eta)));
+                    parts.push(t!("row-time-left", time = format::duration(eta)));
                 }
             } else if *state == DownloadState::Downloading {
                 parts.push(format::speed(d.speed_bps));
                 if let Some(eta) = d.eta_secs {
-                    parts.push(format!("{} left", format::duration(eta)));
+                    parts.push(t!("row-time-left", time = format::duration(eta)));
                 }
             }
             if d.down_limit_bps > 0 && crate::app::is_active(state) {
-                parts.push(format!("limit {}", format::limit(d.down_limit_bps)));
+                parts.push(t!("row-limit", limit = format::limit(d.down_limit_bps)));
             }
         }
     }
@@ -339,13 +339,13 @@ fn actions(d: &DownloadSnapshot, cx: &mut Context<RustiumApp>) -> impl IntoEleme
                 Button::new(SharedString::from(format!("open-{key}")))
                     .small()
                     .outline()
-                    .label("Open")
-                    .tooltip_with_action("Open", &crate::shortcuts::OpenSelected, Some(crate::app::CONTEXT))
+                    .label(t!("row-open"))
+                    .tooltip_with_action(t!("row-open"), &crate::shortcuts::OpenSelected, Some(crate::app::CONTEXT))
                     .on_click(move |_, _, cx| cx.open_with_system(&path)),
             )
             .child(
                 icons::icon_button(SharedString::from(format!("reveal-{key}")), Glyph::Folder, cx)
-                    .tooltip_with_action("Show in folder", &crate::shortcuts::RevealSelected, Some(crate::app::CONTEXT))
+                    .tooltip_with_action(t!("row-reveal-tip"), &crate::shortcuts::RevealSelected, Some(crate::app::CONTEXT))
                     .on_click({
                         let file = d.path.clone();
                         move |_, _, cx| cx.reveal_path(if file.exists() { &file } else { &folder })
@@ -355,19 +355,19 @@ fn actions(d: &DownloadSnapshot, cx: &mut Context<RustiumApp>) -> impl IntoEleme
             let failed = matches!(d.state, DownloadState::Failed(_));
             row.child(
                 icons::icon_button(SharedString::from(format!("resume-{key}")), if failed { Glyph::Retry } else { Glyph::Play }, cx)
-                    .tooltip_with_action(if failed { "Try again" } else { "Resume" }, &crate::shortcuts::ToggleSelected, Some(crate::app::CONTEXT))
+                    .tooltip_with_action(if failed { t!("row-retry-tip") } else { t!("row-resume-tip") }, &crate::shortcuts::ToggleSelected, Some(crate::app::CONTEXT))
                     .on_click(cx.listener(move |this, _, _, cx| this.resume(id, cx))),
             )
         }
         _ => row.child(
             icons::icon_button(SharedString::from(format!("pause-{key}")), Glyph::Pause, cx)
-                .tooltip_with_action("Pause", &crate::shortcuts::ToggleSelected, Some(crate::app::CONTEXT))
+                .tooltip_with_action(t!("row-pause-tip"), &crate::shortcuts::ToggleSelected, Some(crate::app::CONTEXT))
                 .on_click(cx.listener(move |this, _, _, cx| this.pause(id, cx))),
         ),
     };
     row.child(
         icons::icon_button(SharedString::from(format!("remove-{key}")), Glyph::Close, cx)
-            .tooltip_with_action("Remove from list (keeps the file)", &crate::shortcuts::RemoveSelected, Some(crate::app::CONTEXT))
+            .tooltip_with_action(t!("row-remove-tip"), &crate::shortcuts::RemoveSelected, Some(crate::app::CONTEXT))
             .on_click(cx.listener(move |this, _, _, cx| this.remove(id, false, cx))),
     )
 }

@@ -56,8 +56,8 @@ pub fn status_chip(cx: &App) -> Option<AnyElement> {
             Button::new("update-ready")
                 .xsmall()
                 .ghost()
-                .child(h_flex().gap_1().child(icons::sized(Glyph::Retry, 13., cx)).child("Restart to update"))
-                .tooltip(format!("Version {version} is ready: restart to install it"))
+                .child(h_flex().gap_1().child(icons::sized(Glyph::Retry, 13., cx)).child(t!("update-restart")))
+                .tooltip(t!("update-ready-tip", version = version.as_str()))
                 .on_click(|_, _, cx| restart(cx))
                 .into_any_element(),
         ),
@@ -65,8 +65,8 @@ pub fn status_chip(cx: &App) -> Option<AnyElement> {
             Button::new("update-available")
                 .xsmall()
                 .ghost()
-                .child(h_flex().gap_1().child(icons::sized(Glyph::Globe, 13., cx)).child(format!("Version {version} is out")))
-                .tooltip("Open the release page")
+                .child(h_flex().gap_1().child(icons::sized(Glyph::Globe, 13., cx)).child(t!("update-available", version = version.as_str())))
+                .tooltip(t!("update-available-tip"))
                 .on_click(move |_, _, cx| cx.open_url(&page))
                 .into_any_element(),
         ),

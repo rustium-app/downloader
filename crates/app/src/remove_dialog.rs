@@ -14,20 +14,18 @@ pub fn open(id: DownloadId, name: String, window: &mut Window, cx: &mut Context<
         let muted = cx.theme().muted_foreground;
         let view = view.clone();
         dialog
-            .title("Delete this file?")
+            .title(t!("remove-title"))
             .w(px(440.))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |this, cx| this.remove(id, true, cx));
                 true
             })
-            .child(div().text_sm().text_color(muted).child(format!(
-                "\"{name}\" will be deleted from this computer and taken off the list. This can't be undone."
-            )))
+            .child(div().text_sm().text_color(muted).child(t!("remove-body", name = name.as_str())))
             .footer(
                 DialogFooter::new()
                     .gap_2()
-                    .child(DialogClose::new().child(Button::new("keep").outline().label("Keep the file").tooltip_with_action("Keep the file", &gpui_kit::base::actions::Cancel, Some("Dialog"))))
-                    .child(DialogAction::new().child(Button::new("delete").danger().label("Delete").tooltip_with_action("Delete the file", &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
+                    .child(DialogClose::new().child(Button::new("keep").outline().label(t!("remove-keep")).tooltip_with_action(t!("remove-keep"), &gpui_kit::base::actions::Cancel, Some("Dialog"))))
+                    .child(DialogAction::new().child(Button::new("delete").danger().label(t!("remove-delete")).tooltip_with_action(t!("remove-delete-tip"), &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
             )
     });
 }

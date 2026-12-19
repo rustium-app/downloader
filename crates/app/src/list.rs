@@ -21,16 +21,13 @@ pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
     let muted = t.muted_foreground;
 
     let summary = if app.stream_select {
-        "Tick what to play on your TV or phone: one video or song, or up to 20 photos for a slideshow.".to_string()
+        t!("list-stream-hint")
     } else if app.downloads.is_empty() {
-        "Ready when you are".to_string()
+        t!("list-ready")
     } else if active == 0 {
-        match visible.len() {
-            1 => "1 item".to_string(),
-            n => format!("{n} items"),
-        }
+        t!("list-items", count = visible.len())
     } else {
-        format!("{active} downloading at {}", format::speed(speed))
+        t!("list-downloading", count = active, speed = format::speed(speed))
     };
 
     let list = v_flex()
@@ -46,7 +43,7 @@ pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
                     v_flex()
                         .gap_0p5()
                         .child(div().text_xl().font_semibold().child(if app.stream_select {
-                            "Choose what to stream"
+                            t!("list-stream-title")
                         } else {
                             app.filter.title()
                         }))
@@ -78,16 +75,13 @@ fn empty_state(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEleme
     let t = cx.theme();
     let filtered = app.filter != Filter::All || !app.query.is_empty() || app.stream_select;
     let (title, body) = if app.stream_select {
-        ("Nothing to stream here", "Finished videos, songs and photos can be streamed. They'll show up here.")
+        (t!("list-empty-stream-title"), t!("list-empty-stream"))
     } else if filtered {
-        ("Nothing here", "Downloads that match this view will show up here.")
+        (t!("list-empty-filtered-title"), t!("list-empty-filtered"))
     } else {
-        (
-            "No downloads yet",
-            "Copy a link anywhere and press Ctrl+V, or add one by hand.",
-        )
+        (t!("list-empty-title"), t!("list-empty"))
     };
-    let body = crate::menus::native_keys(body);
+    let body = crate::menus::native_keys(&body);
     let dark = t.is_dark();
     let glow = crate::premium::ramp_at(0.5);
     v_flex()
@@ -125,22 +119,22 @@ fn empty_state(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEleme
                             .primary()
                             // On a filled button the icon stays a plain dark line.
                             .icon(IconName::ClipboardPaste)
-                            .label("Paste link")
-                            .tooltip_with_action("Paste link", &PasteLink, Some(crate::app::CONTEXT))
+                            .label(t!("list-paste-link"))
+                            .tooltip_with_action(t!("list-paste-link"), &PasteLink, Some(crate::app::CONTEXT))
                             .on_click(|_, window, cx| window.dispatch_action(Box::new(PasteLink), cx)),
                     )
                     .child(
                         Button::new("empty-add")
                             .outline()
-                            .child(icons::with_label(Glyph::Plus, "Add link", cx))
-                            .tooltip_with_action("Add link", &crate::app::NewDownload, Some(crate::app::CONTEXT))
+                            .child(icons::with_label(Glyph::Plus, t!("list-add-link"), cx))
+                            .tooltip_with_action(t!("list-add-link"), &crate::app::NewDownload, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(|this, _, window, cx| add_dialog::open(this, window, cx))),
                     )
                     .child(
                         Button::new("empty-torrent")
                             .outline()
-                            .child(icons::with_label(Glyph::Magnet, "Open .torrent", cx))
-                            .tooltip_with_action("Open .torrent file", &crate::app::OpenTorrent, Some(crate::app::CONTEXT))
+                            .child(icons::with_label(Glyph::Magnet, t!("list-open-torrent"), cx))
+                            .tooltip_with_action(t!("list-open-torrent-tip"), &crate::app::OpenTorrent, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(|_, _, window, cx| crate::open_torrent::pick(window, cx))),
                     ),
             )

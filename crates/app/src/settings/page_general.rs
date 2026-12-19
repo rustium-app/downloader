@@ -6,46 +6,46 @@ use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::Sizable as _;
 use gpui_kit::*;
 
-use super::language::{self, LANGUAGES, SYSTEM};
+use super::language::{self, SYSTEM};
 use super::prefs::{self, update};
 use super::ui::{card, heading, row, switch};
 use super::{Section, SettingsWindow};
 
 pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWindow>) -> AnyElement {
     let g = prefs::get(cx).general.clone();
-    let system = if cfg!(target_os = "macos") { "Mac" } else { "computer" };
+    let start_with = if cfg!(target_os = "macos") { t!("settings-general-start-mac") } else { t!("settings-general-start-computer") };
     v_flex_page()
-        .child(heading(Section::General.title(), "How Rustium Downloader starts, closes and keeps you posted", cx))
+        .child(heading(Section::General.title(), t!("settings-general-line"), cx))
         .child(
-            card(Some("Starting and closing"), cx)
+            card(Some(t!("settings-general-starting")), cx)
                 .child(row(
                     true,
-                    format!("Start with the {system}"),
-                    Some("Opens quietly in the background when you sign in, so downloads pick up again".into()),
+                    start_with,
+                    Some(t!("settings-general-start-note").into()),
                     switch("start-with-computer", g.start_with_computer, |on, _, cx| update(cx, |p| p.general.start_with_computer = on)),
                     cx,
                 ))
                 .child(row(
                     false,
-                    "Close to tray",
-                    Some("Closing the window keeps the app and its downloads running".into()),
+                    t!("settings-general-tray"),
+                    Some(t!("settings-general-tray-note").into()),
                     switch("close-to-tray", g.close_to_tray, |on, _, cx| update(cx, |p| p.general.close_to_tray = on)),
                     cx,
                 )),
         )
         .child(
-            card(Some("Notifications"), cx).child(row(
+            card(Some(t!("settings-general-notifications")), cx).child(row(
                 true,
-                "Tell me when a download finishes",
-                Some("A short note in the corner of the window".into()),
+                t!("settings-general-notify"),
+                Some(t!("settings-general-notify-note").into()),
                 switch("notifications", g.notifications, |on, _, cx| update(cx, |p| p.general.notifications = on)),
                 cx,
             )),
         )
         .child(card(None, cx).child(row(
             true,
-            "Language",
-            Some("The words in the app".into()),
+            t!("settings-general-language"),
+            Some(t!("settings-general-language-note").into()),
             language_picker(&g.language),
             cx,
         )))
@@ -66,7 +66,7 @@ fn language_picker(current: &str) -> impl IntoElement {
         .label(language::label(&current))
         .dropdown_caret(true)
         .dropdown_menu(move |mut menu, _, _| {
-            let choices = std::iter::once((SYSTEM, language::label(SYSTEM))).chain(LANGUAGES.iter().map(|l| (l.code, l.name.to_string())));
+            let choices = std::iter::once((SYSTEM, language::label(SYSTEM))).chain(language::available().into_iter().map(|l| (l.code, l.name.to_string())));
             for (code, name) in choices {
                 menu = menu.item(
                     PopupMenuItem::new(name)

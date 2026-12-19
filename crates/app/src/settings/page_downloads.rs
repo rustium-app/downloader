@@ -13,17 +13,17 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
     let d = prefs::get(cx).downloads.clone();
     // The folder the engine really uses (a test run has its own).
     let main = cx.global::<prefs::Store>().engine.folders().default;
-    let mut folders = card(Some("Where files go"), cx).child(row(
+    let mut folders = card(Some(t!("settings-downloads-where")), cx).child(row(
         true,
-        "Main folder",
-        Some("Everything goes here unless its kind has a folder of its own".into()),
+        t!("settings-downloads-main"),
+        Some(t!("settings-downloads-main-note").into()),
         folder_control("folder-main", &main, false, |path, _, cx| update(cx, |p| p.downloads.folder = path), cx),
         cx,
     ));
     for (ix, kind) in KIND_FOLDERS.iter().copied().enumerate() {
         let own = d.kind_folder(kind).cloned();
         let shown = own.clone().unwrap_or_else(|| main.clone());
-        let note = if own.is_some() { None } else { Some("Same as the main folder".into()) };
+        let note = if own.is_some() { None } else { Some(t!("settings-downloads-same-as-main").into()) };
         folders = folders.child(row(
             false,
             theme::kind_label(kind),
@@ -34,14 +34,14 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
     }
     let connections = d.connections as u64;
     v_flex_page()
-        .child(heading(Section::Downloads.title(), "Where finished files are saved and how hard Rustium works on them", cx))
+        .child(heading(Section::Downloads.title(), t!("settings-downloads-line"), cx))
         .child(folders)
         .child(
-            card(Some("Speed and staying power"), cx)
+            card(Some(t!("settings-downloads-speed")), cx)
                 .child(row(
                     true,
-                    "Downloads at once",
-                    Some("The rest wait their turn in the queue".into()),
+                    t!("settings-downloads-at-once"),
+                    Some(t!("settings-downloads-at-once-note").into()),
                     stepper("max-active", d.max_active as u64, 1, 10, d.max_active.to_string(), |n, _, cx| {
                         update(cx, |p| p.downloads.max_active = n as usize)
                     }, cx),
@@ -49,8 +49,8 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
                 ))
                 .child(row(
                     false,
-                    "Connections per network",
-                    Some("Each web download opens this many on every network that is on".into()),
+                    t!("settings-downloads-connections"),
+                    Some(t!("settings-downloads-connections-note").into()),
                     stepper("connections", connections, 1, 16, connections.to_string(), |n, _, cx| {
                         update(cx, |p| p.downloads.connections = n as usize)
                     }, cx),
@@ -58,14 +58,14 @@ pub fn render(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsW
                 ))
                 .child(row(
                     false,
-                    "Retries",
-                    Some("How often a broken connection tries again before it gives up".into()),
+                    t!("settings-downloads-retries"),
+                    Some(t!("settings-downloads-retries-note").into()),
                     stepper("retries", u64::from(d.retries), 1, 20, d.retries.to_string(), |n, _, cx| {
                         update(cx, |p| p.downloads.retries = n as u32)
                     }, cx),
                     cx,
                 ))
-                .child(text_row(false, "Changes apply straight away. Downloads already running pick up new connection counts within a few seconds.", cx)),
+                .child(text_row(false, t!("settings-downloads-apply-note"), cx)),
         )
         .into_any_element()
 }
@@ -86,29 +86,25 @@ pub fn video(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWi
     let folder = v.folder.clone().unwrap_or(fallback);
     let options: Vec<(Quality, SharedString)> = Quality::ALL.iter().map(|q| (*q, q.label().into())).collect();
     v_flex_page()
-        .child(heading(Section::VideoSites.title(), "For links from YouTube, Instagram, Facebook, TikTok and X", cx))
+        .child(heading(Section::VideoSites.title(), t!("settings-video-line"), cx))
         .child(
-            card(Some("Saving videos"), cx)
+            card(Some(t!("settings-video-saving")), cx)
                 .child(row(
                     true,
-                    "Folder",
-                    Some(if v.folder.is_some() { "Videos from sites go here".into() } else { "Same as your Videos folder".into() }),
+                    t!("settings-video-folder"),
+                    Some(if v.folder.is_some() { t!("settings-video-folder-own").into() } else { t!("settings-video-folder-same").into() }),
                     folder_control("folder-video-sites", &folder, v.folder.is_some(), |path, _, cx| update(cx, |p| p.video.folder = path), cx),
                     cx,
                 ))
                 .child(row(
                     false,
-                    "Quality",
-                    Some("Used when a link offers several. You can still pick another for one video".into()),
+                    t!("settings-video-quality"),
+                    Some(t!("settings-video-quality-note").into()),
                     choices("quality", &options, v.quality, |q, _, cx| update(cx, |p| p.video.quality = q), cx),
                     cx,
                 )),
         )
-        .child(card(None, cx).child(text_row(
-            true,
-            "Download only what you have the right to keep. Some sites do not allow downloads in their terms.",
-            cx,
-        )))
+        .child(card(None, cx).child(text_row(true, t!("settings-video-rights"), cx)))
         .into_any_element()
 }
 

@@ -138,7 +138,13 @@ pub fn mirrored_speed(points: Vec<(f64, [f32; 2])>, ink: Ink) -> impl IntoElemen
 
         let middle = axis_down + band / 2.0;
         let hovered = mouse.map(|m| f32::from(m.x)).filter(|x| *x >= left && *x <= right);
-        for (ago, text) in [(180.0, "3 min ago"), (120.0, "2 min"), (60.0, "1 min"), (0.0, "Now")] {
+        let marks = [
+            (180.0, t!("chart-time-ago", time = t!("time-minutes", m = 3))),
+            (120.0, t!("time-minutes", m = 2)),
+            (60.0, t!("time-minutes", m = 1)),
+            (0.0, t!("chart-now")),
+        ];
+        for (ago, text) in marks {
             let x = x_of(now - ago);
             let anchor = if ago == 0.0 { 1.0 } else if ago == 180.0 { 0.0 } else { 0.5 };
             if hovered.is_none_or(|h| (h - x).abs() > 64.0) {
@@ -150,12 +156,12 @@ pub fn mirrored_speed(points: Vec<(f64, [f32; 2])>, ink: Ink) -> impl IntoElemen
             let v = speeds_at(&points, t);
             frosted_column(x, top, axis_down, 14.0, ink, window);
             frosted_column(x, axis_up, bottom, 14.0, ink, window);
-            let text = format!("↓ {}   ↑ {}", format::speed(v[0] as u64), format::speed(v[1] as u64));
+            let text = t!("chart-speed-readout", down = format::speed(v[0] as u64), up = format::speed(v[1] as u64));
             // Above the plot, where it covers nothing.
             pill(text, x, top - 6.0, (left, right), ink, window, cx);
             let ago = match (now - t).round() as u64 {
-                0 => "Now".to_string(),
-                s => format!("{} ago", format::duration(s)),
+                0 => t!("chart-now"),
+                s => t!("chart-time-ago", time = format::duration(s)),
             };
             let x = x.clamp(left + 36.0, right - 36.0);
             write(ago, 10., FontWeight::MEDIUM, ink.text, (x, middle), (0.5, 0.5), window, cx);
@@ -332,9 +338,8 @@ pub fn bars(chart: Bars) -> impl IntoElement {
         }
         if let Some((g, (_, values))) = hovered.and_then(|g| groups.get(g).map(|v| (g, v))) {
             let text = match values.iter().sum::<u32>() {
-                0 => "Nothing added".to_string(),
-                1 => "1 download".to_string(),
-                n => format!("{n} downloads"),
+                0 => t!("chart-bars-none"),
+                n => t!("chart-bars-count", count = n),
             };
             pill(text, left + group_width * (g as f32 + 0.5), top - 4.0, (left, right), ink, window, cx);
         }
