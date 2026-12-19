@@ -31,7 +31,10 @@ const DOWN_REQUEST: u64 = 25_000_000;
 const UP_REQUEST: u64 = 4 * 1024 * 1024;
 const CHUNK: usize = 64 * 1024;
 const PINGS: usize = 5;
-const PING_TIMEOUT: Duration = Duration::from_secs(6);
+/// The first request also asks whether this network reaches the internet at all; one that
+/// does not answer by then is left out at once, never measured for ever.
+const PROBE_TIMEOUT: Duration = Duration::from_secs(4);
+const PING_TIMEOUT: Duration = Duration::from_secs(3);
 const SAMPLE: Duration = Duration::from_millis(250);
 /// The first second (connections opening, buffers filling) is left out of a result.
 const RAMP: Duration = Duration::from_secs(1);
@@ -246,22 +249,27 @@ fn stage(state: &State, ix: usize, stage: SpeedStage) {
 }
 
 /// The best of the round trips after the first (which also opens the connection), in ms.
+/// None when the first does not answer: the network does not reach the server.
 async fn ping(client: &HttpClient, server: &str, stop: &CancellationToken) -> Option<u32> {
     let url = format!("{server}/__down?bytes=0");
     let mut times = Vec::new();
-    for _ in 0..PINGS {
+    for attempt in 0..PINGS {
         if stop.is_cancelled() {
             break;
         }
         let Ok(req) = Request::get(url.as_str()).header(USER_AGENT, AGENT).body(Empty::<Bytes>::new()) else { return None };
         let started = Instant::now();
-        let answered = tokio::time::timeout(PING_TIMEOUT, async {
+        let wait = if attempt == 0 { PROBE_TIMEOUT } else { PING_TIMEOUT };
+        let answered = tokio::time::timeout(wait, async {
             let resp = client.request(req).await.ok()?;
+            resp.status().is_success().then_some(())?;
             resp.into_body().collect().await.ok().map(|_| ())
         })
         .await;
         if matches!(answered, Ok(Some(()))) {
             times.push(started.elapsed());
+        } else if attempt == 0 {
+            return None;
         }
     }
     let rest = if times.len() > 1 { &times[1..] } else { &times[..] };
