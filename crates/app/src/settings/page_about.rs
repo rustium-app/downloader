@@ -170,6 +170,7 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
                 .child(row(true, "Website", None, link_button("site", "rustium.app", SITE, cx), cx))
                 .child(row(false, "Source code and issues", None, link_button("github", "GitHub", GITHUB, cx), cx)),
         )
+        .child(browser_card(cx))
         .child(coming)
         .when_some(SUPPORT_URL, |page, url| {
             page.child(card(None, cx).child(row(
@@ -181,6 +182,71 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
             )))
         })
         .into_any_element()
+}
+
+/// The next app in the family, as on the phone: drawn as light, not as a made-up screenshot.
+fn browser_card(cx: &App) -> impl IntoElement {
+    let t = cx.theme();
+    let (muted, dark) = (t.muted_foreground, t.is_dark());
+    let ramp = palette::download_ramp();
+    dash_parts::card(cx)
+        .p_0()
+        .overflow_hidden()
+        .child(div().h(px(112.)).w_full().child(canvas(|_, _, _| (), move |b, _, window, _| strands(b, dark, window)).size_full()))
+        .child(
+            v_flex()
+                .px(px(18.))
+                .pt(px(12.))
+                .pb(px(16.))
+                .gap(px(4.))
+                .child(
+                    h_flex()
+                        .gap(px(10.))
+                        .child(div().text_size(px(17.)).font_bold().child("Rustium Browser"))
+                        .child(
+                            div()
+                                .px(px(9.))
+                                .py(px(2.))
+                                .rounded_full()
+                                .border_1()
+                                .border_color(ramp[1].opacity(0.5))
+                                .text_size(px(11.))
+                                .font_medium()
+                                .text_color(if dark { ramp[1] } else { ramp[3] })
+                                .child("Coming soon"),
+                        ),
+                )
+                .child(div().text_size(px(12.5)).text_color(muted).child("The next app in the family. Follow along at rustium.app.")),
+        )
+}
+
+/// Slow strands of light running through an empty frame, still (nothing moves).
+fn strands(b: Bounds<Pixels>, dark: bool, window: &mut Window) {
+    use crate::plot::{at, curve_through, draw, pen};
+    let (x0, w) = (f32::from(b.left()), f32::from(b.size.width));
+    let (y0, h) = (f32::from(b.top()), f32::from(b.size.height));
+    let ramp = palette::download_ramp();
+    let glow = linear_gradient(180., linear_color_stop(ramp[3].opacity(if dark { 0.16 } else { 0.08 }), 0.), linear_color_stop(ramp[3].opacity(0.0), 1.));
+    window.paint_quad(fill(b, glow));
+    for (i, color) in [ramp[0], ramp[1], ramp[2], ramp[4]].into_iter().enumerate() {
+        let k = i as f32;
+        let line: Vec<(f32, f32)> = (0..=24)
+            .map(|j| {
+                let t = j as f32 / 24.0;
+                let wave = (t * 5.2 + k * 1.7).sin() * (0.16 - k * 0.02) + (t * 2.1 - k).cos() * 0.06;
+                (x0 + w * t, y0 + h * (0.5 + wave + (k - 1.5) * 0.07 * (1.0 - t)))
+            })
+            .collect();
+        let traced = |mut path: PathBuilder| {
+            path.move_to(at(line[0].0, line[0].1));
+            curve_through(&mut path, &line);
+            path
+        };
+        let fade = |a: f32| linear_gradient(90., linear_color_stop(color.opacity(0.0), 0.), linear_color_stop(color.opacity(a), 0.6));
+        draw(traced(pen(8.0)), fade(0.10), window);
+        draw(traced(pen(3.2)), fade(0.25), window);
+        draw(traced(pen(1.2)), fade(0.95), window);
+    }
 }
 
 /// The app's own mark, name and promise at the top of About.
