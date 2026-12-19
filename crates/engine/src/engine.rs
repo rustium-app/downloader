@@ -19,6 +19,9 @@ use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
 
 const RESCAN_EVERY: Duration = Duration::from_secs(5);
+/// How long starting waits for the first network scan. It usually takes milliseconds; on a
+/// laptop with many virtual adapters it can take seconds, and then the rescan finishes it.
+const FIRST_SCAN_WAIT: Duration = Duration::from_millis(1500);
 const SAVE_DEBOUNCE: Duration = Duration::from_millis(300);
 /// How long dropping the engine waits for downloads to save their progress.
 const SHUTDOWN_WAIT: Duration = Duration::from_secs(5);
@@ -53,8 +56,6 @@ impl Engine {
         let config = config.normalized();
         std::fs::create_dir_all(&config.data_dir)
             .with_context(|| format!("Cannot create {}", config.data_dir.display()))?;
-        std::fs::create_dir_all(&config.download_dir)
-            .with_context(|| format!("Cannot create {}", config.download_dir.display()))?;
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(4)
             .thread_name("rustium-engine")
@@ -80,8 +81,14 @@ impl Engine {
             None => {
                 let disabled = stored.disabled_networks.iter().cloned().map(NetworkId).collect();
                 let mut table = NetworkTable::new(disabled);
-                if let Ok(found) = net::scan() {
-                    table.update(found);
+                let (tx, rx) = std::sync::mpsc::channel();
+                let _ = std::thread::Builder::new().name("rustium-scan".into()).spawn(move || {
+                    let _ = tx.send(net::scan());
+                });
+                match rx.recv_timeout(FIRST_SCAN_WAIT) {
+                    Ok(Ok(found)) => table.update(found),
+                    Ok(Err(e)) => crate::note!("network scan failed: {e}"),
+                    Err(_) => crate::note!("network scan took over {} ms; finishing it in the background", FIRST_SCAN_WAIT.as_millis()),
                 }
                 table
             }
@@ -100,8 +107,17 @@ impl Engine {
             global_down: AtomicU64::new(stored.down_limit),
             global_up: AtomicU64::new(stored.up_limit),
             web_limit: Arc::new(Limiter::new(stored.down_limit)),
+            disk_facts: Mutex::new(Default::default()),
             #[cfg(feature = "video-sites")]
             video: Default::default(),
+        });
+        // The download folder may be on a sleeping or network drive: make it in the
+        // background (each download makes its own folder again before it writes).
+        let dir = shared.config.download_dir.clone();
+        rt.spawn_blocking(move || {
+            if let Err(e) = std::fs::create_dir_all(&dir) {
+                crate::note!("cannot make the download folder: {e}");
+            }
         });
         #[cfg(feature = "video-sites")]
         {
@@ -356,14 +372,28 @@ async fn saver(shared: Arc<Shared>) {
 /// Rescans adapters so a phone plugged in mid-download joins it.
 async fn monitor(shared: Arc<Shared>) {
     let mut tick = tokio::time::interval(RESCAN_EVERY);
-    tick.tick().await;
+    // The first tick is now: scan again at once only if starting could not wait for it.
+    if lock(&shared.nets).detected() > 0 {
+        tick.tick().await;
+    }
+    let mut last: Vec<String> = Vec::new();
     loop {
         tokio::select! {
             _ = shared.shutdown.cancelled() => return,
             _ = tick.tick() => {}
         }
+        let started = std::time::Instant::now();
         if let Ok(Ok(found)) = tokio::task::spawn_blocking(net::scan).await {
+            // The local log hears of changes only: kinds and tags, never names or addresses.
+            let now: Vec<String> = found.iter().map(|f| format!("{:?} {}", f.kind, crate::log::net(&f.id))).collect();
+            if now != last {
+                crate::note!("networks: {}", if now.is_empty() { "none detected".into() } else { now.join(", ") });
+                last = now;
+            }
             lock(&shared.nets).update(found);
+        }
+        if started.elapsed() > Duration::from_secs(2) {
+            crate::note!("network scan took {} ms", started.elapsed().as_millis());
         }
     }
 }

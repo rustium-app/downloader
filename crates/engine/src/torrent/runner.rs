@@ -134,7 +134,7 @@ async fn drive(shared: &Arc<Shared>, id: DownloadId, gen: u64, cancel: &Cancella
             Err(e) => return Outcome::Failed(format!("Cannot save the torrent: {e}")),
         }
     }
-    let Some(target) = shared.settle_torrent(id, gen, &meta, &saved) else { return Outcome::Cancelled };
+    let Some(target) = shared.settle_torrent(id, gen, &meta, &saved).await else { return Outcome::Cancelled };
     let staging = naming::part_path(&target);
     let hash = Id20::from_str(&meta.info_hash).ok();
 

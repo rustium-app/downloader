@@ -13,7 +13,8 @@ const SIZE: usize = 20 * MB;
 #[test]
 fn multi_connection_download() {
     let server = start(test_data(SIZE));
-    server.set_rate(10 * MB as u64);
+    // Slow enough per connection that more connections make it faster, so they are added.
+    server.set_rate(2 * MB as u64);
     let dirs = TestDirs::new("multi");
     let engine = Engine::with_networks(dirs.config(4), vec![network("lo", "127.0.0.1")]).unwrap();
 
@@ -154,7 +155,8 @@ fn two_networks_share_one_download() {
         completed(s)
     });
     assert_eq!(sha256_file(&done.path), server.sha());
-    assert!((4..=6).contains(&most.get()), "3 connections per network, saw {}", most.get());
+    // One to start, more while they help: at most 3 per network.
+    assert!((2..=6).contains(&most.get()), "up to 3 connections per network, saw {}", most.get());
 
     let bytes = |id: &str| {
         done.per_network
@@ -210,7 +212,8 @@ fn network_joins_and_leaves_mid_download() {
 #[test]
 fn server_that_limits_connections() {
     let server = start(test_data(SIZE));
-    server.set_rate(4 * MB as u64);
+    // Slow per connection, so a third and fourth connection are worth trying (and refused).
+    server.set_rate(MB as u64);
     server.knobs.max_streams.store(2, std::sync::atomic::Ordering::SeqCst);
     let dirs = TestDirs::new("limit");
     let engine = Engine::with_networks(dirs.config(4), vec![network("lo", "127.0.0.1")]).unwrap();
