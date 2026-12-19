@@ -124,9 +124,9 @@ pub fn tiles(app: &RustiumApp, o: &Overall, unix: u64, ink: Ink) -> Vec<Tile> {
         ),
         tile(
             Glyph::Curves,
-            "Share ratio",
+            "Given back",
             today.ratio().map_or("None".to_string(), |r| format!("{r:.2}")),
-            "Sent per received".into(),
+            "Per 1 downloaded".into(),
             magenta,
             None,
             Vec::new(),

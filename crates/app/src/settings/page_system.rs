@@ -87,7 +87,7 @@ pub fn torrents(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setting
         cx,
     )
     .when(!t.incoming, |this| this.opacity(0.45));
-    let ratios: Vec<(u32, SharedString)> = [(0u32, "Stop at once"), (5, "0.5"), (10, "1"), (20, "2")].iter().map(|(v, l)| (*v, (*l).into())).collect();
+    let ratios: Vec<(u32, SharedString)> = [(0u32, "Stop at once"), (5, "Half of it"), (10, "All of it"), (20, "Twice as much")].iter().map(|(v, l)| (*v, (*l).into())).collect();
     let times: Vec<(u32, SharedString)> = [(0u32, "No limit"), (30, "30 min"), (60, "1 hour"), (360, "6 hours")].iter().map(|(v, l)| (*v, (*l).into())).collect();
     v_flex_page()
         .child(heading(Section::Torrents.title(), "Magnet links and .torrent files", cx))
@@ -110,16 +110,16 @@ pub fn torrents(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setting
                 )),
         )
         .child(
-            card(Some("Sharing back when finished"), cx)
+            card(Some("Uploading after it finishes"), cx)
                 .child(text_row(
                     true,
-                    "Rustium leaves the swarm the moment a torrent finishes. These limits are saved now and take effect once sharing back is built in.",
+                    "Rustium leaves the swarm the moment a torrent finishes. These limits are saved now and take effect once uploading after the finish is built in.",
                     cx,
                 ))
                 .child(
                     row(
                         false,
-                        "Share until the ratio reaches",
+                        "Keep uploading until it has sent back",
                         None,
                         choices("seed-ratio", &ratios, (t.seed_ratio * 10.).round() as u32, |v, _, cx| {
                             update(cx, |p| p.torrents.seed_ratio = v as f32 / 10.)

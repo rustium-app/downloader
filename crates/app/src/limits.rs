@@ -282,9 +282,9 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
         let note = if torrent {
             "A torrent has no splits to choose: it takes pieces from every peer it finds, up to 128 at once. Its limits can't go below 16 KB/s."
         } else if web {
-            "This limit is shared by all of this download's connections."
+            "All of this download's connections stay under this limit together."
         } else {
-            "Web downloads and torrents share the download limit. The upload limit is for torrents, which share what they have while they download."
+            "Web downloads and torrents stay under one download limit together. The upload limit is for torrents, which upload what they have while they download."
         };
         let body = v_flex()
             .gap_4()
