@@ -11,7 +11,8 @@ use crate::lock;
 use crate::speed::Meter;
 use crate::types::{NetworkId, NetworkInfo, NetworkKind};
 use classify::{classify, display_name, kind_rank, Class};
-use connector::{build_client, Binding, HttpClient};
+pub(crate) use connector::Binding;
+use connector::{build_client, HttpClient};
 use std::collections::HashSet;
 use std::net::{IpAddr, Ipv4Addr};
 use std::sync::{Arc, Mutex};
@@ -202,6 +203,15 @@ impl NetworkTable {
         } else {
             list
         }
+    }
+
+    /// Every detected network, switched on or not, with what pins a connection to it (the
+    /// speed test measures each one). With none detected, the system default route.
+    pub(crate) fn all_bound(&self) -> Vec<(NetworkInfo, Option<Binding>)> {
+        if self.nets.is_empty() {
+            return vec![(Self::info(&self.system, true), None)];
+        }
+        self.nets.iter().map(|n| (Self::info(n, !self.disabled.contains(&n.id)), n.binding)).collect()
     }
 
     pub(crate) fn total_speed(&self) -> u64 {

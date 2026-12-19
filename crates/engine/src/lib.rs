@@ -15,6 +15,8 @@ mod net;
 mod prefs;
 mod snapshot;
 mod speed;
+// How fast each network is alone and all of them together.
+pub mod speedtest;
 mod state;
 mod store;
 mod torrent;
@@ -28,6 +30,7 @@ mod video;
 pub use config::EngineConfig;
 pub use engine::Engine;
 pub use prefs::{DEFAULT_RETRIES, Folders};
+pub use speedtest::{SpeedPlan, SpeedResult, SpeedStage, SpeedTarget, SpeedTest, SpeedTestState};
 pub use types::*;
 #[cfg(feature = "video-sites")]
 pub use video::{

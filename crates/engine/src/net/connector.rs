@@ -254,6 +254,16 @@ fn tls_config() -> rustls::ClientConfig {
 
 /// An HTTP/1.1 client (one TCP connection per request stream, never multiplexed) for one network.
 pub(crate) fn build_client(bind: Option<Binding>) -> HttpClient {
+    build_client_for(bind)
+}
+
+/// A client pinned like [`build_client`] whose requests carry a body of type `B` (the speed
+/// test's upload).
+pub(crate) fn build_client_for<B>(bind: Option<Binding>) -> Client<HttpsConnector<PinnedConnector>, B>
+where
+    B: hyper::body::Body + Send,
+    B::Data: Send,
+{
     let https = HttpsConnectorBuilder::new()
         .with_tls_config(tls_config())
         .https_or_http()
