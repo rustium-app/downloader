@@ -404,7 +404,8 @@ impl RustiumApp {
 
 impl Drop for RustiumApp {
     fn drop(&mut self) {
-        self.speed_log.save(&self.downloads, Instant::now());
+        // Closing: written here, so nothing is lost when the process ends.
+        self.speed_log.save_now(&self.downloads);
         // Tell TVs on the network that the media server is going away.
         if let Some(cast) = &self.cast {
             cast.shutdown();

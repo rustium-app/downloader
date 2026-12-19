@@ -5,6 +5,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -149,6 +151,60 @@ pub struct SpeedLog {
     file: Option<PathBuf>,
     dirty: bool,
     saved_at: Instant,
+    /// Writes the file away from the window's thread, so a slow disk never holds the window.
+    writer: Arc<Writer>,
+}
+
+/// The newest copy waiting to be written, and whether a thread is writing now.
+#[derive(Default)]
+struct Writer {
+    waiting: Mutex<Option<(PathBuf, BTreeMap<u64, SpeedTrace>)>>,
+    busy: AtomicBool,
+}
+
+impl Writer {
+    /// Hands the newest copy over; one thread at a time writes, always the newest it finds.
+    fn hand_over(self: &Arc<Self>, file: PathBuf, traces: BTreeMap<u64, SpeedTrace>) {
+        *self.waiting.lock().unwrap_or_else(|p| p.into_inner()) = Some((file, traces));
+        if self.busy.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let me = self.clone();
+        std::thread::spawn(move || loop {
+            let next = me.waiting.lock().unwrap_or_else(|p| p.into_inner()).take();
+            match next {
+                Some((file, traces)) => write(&file, &traces, "json.tmp"),
+                None => {
+                    me.busy.store(false, Ordering::Release);
+                    // A copy handed over just now, while this thread was finishing, is not lost.
+                    let more = me.waiting.lock().unwrap_or_else(|p| p.into_inner()).is_some();
+                    if !more || me.busy.swap(true, Ordering::AcqRel) {
+                        break;
+                    }
+                }
+            }
+        });
+    }
+}
+
+/// Writes the graphs: a network line only where two or more networks took part (the total
+/// says the rest), through a temporary file so a cut-off write never leaves half a file.
+fn write(file: &std::path::Path, traces: &BTreeMap<u64, SpeedTrace>, temp: &str) {
+    let kept: BTreeMap<&u64, SpeedTrace> = traces
+        .iter()
+        .map(|(id, t)| {
+            let mut t = t.clone();
+            if t.nets.values().filter(|v| v.iter().any(|x| *x > 0)).count() < 2 {
+                t.nets.clear();
+            }
+            (id, t)
+        })
+        .collect();
+    let Ok(text) = serde_json::to_string(&kept) else { return };
+    let temp = file.with_extension(temp);
+    if let Err(err) = std::fs::write(&temp, text).and_then(|_| std::fs::rename(&temp, file)) {
+        eprintln!("rustium-downloader: speed history could not be saved: {err}");
+    }
 }
 
 impl SpeedLog {
@@ -159,7 +215,7 @@ impl SpeedLog {
             .and_then(|f| std::fs::read_to_string(f).ok())
             .and_then(|text| serde_json::from_str::<BTreeMap<u64, SpeedTrace>>(&text).ok())
             .unwrap_or_default();
-        Self { traces, second: 0, open: HashMap::new(), file, dirty: false, saved_at: Instant::now() }
+        Self { traces, second: 0, open: HashMap::new(), file, dirty: false, saved_at: Instant::now(), writer: Arc::default() }
     }
 
     pub fn get(&self, id: DownloadId) -> Option<&SpeedTrace> {
@@ -217,34 +273,38 @@ impl SpeedLog {
         }
     }
 
-    /// Writes the file: drops graphs of downloads no longer in the list and the oldest past
-    /// the limit, and a network line where only one network took part (the total says it).
-    pub fn save(&mut self, downloads: &[DownloadSnapshot], now: Instant) {
-        self.saved_at = now;
-        self.dirty = false;
+    /// Drops graphs of downloads no longer in the list and the oldest past the limit.
+    fn prune(&mut self, downloads: &[DownloadSnapshot]) {
         let listed: std::collections::HashSet<u64> = downloads.iter().map(|d| d.id.0).collect();
         self.traces.retain(|id, _| listed.contains(id));
         while self.traces.len() > MAX_TRACES {
             let Some(oldest) = self.traces.iter().min_by_key(|(_, t)| t.start).map(|(id, _)| *id) else { break };
             self.traces.remove(&oldest);
         }
-        let Some(file) = &self.file else { return };
-        let kept: BTreeMap<&u64, SpeedTrace> = self
-            .traces
-            .iter()
-            .map(|(id, t)| {
-                let mut t = t.clone();
-                if t.nets.values().filter(|v| v.iter().any(|x| *x > 0)).count() < 2 {
-                    t.nets.clear();
-                }
-                (id, t)
-            })
-            .collect();
-        let Ok(text) = serde_json::to_string(&kept) else { return };
-        let temp = file.with_extension("json.tmp");
-        if std::fs::write(&temp, text).and_then(|_| std::fs::rename(&temp, file)).is_err() {
-            self.dirty = true;
+    }
+
+    /// Hands the file to the writer thread.
+    pub fn save(&mut self, downloads: &[DownloadSnapshot], now: Instant) {
+        self.saved_at = now;
+        self.dirty = false;
+        self.prune(downloads);
+        if let Some(file) = &self.file {
+            self.writer.hand_over(file.clone(), self.traces.clone());
         }
+    }
+
+    /// Writes the file now, on this thread: when the app closes and nothing may be lost.
+    pub fn save_now(&mut self, downloads: &[DownloadSnapshot]) {
+        self.dirty = false;
+        self.prune(downloads);
+        let Some(file) = &self.file else { return };
+        // A copy still waiting is older than this one; a write under way may finish first.
+        self.writer.waiting.lock().unwrap_or_else(|p| p.into_inner()).take();
+        let until = Instant::now() + Duration::from_secs(2);
+        while self.writer.busy.load(Ordering::Acquire) && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        write(file, &self.traces, "json.closing.tmp");
     }
 }
 
@@ -295,6 +355,26 @@ mod tests {
     }
 
     #[test]
+    fn saving_while_running_happens_on_another_thread() {
+        let dir = std::env::temp_dir().join(format!("rustium-speedlog-bg-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join(FILE);
+        let now = Instant::now();
+        let mut log = SpeedLog::new(Some(file.clone()));
+        for second in 20..23 {
+            log.sample(second, now, &[running(5, 400_000, &[])], &[]);
+        }
+        log.sample(23, now, &[], &[]);
+        log.save(&[crate::stats::tests::snapshot(5, DownloadState::Completed)], now);
+        let until = Instant::now() + Duration::from_secs(5);
+        while SpeedLog::new(Some(file.clone())).get(DownloadId(5)).is_none() {
+            assert!(Instant::now() < until, "the writer thread saved it");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn the_file_keeps_only_listed_downloads() {
         let dir = std::env::temp_dir().join(format!("rustium-speedlog-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -305,7 +385,7 @@ mod tests {
             log.sample(second, now, &[running(1, 500_000, &[]), running(2, 800_000, &[])], &[]);
         }
         log.sample(13, now, &[], &[]);
-        log.save(&[crate::stats::tests::snapshot(2, DownloadState::Completed)], now);
+        log.save_now(&[crate::stats::tests::snapshot(2, DownloadState::Completed)]);
         let again = SpeedLog::new(Some(file));
         assert!(again.get(DownloadId(1)).is_none(), "removed from the list, graph gone");
         assert_eq!(again.get(DownloadId(2)).map(|t| t.total.clone()), Some(vec![800; 3]));
