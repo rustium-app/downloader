@@ -5,6 +5,8 @@
 
 mod add_dialog;
 mod app;
+// Just ask: the command bar, push-to-talk and the orb.
+mod ask;
 mod details;
 mod flow;
 mod flow_graph;
@@ -154,6 +156,8 @@ fn main() {
     let prefs = settings::prefs::Prefs::load(&data_dir);
     prefs.fill_config(&mut config);
     let background = std::env::args().any(|a| a == settings::system::BACKGROUND_FLAG);
+    // Just ask: where the voice model lives and the folder "open the folder" opens.
+    ask::init(&config.data_dir, &config.download_dir);
     let engine = match Engine::new(config) {
         Ok(engine) => engine,
         Err(err) => {

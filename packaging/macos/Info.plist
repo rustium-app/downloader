@@ -29,6 +29,8 @@
     <true/>
     <key>NSHumanReadableCopyright</key>
     <string>Open source under the Apache License 2.0. rustium.app</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Rustium Downloader listens only while you hold the talk key or the orb, to turn a spoken command into text on this Mac. Nothing is recorded or sent anywhere.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Rustium Downloader uses your local network to play your downloads on your TV and phone.</string>
     <!-- Integrations: magnet links, .torrent files, and Open With on videos

@@ -128,12 +128,6 @@ pub fn offscreen() -> bool {
     std::env::var_os("RUSTIUM_OFFSCREEN").is_some()
 }
 
-pub fn offscreen_bounds() -> Option<WindowBounds> {
-    offscreen().then(|| {
-        WindowBounds::Windowed(Bounds { origin: point(px(-4000.), px(80.)), size: size(px(1080.), px(700.)) })
-    })
-}
-
 /// Starts listening, sets browsers and Explorer up in the background, and
 /// handles requests as they arrive.
 pub fn attach(view: &Entity<RustiumApp>, handoff: Handoff, window: &mut Window, cx: &mut App) {

@@ -84,6 +84,7 @@ impl Group {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Id {
     AddLink,
+    Ask,
     Paste,
     OpenTorrent,
     PauseAll,
@@ -169,6 +170,7 @@ pub const ALL: &[Shortcut] = &[
     s(Id::ResumeAll, "Resume all", ("cmd-shift-r", "ctrl-shift-r"), Group::Downloads),
     s(Id::SpeedLimits, "Speed limits", ("cmd-l", "ctrl-l"), Group::Downloads),
     s(Id::StreamMode, "Watch on TV or phone", ("cmd-t", "ctrl-t"), Group::Downloads),
+    s(Id::Ask, "Just ask", ("cmd-k", "ctrl-k"), Group::Downloads),
     s(Id::Toggle, "Pause or resume", ("cmd-p", "ctrl-p"), Group::Selected),
     s(Id::Open, "Open", ("cmd-enter", "ctrl-enter"), Group::Selected),
     s(Id::Reveal, "Show in folder", ("cmd-shift-f", "ctrl-shift-f"), Group::Selected),
@@ -318,6 +320,7 @@ fn key_name(key: &str, mac: bool) -> String {
 fn action(id: Id) -> Option<Box<dyn Action>> {
     Some(match id {
         Id::AddLink => Box::new(NewDownload),
+        Id::Ask => Box::new(crate::ask::OpenAsk),
         Id::Paste => Box::new(PasteLink),
         Id::OpenTorrent => Box::new(OpenTorrent),
         Id::PauseAll => Box::new(PauseAll),

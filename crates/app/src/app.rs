@@ -28,6 +28,8 @@ pub const SHORTCUTS: &[crate::shortcuts::Shortcut] = crate::shortcuts::ALL;
 
 pub fn bind_keys(cx: &mut App) {
     crate::shortcuts::bind(cx);
+    // Just ask: the bar's own keys (arrows, Enter, Esc).
+    crate::ask::bind_keys(cx);
 }
 
 /// Which downloads the list shows.
@@ -105,6 +107,8 @@ pub struct RustiumApp {
     /// [video] The Add dialog's video part: the looked-up link and the choices made.
     #[cfg(feature = "video-sites")]
     pub video_form: Entity<crate::video_add::VideoForm>,
+    /// Just ask: the command bar and its voice.
+    pub ask: crate::ask::Ask,
     /// The light or dark tint last given to the window glass; cleared when
     /// Windows changes it, so the next frame sets it again.
     material_dark: Option<bool>,
@@ -161,6 +165,9 @@ impl RustiumApp {
         let mut subscriptions = vec![search_sub, appearance_sub];
         #[cfg(feature = "video-sites")]
         subscriptions.push(video_sub);
+        // Just ask: the bar, and its test switches once the window is up.
+        let ask = crate::ask::Ask::new(window, cx);
+        cx.defer_in(window, crate::ask::test_switches);
         Self {
             engine,
             downloads,
@@ -181,6 +188,7 @@ impl RustiumApp {
             limits: limits::Form::new(window, cx),
             #[cfg(feature = "video-sites")]
             video_form,
+            ask,
             material_dark: None,
             focus: cx.focus_handle(),
             _poll: poll,
@@ -430,6 +438,8 @@ impl Render for RustiumApp {
             .on_action(cx.listener(Self::on_focus_search))
             // Settings branch: the keys from shortcuts.rs the code above does not handle.
             .map(|this| crate::key_actions::listen(this, cx))
+            // Just ask: Ctrl+K opens the command bar.
+            .on_action(cx.listener(crate::ask::on_open))
             .relative()
             .size_full()
             .bg(premium::on_glass(theme.background, dark))
@@ -460,5 +470,7 @@ impl Render for RustiumApp {
                     ),
             )
             .when_some(self.tour, |this, step| this.child(tour::render(self, step, window, cx)))
+            // Just ask: the command bar over everything.
+            .when(self.ask.open, |this| this.child(crate::ask::render(self, window, cx)))
     }
 }
