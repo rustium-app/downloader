@@ -64,6 +64,9 @@ mod plot;
 mod ridge;
 mod stats;
 
+// Matching the phone app: the mouse wheel on number fields.
+mod wheel;
+
 use gpui_kit::component::{ActiveTheme as _, TitleBar};
 use gpui_kit::*;
 use rustium_engine::{Engine, EngineConfig};

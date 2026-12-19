@@ -169,7 +169,17 @@ pub fn stepper(
             .on_click(move |_, window, cx| on_change(to, window, cx))
     };
     let dark = cx.theme().is_dark();
+    let on_wheel = on_change.clone();
     h_flex()
+        // The wheel turns the number one step a notch.
+        .on_scroll(move |event, window, cx| {
+            let steps = crate::wheel::steps(event);
+            let to = crate::wheel::nudge(value as f64, steps, 1., (min as f64, max as f64)) as u64;
+            if steps != 0 && to != value {
+                cx.stop_propagation();
+                on_wheel(to, window, cx);
+            }
+        })
         .h(px(28.))
         .p(px(2.))
         .gap(px(2.))

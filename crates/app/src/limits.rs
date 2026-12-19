@@ -140,8 +140,23 @@ fn stepper(key: &'static str, field: &Field, window: &Window, cx: &App) -> impl 
             .active(move |s| s.bg(pressed))
             .child(Icon::new(icon).xsmall())
     };
+    let (input, unit) = (field.input.clone(), field.unit.clone());
     div()
         .id(key)
+        // The wheel turns the number by the unit's step, like the arrows.
+        .on_scroll(move |event, window, cx| {
+            let steps = crate::wheel::steps(event);
+            if steps == 0 {
+                return;
+            }
+            cx.stop_propagation();
+            input.update(cx, |state, cx| {
+                let now = state.value().trim().parse::<f64>().unwrap_or(0.);
+                let next = crate::wheel::nudge(now, steps, unit.get().step(), (0., 999_999.));
+                // "2.5" stays a half; whole numbers show no decimals.
+                state.set_value(format!("{}", (next * 100.).round() / 100.), window, cx);
+            });
+        })
         .w(px(132.))
         .h(px(36.))
         .rounded(t.radius)
@@ -298,7 +313,7 @@ pub fn open(app: &mut RustiumApp, target: Target, window: &mut Window, cx: &mut 
                     }),
             )
             .child(div().text_xs().text_color(muted).child(format!(
-                "0 means no limit. Use the arrows, or the Up and Down keys. {note}"
+                "0 means no limit. Use the arrows, the Up and Down keys or the mouse wheel. {note}"
             )))
             .when(web, |this| {
                 this.child(connections_row(form.connections, view.read(cx).engine.default_connections(), &view, cx))
