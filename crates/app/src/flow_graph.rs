@@ -141,6 +141,7 @@ pub fn web_flow(d: &DownloadSnapshot, x: &DownloadDetails, networks: &[NetworkIn
     if solo.len() > MAX_CONNECTIONS {
         rest.extend(solo.split_off(MAX_CONNECTIONS - 1));
     }
+    #[allow(clippy::type_complexity)]
     let mut mids: Vec<(String, u64, u64, Vec<(&rustium_engine::NetworkId, u64)>)> = solo
         .iter()
         .map(|c| (format!("Connection {}", c.number), c.bytes, c.speed_bps, vec![(&c.network, c.bytes)]))
@@ -248,7 +249,7 @@ pub fn torrent_flow(d: &DownloadSnapshot, x: &DownloadDetails, running: bool) ->
     let mut files: Vec<(Node, u64)> = Vec::new();
     if x.files.len() > 1 {
         let mut got: Vec<_> = x.files.iter().filter(|f| f.done > 0).collect();
-        got.sort_by(|a, b| b.done.cmp(&a.done));
+        got.sort_by_key(|f| std::cmp::Reverse(f.done));
         let pct = |done: u64, size: u64| format!("{:.0}%", share(done, size.max(1)) * 100.0);
         for f in got.iter().take(3) {
             let name = f.name.rsplit('/').next().unwrap_or(&f.name).to_string();

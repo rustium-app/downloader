@@ -16,7 +16,7 @@ const FILLER: &[&str] = &[
 /// opened up, punctuation gone. Dots inside numbers stay ("24.04", "1.5").
 pub fn normalize(text: &str) -> Vec<String> {
     let lower = text.to_lowercase().replace(['\u{2019}', '`'], "'");
-    let lower = lower.replace("wi-fi", "wifi").replace("wi fi", "wifi").replace("wi‑fi", "wifi");
+    let lower = lower.replace("wi-fi", "wifi").replace("wi‑fi", "wifi");
     let mut words = Vec::new();
     for raw in lower.split(|c: char| c.is_whitespace() || c == ',' || c == ';' || c == '!' || c == '?' || c == '"') {
         let raw = raw.trim_matches(|c: char| !c.is_alphanumeric());
@@ -33,6 +33,8 @@ pub fn normalize(text: &str) -> Vec<String> {
             "i'd" => "i would",
             "let's" => "let us",
             "i'm" => "i am",
+            // How the speech model can hear "Wi-Fi".
+            "y5" => "wifi",
             other => other,
         };
         for word in opened.split(' ') {
@@ -55,7 +57,18 @@ pub fn normalize(text: &str) -> Vec<String> {
             }
         }
     }
-    words
+    // "Wi-Fi" said or heard as two words: "wi fi", "why fi".
+    let mut joined: Vec<String> = Vec::with_capacity(words.len());
+    for word in words {
+        let wifi = matches!(word.as_str(), "fi" | "fy") && joined.last().is_some_and(|w| matches!(w.as_str(), "wi" | "why" | "y"));
+        if wifi {
+            joined.pop();
+            joined.push("wifi".into());
+        } else {
+            joined.push(word);
+        }
+    }
+    joined
 }
 
 /// The parts of a file name to match spoken or typed words against:
@@ -228,6 +241,10 @@ mod tests {
         assert_eq!(w("Pause ALL downloads."), ["pause", "all", "downloads"]);
         assert_eq!(w("What's left?"), ["what", "is", "left"]);
         assert_eq!(w("Use only Wi-Fi"), ["use", "only", "wifi"]);
+        assert_eq!(w("use only why fi"), ["use", "only", "wifi"]);
+        assert_eq!(w("Use only y5."), ["use", "only", "wifi"]);
+        assert_eq!(w("wi fi only"), ["wifi", "only"]);
+        assert_eq!(w("why find it"), ["why", "find", "it"]);
         assert_eq!(w("ubuntu-24.04.1-desktop.iso"), ["ubuntu", "24.04.1", "desktop", "iso"]);
         assert_eq!(w("limit to 2mb/s"), ["limit", "to", "2mb/s"]);
     }

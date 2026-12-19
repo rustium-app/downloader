@@ -166,7 +166,7 @@ impl RustiumApp {
         let networks = engine.networks();
         // Just ask: the bar, and its test switches once the window is up.
         let ask = crate::ask::Ask::new(window, cx);
-        cx.defer_in(window, |this, window, cx| crate::ask::test_switches(this, window, cx));
+        cx.defer_in(window, crate::ask::test_switches);
         Self {
             engine,
             downloads,

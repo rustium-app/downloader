@@ -83,6 +83,8 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         let color = if ok { fg.opacity(0.82) } else if dark { palette::spark_amber() } else { palette::spark_amber().blend(black().opacity(0.35)) };
         div()
             .id("ask-reply")
+            // Lines up with the input's text, past its own padding.
+            .pl(px(11.))
             .text_size(px(12.5))
             .text_color(color)
             .truncate()
@@ -106,7 +108,8 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
                 .children(reply),
         );
 
-    let body = if app.ask.offer && !matches!(app.ask.model.status(), Status::Ready) {
+    // The offer stands until the user says yes; while the model comes, the footer shows it.
+    let body = if app.ask.offer && matches!(app.ask.model.status(), Status::Missing | Status::Failed(_)) {
         offer(app, muted, cx).into_any_element()
     } else {
         suggestions(app, dark, fg, cx).into_any_element()
@@ -195,7 +198,12 @@ fn suggestions(app: &RustiumApp, dark: bool, fg: Hsla, cx: &mut Context<RustiumA
                     .py(px(9.))
                     .text_size(px(12.5))
                     .text_color(fg.opacity(0.6))
-                    .child("No command fits. Try \"pause all\" or \"what is left\""),
+                    // The reply already gives the hint after a command that didn't fit.
+                    .child(if app.ask.reply.is_some() {
+                        "No command fits"
+                    } else {
+                        "No command fits. Try \"pause all\" or \"what is left\""
+                    }),
             )
         })
 }

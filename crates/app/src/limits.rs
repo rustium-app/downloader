@@ -55,7 +55,7 @@ pub enum Target {
 
 /// The number and unit that show a limit best: whole MB/s when it is one, else KB/s.
 pub fn split(bps: u64) -> (u64, Unit) {
-    if bps % Unit::Mb.bytes() == 0 {
+    if bps.is_multiple_of(Unit::Mb.bytes()) {
         (bps / Unit::Mb.bytes(), Unit::Mb)
     } else {
         (bps.div_ceil(Unit::Kb.bytes()), Unit::Kb)
@@ -178,6 +178,7 @@ fn unit_switch(key: &'static str, download: bool, field: &Field, view: &Entity<R
     }))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn limit_row(
     label: &'static str,
     icon: IconName,

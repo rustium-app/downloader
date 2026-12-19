@@ -129,6 +129,11 @@ fn main() {
 
             let options = WindowOptions {
                 window_bounds: Some(WindowBounds::centered(None, size(px(1080.), px(700.)), cx)),
+                // [ask] Test switch, the same one feat/integrations and feat/video have (keep
+                // theirs at merge): RUSTIUM_OFFSCREEN=1 opens hidden and unfocused, so the test
+                // script can park the window off screen before it shows.
+                focus: std::env::var_os("RUSTIUM_OFFSCREEN").is_none(),
+                show: std::env::var_os("RUSTIUM_OFFSCREEN").is_none(),
                 window_min_size: Some(size(px(760.), px(480.))),
                 // Windows 11 glass behind the title bar and sidebar; opaque
                 // elsewhere (macOS included).

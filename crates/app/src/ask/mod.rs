@@ -172,7 +172,7 @@ pub fn on_open(app: &mut RustiumApp, _: &OpenAsk, window: &mut Window, cx: &mut 
         open(app, window, cx);
     } else if held && app.ask.talk.is_none() {
         start_talking(app, Talk::Key, cx);
-        watch_key(app, cx);
+        watch_key(cx);
     } else if held {
         // The key is still down: the repeats keep the talk going.
     } else {
@@ -182,7 +182,7 @@ pub fn on_open(app: &mut RustiumApp, _: &OpenAsk, window: &mut Window, cx: &mut 
 
 /// While the key is held its repeats keep coming; when they stop, the key
 /// was let go (in case the release itself never reaches the bar).
-fn watch_key(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
+fn watch_key(cx: &mut Context<RustiumApp>) {
     cx.spawn(async move |this, cx| loop {
         cx.background_executor().timer(Duration::from_millis(150)).await;
         let done = this.update(cx, |app, cx| {
@@ -446,7 +446,7 @@ pub fn test_switches(app: &mut RustiumApp, window: &mut Window, cx: &mut Context
         let seconds = std::env::var("RUSTIUM_ASK_WAV_SECONDS").ok().and_then(|s| s.parse::<f32>().ok()).unwrap_or(3.0);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(Duration::from_secs_f32(seconds + 0.4)).await;
-            let _ = this.update(cx, |app, cx| stop_talking(app, cx));
+            let _ = this.update(cx, stop_talking);
         })
         .detach();
     }

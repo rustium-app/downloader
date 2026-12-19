@@ -127,7 +127,9 @@ fn hex(digest: &[u8]) -> String {
 
 /// Fetches the packed model to `to`, checking its size and fingerprint.
 fn download(to: &Path, progress: impl Fn(u64)) -> Result<(), String> {
-    // The engine's TLS uses the ring provider; make sure it is the default.
+    // The engine's TLS uses the ring provider; make sure it is the default. ring builds
+    // with plain MSVC; rustls 0.23.48 deprecates it only for lacking post-quantum key exchange.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     let client = reqwest::blocking::Client::builder()
         .user_agent("RustiumDownloader/0.1")
