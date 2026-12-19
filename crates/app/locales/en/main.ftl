@@ -1735,3 +1735,31 @@ ask-model-wrong-size = { $file } in the voice model has the wrong size
 ask-model-file-fingerprint = { $file } in the voice model did not match its fingerprint
 ask-model-missing-file = The voice model was missing a file
 ask-model-place-failed = Could not put the voice model in place: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+# Short states beside the browser's name.
+handoff-state-connected = Connected
+handoff-state-add = Add the extension
+handoff-state-repair = Needs repair
+# { $why } is the computer's own reason, in English.
+handoff-detail-cant-reach = { $browser } can't reach Rustium Downloader: { $why }.
+# { $version } is the extension's version, { $ago } a time such as "3 minutes ago".
+handoff-detail-version = Extension { $version }, last heard from { $ago }.
+handoff-detail-heard = Last heard from { $ago }.
+handoff-detail-still-added = Last heard from { $ago }. Is the extension still added to { $browser }?
+handoff-detail-ready = Rustium Downloader is ready for { $browser }. Add the extension to finish.
+handoff-ago-now = just now
+handoff-ago-minutes = { $count ->
+    [one] { $count } minute ago
+   *[other] { $count } minutes ago
+}
+handoff-ago-hours = { $count ->
+    [one] { $count } hour ago
+   *[other] { $count } hours ago
+}
+handoff-ago-days = { $count ->
+    [one] { $count } day ago
+   *[other] { $count } days ago
+}

@@ -326,9 +326,9 @@ fn browser_row(status: BrowserStatus, cx: &mut App) -> AnyElement {
                     h_flex()
                         .gap_2()
                         .child(div().text_sm().child(browser.name()))
-                        .child(div().text_xs().text_color(state_colour(state)).child(status.label())),
+                        .child(div().text_xs().text_color(state_colour(state)).child(state_label(status.state()))),
                 )
-                .child(div().text_xs().text_color(muted).truncate().child(status.detail())),
+                .child(div().text_xs().text_color(muted).truncate().child(state_detail(&status))),
         )
         .child(action)
         .into_any_element()
@@ -400,4 +400,43 @@ fn shell_row(cx: &mut App) -> AnyElement {
 /// "Open browser settings").
 pub fn open_browsers(window: &mut Window, cx: &mut App) {
     window.open_dialog(cx, |dialog, window, cx| dialog.title(t!("integrations-browsers-title")).w(px(560.)).child(browsers_section(window, cx)));
+}
+
+/// A browser's state in the language shown ("Connected", "Add the extension", "Needs repair").
+fn state_label(state: rustium_handoff::browsers::State) -> String {
+    use rustium_handoff::browsers::State;
+    match state {
+        State::Connected => t!("handoff-state-connected"),
+        State::AddExtension => t!("handoff-state-add"),
+        State::NeedsRepair => t!("handoff-state-repair"),
+    }
+}
+
+/// The plain sentence under a browser's state.
+fn state_detail(status: &rustium_handoff::browsers::BrowserStatus) -> String {
+    use rustium_handoff::browsers::State;
+    let browser = status.browser.name();
+    let ago = || status.last_seen.map(heard_ago).unwrap_or_default();
+    match (status.state(), &status.setup) {
+        (State::NeedsRepair, Err(why)) => t!("handoff-detail-cant-reach", browser = browser, why = why.as_str()),
+        (State::Connected, _) => match status.extension_version.as_deref().filter(|v| !v.is_empty()) {
+            Some(version) => t!("handoff-detail-version", version = version, ago = ago()),
+            None => t!("handoff-detail-heard", ago = ago()),
+        },
+        _ => match status.last_seen {
+            Some(_) => t!("handoff-detail-still-added", ago = ago(), browser = browser),
+            None => t!("handoff-detail-ready", browser = browser),
+        },
+    }
+}
+
+/// "just now", "3 minutes ago", "2 days ago".
+fn heard_ago(time: std::time::SystemTime) -> String {
+    let secs = time.elapsed().map(|d| d.as_secs()).unwrap_or(0);
+    match secs {
+        0..60 => t!("handoff-ago-now"),
+        60..3600 => t!("handoff-ago-minutes", count = secs / 60),
+        3600..86_400 => t!("handoff-ago-hours", count = secs / 3600),
+        _ => t!("handoff-ago-days", count = secs / 86_400),
+    }
 }
