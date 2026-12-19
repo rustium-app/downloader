@@ -16,10 +16,10 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
     let (down, up) = (app.total_speed(), app.total_upload());
     let global = app.engine.global_limits();
     let limit_label = match (global.down_bps, global.up_bps) {
-        (0, 0) => "Speed limits".to_string(),
-        (d, 0) => format!("Limit ↓ {}", format::limit(d)),
-        (0, u) => format!("Limit ↑ {}", format::limit(u)),
-        (d, u) => format!("Limit ↓ {}  ↑ {}", format::limit(d), format::limit(u)),
+        (0, 0) => t!("status-speed-limits"),
+        (d, 0) => t!("status-limit-down", down = format::limit(d)),
+        (0, u) => t!("status-limit-up", up = format::limit(u)),
+        (d, u) => t!("status-limit-both", down = format::limit(d), up = format::limit(u)),
     };
     h_flex()
         .h(px(30.))
@@ -38,7 +38,7 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
         .child(
             h_flex()
                 .gap_4()
-                .when(app.networks.is_empty(), |this| this.child("No internet connection found"))
+                .when(app.networks.is_empty(), |this| this.child(t!("status-no-network")))
                 .children(app.networks.iter().enumerate().map(|(ix, net)| {
                     let color = theme::network_color(ix, cx);
                     h_flex()
@@ -72,7 +72,7 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
                         .xsmall()
                         .ghost()
                         .child(h_flex().gap_1().child(icons::sized(Glyph::Speed, 13., cx)).child(limit_label))
-                        .tooltip_with_action("Limit how fast everything downloads and uploads", &crate::shortcuts::SpeedLimits, Some(crate::app::CONTEXT))
+                        .tooltip_with_action(t!("status-speed-limits-tip"), &crate::shortcuts::SpeedLimits, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, window, cx| limits::open(this, limits::Target::All, window, cx))),
                 ),
         )

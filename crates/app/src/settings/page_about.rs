@@ -15,8 +15,20 @@ use super::updates::{self, Found};
 use super::{Check, Section, SettingsWindow};
 use crate::{dash_parts, icons, palette};
 
-/// Upcoming work, one item per line. Edit the file to change the list.
-const COMING: &str = include_str!("../../assets/about/coming.txt");
+/// Upcoming work, in the order shown. The words are in locales/en/main.ftl
+/// (about-coming-01 and on): add a message there and its id here.
+const COMING: &[&str] = &[
+    "about-coming-01",
+    "about-coming-02",
+    "about-coming-03",
+    "about-coming-04",
+    "about-coming-05",
+    "about-coming-06",
+    "about-coming-07",
+    "about-coming-08",
+    "about-coming-09",
+    "about-coming-10",
+];
 /// Open-source parts inside the app with their licences, made from
 /// Cargo.lock by scripts/third-party.py.
 const NOTICES: &str = include_str!("../../assets/about/third-party.txt");
@@ -31,16 +43,16 @@ pub fn updates(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setti
     let u = prefs::get(cx).updates.clone();
     let muted = cx.theme().muted_foreground;
     let (status, found) = match &this.check {
-        Check::Idle if u.last_check == 0 => ("Not checked yet".to_string(), None),
-        Check::Idle => (format!("Last checked {}", when(u.last_check)), None),
-        Check::Running => ("Checking".to_string(), None),
-        Check::Done(Ok(Found::UpToDate)) => ("You have the latest version".to_string(), None),
-        Check::Done(Ok(Found::Newer { version, page })) => (format!("Version {version} is out"), Some(page.clone())),
+        Check::Idle if u.last_check == 0 => (t!("updates-not-checked"), None),
+        Check::Idle => (last_checked(u.last_check), None),
+        Check::Running => (t!("updates-checking"), None),
+        Check::Done(Ok(Found::UpToDate)) => (t!("updates-latest"), None),
+        Check::Done(Ok(Found::Newer { version, page })) => (t!("updates-newer", version = version.as_str()), Some(page.clone())),
         Check::Done(Err(err)) => (err.clone(), None),
     };
     let running = matches!(this.check, Check::Running);
     v_flex_page()
-        .child(heading(Section::Updates.title(), "New versions come from the Rustium Downloader releases on GitHub", cx))
+        .child(heading(Section::Updates.title(), t!("updates-line"), cx))
         .child(
             card(None, cx)
                 .child(row(
@@ -48,7 +60,7 @@ pub fn updates(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setti
                     h_flex()
                         .gap(px(8.))
                         .items_baseline()
-                        .child("This version")
+                        .child(t!("updates-this-version"))
                         .child(dash_parts::figure(updates::current(), 16., None, cx)),
                     Some(status.into()),
                     h_flex()
@@ -58,8 +70,8 @@ pub fn updates(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setti
                                 Button::new("get-update")
                                     .xsmall()
                                     .primary()
-                                    .label("Get it")
-                                    .tooltip("Opens the release page")
+                                    .label(t!("updates-get"))
+                                    .tooltip(t!("updates-get-tip"))
                                     .on_click(move |_, _, cx| updates::install(&page, cx)),
                             )
                         })
@@ -67,17 +79,17 @@ pub fn updates(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Setti
                             Button::new("check-now")
                                 .xsmall()
                                 .outline()
-                                .label("Check now")
+                                .label(t!("updates-check-now"))
                                 .loading(running)
-                                .tooltip("Ask GitHub for the newest version")
+                                .tooltip(t!("updates-check-now-tip"))
                                 .on_click(cx.listener(|this, _, _, cx| check_now(this, cx))),
                         ),
                     cx,
                 ))
                 .child(row(
                     false,
-                    "Check by itself",
-                    Some("Once a day when Rustium Downloader starts. Nothing about you is sent".into()),
+                    t!("updates-automatic"),
+                    Some(t!("updates-automatic-note").into()),
                     switch("auto-update", u.automatic, |on, _, cx| update(cx, |p| p.updates.automatic = on)),
                     cx,
                 )),
@@ -102,11 +114,17 @@ pub fn check_now(this: &mut SettingsWindow, cx: &mut Context<SettingsWindow>) {
     .detach();
 }
 
-/// "today at 14:05" or "on 18 Dec".
-fn when(unix: u64) -> String {
-    use chrono::{Local, TimeZone};
-    let Some(t) = Local.timestamp_opt(unix as i64, 0).single() else { return "a while ago".into() };
-    if t.date_naive() == Local::now().date_naive() { format!("today at {}", t.format("%H:%M")) } else { format!("on {}", t.format("%-d %b")) }
+/// "Last checked today at 14:05" or "Last checked on 18 Dec".
+fn last_checked(unix: u64) -> String {
+    use chrono::{Datelike as _, Local, TimeZone};
+    let Some(t) = Local.timestamp_opt(unix as i64, 0).single() else { return t!("updates-checked-earlier") };
+    if t.date_naive() == Local::now().date_naive() {
+        t!("updates-checked-today", time = t.format("%H:%M").to_string())
+    } else {
+        let month = crate::i18n::text(&format!("month-{}", t.month()), None);
+        let date = t!("date-day-month", day = t.day(), month = month);
+        t!("updates-checked-on", date = date)
+    }
 }
 
 pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWindow>) -> AnyElement {
@@ -114,8 +132,8 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
     let commit = env!("RUSTIUM_COMMIT");
     let build_date = env!("RUSTIUM_BUILD_DATE");
     let ramp = palette::download_ramp();
-    let mut coming = card(Some("What's coming"), cx);
-    for (ix, item) in COMING.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).enumerate() {
+    let mut coming = card(Some(t!("about-whats-coming")), cx);
+    for (ix, item) in COMING.iter().map(|id| crate::i18n::text(id, None)).enumerate() {
         coming = coming.child(
             h_flex()
                 .px(px(14.))
@@ -123,7 +141,7 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
                 .gap(px(10.))
                 .when(ix == 0, |this| this.pt(px(4.)))
                 .child(div().size(px(5.)).rounded_full().flex_shrink_0().bg(ramp[ix % ramp.len()]))
-                .child(div().text_size(px(12.5)).child(item.to_string())),
+                .child(div().text_size(px(12.5)).child(item)),
         );
     }
     let notices_open = this.notices_open;
@@ -131,32 +149,32 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
     v_flex_page()
         .child(hero(cx))
         .child(
-            card(Some("This build"), cx)
-                .child(row(true, "Version", None, div().text_size(px(12.5)).child(updates::current()), cx))
-                .child(row(false, "Built", None, div().text_size(px(12.5)).child(build_date), cx))
+            card(Some(t!("about-this-build")), cx)
+                .child(row(true, t!("about-version"), None, div().text_size(px(12.5)).child(updates::current()), cx))
+                .child(row(false, t!("about-built"), None, div().text_size(px(12.5)).child(build_date), cx))
                 .child(row(
                     false,
-                    "Commit",
+                    t!("about-commit"),
                     None,
-                    div().text_size(px(12.5)).text_color(if commit.is_empty() { muted } else { cx.theme().foreground }).child(if commit.is_empty() { "Not recorded" } else { commit }),
+                    div().text_size(px(12.5)).text_color(if commit.is_empty() { muted } else { cx.theme().foreground }).child(if commit.is_empty() { t!("about-not-recorded") } else { commit.to_string() }),
                     cx,
                 ))
                 .child(row(
                     false,
-                    "Licence",
-                    Some("Free to use, change and share".into()),
+                    t!("about-licence"),
+                    Some(t!("about-licence-note").into()),
                     link_button("licence", "Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0", cx),
                     cx,
                 ))
                 .child(row(
                     false,
-                    "Open-source parts",
-                    Some(format!("{notices} crates, each under its own licence").into()),
+                    t!("about-open-source"),
+                    Some(t!("about-open-source-note", count = notices).into()),
                     Button::new("notices")
                         .xsmall()
                         .outline()
-                        .label(if notices_open { "Hide" } else { "Show" })
-                        .tooltip("Third-party notices")
+                        .label(if notices_open { t!("about-hide") } else { t!("about-show") })
+                        .tooltip(t!("about-notices-tip"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.notices_open = !this.notices_open;
                             cx.notify();
@@ -166,18 +184,18 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
                 .when(notices_open, |this| this.child(notices_list(cx))),
         )
         .child(
-            card(Some("Find us"), cx)
-                .child(row(true, "Website", None, link_button("site", "rustium.app", SITE, cx), cx))
-                .child(row(false, "Source code and issues", None, link_button("github", "GitHub", GITHUB, cx), cx)),
+            card(Some(t!("about-find-us")), cx)
+                .child(row(true, t!("about-website"), None, link_button("site", "rustium.app", SITE, cx), cx))
+                .child(row(false, t!("about-source"), None, link_button("github", "GitHub", GITHUB, cx), cx)),
         )
         .child(browser_card(cx))
         .child(coming)
         .when_some(SUPPORT_URL, |page, url| {
             page.child(card(None, cx).child(row(
                 true,
-                "Support Rustium",
-                Some("Rustium Downloader is free. A gift helps keep it that way".into()),
-                link_button("support", "Support", url, cx),
+                t!("about-support-title"),
+                Some(t!("about-support-note").into()),
+                link_button("support", t!("about-support"), url, cx),
                 cx,
             )))
         })
@@ -213,10 +231,10 @@ fn browser_card(cx: &App) -> impl IntoElement {
                                 .text_size(px(11.))
                                 .font_medium()
                                 .text_color(if dark { ramp[1] } else { ramp[3] })
-                                .child("Coming soon"),
+                                .child(t!("about-coming-soon")),
                         ),
                 )
-                .child(div().text_size(px(12.5)).text_color(muted).child("The next app in the family. Follow along at rustium.app.")),
+                .child(div().text_size(px(12.5)).text_color(muted).child(t!("about-browser-note"))),
         )
 }
 
@@ -267,7 +285,7 @@ fn hero(cx: &App) -> impl IntoElement {
                             .child(icons::wordmark(17., cx))
                             .child(div().text_size(px(19.)).line_height(px(22.)).font_semibold().child("Downloader")),
                     )
-                    .child(div().text_size(px(12.5)).text_color(muted).child("A free, open-source download manager for Mac and Windows, written in Rust")),
+                    .child(div().text_size(px(12.5)).text_color(muted).child(t!("about-tagline"))),
             ),
     )
 }
@@ -301,8 +319,12 @@ mod tests {
 
     #[test]
     fn bundled_lists_are_filled() {
-        assert!(COMING.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')).count() >= 3);
+        assert!(COMING.len() >= 3);
         assert!(NOTICES.lines().count() > 50, "the notices list every crate");
-        assert!(!COMING.contains('\u{2014}') && !COMING.contains('\u{2013}'));
+        for id in COMING {
+            assert!(crate::i18n::english_has(id), "missing from locales/en/main.ftl: {id}");
+            let text = crate::i18n::text(id, None);
+            assert!(!text.contains('\u{2014}') && !text.contains('\u{2013}'));
+        }
     }
 }

@@ -13,6 +13,35 @@ fn main() {
             .expect("the app icon could not be built into the exe");
     }
     about_stamp();
+    catalogs();
+}
+
+// ---- Languages: every locales/<code>/main.ftl, built into the binary ----
+
+/// Writes OUT_DIR/catalogs.rs: `CATALOGS`, each language's code and its catalog text, English
+/// first, then the others in folder order. A new folder with a main.ftl is a new language.
+fn catalogs() {
+    println!("cargo:rerun-if-changed=locales");
+    let root = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("locales");
+    let mut codes: Vec<String> = std::fs::read_dir(&root)
+        .map(|dir| {
+            dir.filter_map(Result::ok)
+                .filter(|e| e.path().join("main.ftl").is_file())
+                .filter_map(|e| e.file_name().into_string().ok())
+                .collect()
+        })
+        .unwrap_or_default();
+    codes.sort_by_key(|c| (c != "en", c.clone()));
+    assert!(codes.first().is_some_and(|c| c == "en"), "locales/en/main.ftl is needed");
+    let mut out = String::from("/// Each language's code and catalog, English first.\npub const CATALOGS: &[(&str, &str)] = &[\n");
+    for code in &codes {
+        let file = root.join(code).join("main.ftl");
+        println!("cargo:rerun-if-changed={}", file.display());
+        out.push_str(&format!("    ({code:?}, include_str!({:?})),\n", file.display().to_string()));
+    }
+    out.push_str("];\n");
+    let dest = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("catalogs.rs");
+    std::fs::write(dest, out).expect("the language list could not be written");
 }
 
 // ---- Settings branch: the build date and commit shown in Settings > About ----

@@ -75,11 +75,11 @@ mod win {
                 std::thread::sleep(Duration::from_millis(25));
             }
             if !opened {
-                bail!("Another program is using the clipboard");
+                bail!(t!("clip-busy"));
             }
             let result = (|| {
                 if EmptyClipboard() == 0 {
-                    bail!("The clipboard could not be cleared");
+                    bail!(t!("clip-not-cleared"));
                 }
                 if png_format != 0 {
                     put(png_format, png)?;
@@ -97,18 +97,18 @@ mod win {
         unsafe {
             let block = GlobalAlloc(GMEM_MOVEABLE, bytes.len());
             if block.is_null() {
-                return Err(anyhow!("Not enough memory for the picture"));
+                return Err(anyhow!(t!("clip-no-memory")));
             }
             let to = GlobalLock(block);
             if to.is_null() {
                 GlobalFree(block);
-                return Err(anyhow!("Not enough memory for the picture"));
+                return Err(anyhow!(t!("clip-no-memory")));
             }
             std::ptr::copy_nonoverlapping(bytes.as_ptr(), to.cast::<u8>(), bytes.len());
             GlobalUnlock(block);
             if SetClipboardData(format, block as HANDLE).is_null() {
                 GlobalFree(block);
-                return Err(anyhow!("The clipboard did not take the picture"));
+                return Err(anyhow!(t!("clip-not-taken")));
             }
         }
         Ok(())

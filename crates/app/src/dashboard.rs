@@ -107,7 +107,7 @@ fn speed_test_button(cx: &mut Context<RustiumApp>) -> Stateful<Div> {
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .child(crate::icons::sized(crate::icons::Glyph::Speed, 15., cx))
-        .child(div().text_size(px(12.5)).font_medium().child("Speed test"))
+        .child(div().text_size(px(12.5)).font_medium().child(t!("dash-speed-test")))
         .tooltip(crate::shortcuts::tooltip(crate::shortcuts::Id::SpeedTest))
         .on_click(cx.listener(|this, _, _, cx| this.open_speed_test(cx)))
 }
@@ -169,8 +169,8 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
     let progress = cards::progress(&overall, level, moving, ink, cx);
     let speed = cards::speed(app, ink, cx);
     let summary = match overall.active {
-        0 => "Nothing is downloading right now".to_string(),
-        n => format!("{n} downloading at {}", format::speed(app.total_speed())),
+        0 => t!("dash-summary-idle"),
+        n => t!("dash-summary-active", count = n, speed = format::speed(app.total_speed())),
     };
 
     v_flex()
@@ -187,7 +187,7 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
                 .justify_between()
                 .child(
                     v_flex()
-                        .child(div().text_lg().font_semibold().child("Dashboard"))
+                        .child(div().text_lg().font_semibold().child(t!("dash-page-title")))
                         .child(div().text_xs().text_color(cx.theme().muted_foreground).child(summary)),
                 )
                 .child(speed_test_button(cx)),

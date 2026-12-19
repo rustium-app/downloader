@@ -20,7 +20,7 @@ pub fn pick(window: &mut Window, cx: &mut Context<RustiumApp>) {
         files: true,
         directories: false,
         multiple: true,
-        prompt: Some("Open".into()),
+        prompt: Some(t!("torrent-picker-open").into()),
     });
     cx.spawn_in(window, async move |this, cx| {
         let Ok(Ok(Some(paths))) = chosen.await else { return };
@@ -44,7 +44,7 @@ pub fn add(app: &mut RustiumApp, paths: &[PathBuf], window: &mut Window, cx: &mu
             Err(err) => {
                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 window.push_notification(
-                    Notification::warning(err.to_string()).title(format!("{name} can't be downloaded")),
+                    Notification::warning(err.to_string()).title(t!("torrent-failed-title", name = name.as_str())),
                     cx,
                 );
             }
@@ -52,8 +52,8 @@ pub fn add(app: &mut RustiumApp, paths: &[PathBuf], window: &mut Window, cx: &mu
     }
     if skipped > 0 {
         window.push_notification(
-            Notification::info("Only .torrent files can be opened here. For a web or magnet link, use Add link.")
-                .title(if skipped == 1 { "That isn't a .torrent file" } else { "Some files aren't .torrent files" }),
+            Notification::info(t!("torrent-not-torrent"))
+                .title(t!("torrent-not-torrent-title", count = skipped)),
             cx,
         );
     }

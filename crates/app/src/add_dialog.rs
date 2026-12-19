@@ -43,17 +43,11 @@ pub fn open_with(app: &mut RustiumApp, link: Option<&str>, window: &mut Window, 
         let view = view.clone();
         let input = input.clone();
         #[cfg(feature = "video-sites")]
-        let (width, help) = (
-            600.,
-            "Web links are split across every network you're connected to. Links from YouTube, Instagram, TikTok and other video sites show their choices here. Magnet links and .torrent files download as torrents.",
-        );
+        let (width, help) = (600., t!("add-help-video"));
         #[cfg(not(feature = "video-sites"))]
-        let (width, help) = (
-            520.,
-            "Web links are split across every network you're connected to. Magnet links and .torrent files download as torrents. You can also drop .torrent files onto the window.",
-        );
+        let (width, help) = (520., t!("add-help"));
         dialog
-            .title("Add a download")
+            .title(t!("add-title"))
             .w(px(width))
             // Download (and Enter) only close the dialog when the link is
             // accepted, so a typo can be fixed instead of typed again.
@@ -98,8 +92,8 @@ pub fn open_with(app: &mut RustiumApp, link: Option<&str>, window: &mut Window, 
                     .child(
                         Button::new("open-torrent")
                             .ghost()
-                            .child(icons::with_label(Glyph::Magnet, "Open .torrent file", cx))
-                            .tooltip_with_action("Choose .torrent files on this computer", &crate::app::OpenTorrent, Some(crate::shortcuts::ADD_DIALOG))
+                            .child(icons::with_label(Glyph::Magnet, t!("add-open-torrent"), cx))
+                            .tooltip_with_action(t!("add-open-torrent-tip"), &crate::app::OpenTorrent, Some(crate::shortcuts::ADD_DIALOG))
                             .on_click({
                                 let view = view.clone();
                                 move |_, window, cx| {
@@ -111,8 +105,8 @@ pub fn open_with(app: &mut RustiumApp, link: Option<&str>, window: &mut Window, 
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(DialogClose::new().child(Button::new("cancel").outline().label("Cancel").tooltip_with_action("Cancel", &gpui_kit::base::actions::Cancel, Some("Dialog"))))
-                            .child(DialogAction::new().child(Button::new("start").primary().label("Download").tooltip_with_action("Download", &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
+                            .child(DialogClose::new().child(Button::new("cancel").outline().label(t!("add-cancel")).tooltip_with_action(t!("add-cancel"), &gpui_kit::base::actions::Cancel, Some("Dialog"))))
+                            .child(DialogAction::new().child(Button::new("start").primary().label(t!("add-download")).tooltip_with_action(t!("add-download"), &gpui_kit::base::actions::Confirm { secondary: false }, Some("Dialog")))),
                     ),
             )
     });

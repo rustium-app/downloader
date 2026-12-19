@@ -58,7 +58,7 @@ pub fn heat(chart: Heat) -> impl IntoElement {
             write(format!("{i:02}:00"), 10., FontWeight::NORMAL, ink.muted, at, (0.0, 0.5), window, cx);
         }
         if let Some((row, i)) = hovered {
-            let text = format!("{} {i:02}:00   {}", days[row].0, format::bytes(days[row].1[i]));
+            let text = t!("chart-heat-readout", day = days[row].0.as_str(), hour = format!("{i:02}:00"), size = format::bytes(days[row].1[i]));
             let x = left + step_x * (i as f32 + 0.5);
             pill(text, x, top + step_y * row as f32 - 4.0, (left, right), ink, window, cx);
         }

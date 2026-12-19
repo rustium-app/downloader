@@ -26,10 +26,6 @@ const LOOK_DELAY: Duration = Duration::from_millis(350);
 /// Width of the labels in front of each row of choices.
 const LABEL_W: f32 = 76.;
 
-const ONE_NETWORK: &str = "Video sites sign each link for one internet address, so a video downloads over one network, not all of them.";
-const SIGN_IN: &str = "For videos that need you signed in. Uses that browser's sign-in, read on this computer only. Off unless you choose a browser.";
-const UPDATE: &str = "Look for a newer yt-dlp now. Sites change often, so it also checks once a day.";
-
 enum Look {
     Idle,
     /// A web page that may hold a video: offer to look.
@@ -194,8 +190,13 @@ impl VideoForm {
     }
 }
 
-fn label(text: &'static str, cx: &App) -> Div {
+fn label(text: String, cx: &App) -> Div {
     div().w(px(LABEL_W)).flex_shrink_0().text_xs().text_color(cx.theme().muted_foreground).child(text)
+}
+
+/// A quality's button text: "Best" in the app's language, the others ("1080p", "mp3") as they are.
+fn quality_name(q: VideoQuality) -> String {
+    if q == VideoQuality::Best { t!("video-quality-best") } else { q.label().to_string() }
 }
 
 fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool) -> Button {
@@ -209,15 +210,15 @@ impl VideoForm {
         let video = VideoQuality::VIDEO.map(|q| {
             let reachable = q.height().is_none_or(|h| max_height.is_none_or(|m| h <= m));
             let id = SharedString::from(format!("vq-{}", q.label()));
-            chip(id, q.label(), q == current)
+            chip(id, quality_name(q), q == current)
                 .disabled(!reachable)
                 .tooltip(if reachable {
                     match q.height() {
-                        Some(h) => format!("At most {h} lines of picture"),
-                        None => "The best picture and sound there is".to_string(),
+                        Some(h) => t!("video-quality-lines-tip", count = h),
+                        None => t!("video-quality-best-tip"),
                     }
                 } else {
-                    "This video isn't that sharp".to_string()
+                    t!("video-quality-unreachable-tip")
                 })
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.quality = q;
@@ -227,24 +228,24 @@ impl VideoForm {
         let audio = VideoQuality::AUDIO.map(|q| {
             let id = SharedString::from(format!("vq-{}", q.label()));
             let tip = match q {
-                VideoQuality::AudioMp3 if !ffmpeg => "Needs ffmpeg, which is missing; the sound is kept as the site has it",
-                VideoQuality::AudioMp3 => "Sound only, as an mp3 file",
-                _ => "Sound only, as an m4a file (no quality lost)",
+                VideoQuality::AudioMp3 if !ffmpeg => t!("video-mp3-no-ffmpeg-tip"),
+                VideoQuality::AudioMp3 => t!("video-mp3-tip"),
+                _ => t!("video-m4a-tip"),
             };
-            chip(id, q.label(), q == current).tooltip(tip).on_click(cx.listener(move |this, _, _, cx| {
+            chip(id, quality_name(q), q == current).tooltip(tip).on_click(cx.listener(move |this, _, _, cx| {
                 this.quality = q;
                 cx.notify();
             }))
         });
         v_flex()
             .gap_2()
-            .child(h_flex().gap_2().child(label("Quality", cx)).child(h_flex().gap_1().flex_wrap().children(video)))
-            .child(h_flex().gap_2().child(label("Sound only", cx)).child(h_flex().gap_1().children(audio)))
+            .child(h_flex().gap_2().child(label(t!("video-quality"), cx)).child(h_flex().gap_1().flex_wrap().children(video)))
+            .child(h_flex().gap_2().child(label(t!("video-sound-only"), cx)).child(h_flex().gap_1().children(audio)))
     }
 
     fn subtitle_row(&self, tracks: Vec<(String, String, bool)>, cx: &mut Context<Self>) -> impl IntoElement {
         let current = self.subtitles.clone();
-        let off = chip("subs-off", "Off", current.is_none()).tooltip("No subtitles").on_click(cx.listener(|this, _, _, cx| {
+        let off = chip("subs-off", t!("video-subtitles-off"), current.is_none()).tooltip(t!("video-subtitles-off-tip")).on_click(cx.listener(|this, _, _, cx| {
             this.subtitles = None;
             cx.notify();
         }));
@@ -252,7 +253,7 @@ impl VideoForm {
             let on = current.as_ref().is_some_and(|s| s.lang == lang);
             let pick = Subtitles { lang, auto };
             chip(("subs", i), name, on)
-                .tooltip(if auto { "Made by the site's speech recognition" } else { "Put into the video file" })
+                .tooltip(if auto { t!("video-subtitles-auto-tip") } else { t!("video-subtitles-file-tip") })
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.subtitles = Some(pick.clone());
                     cx.notify();
@@ -260,31 +261,31 @@ impl VideoForm {
         });
         h_flex()
             .gap_2()
-            .child(label("Subtitles", cx))
+            .child(label(t!("video-subtitles"), cx))
             .child(h_flex().gap_1().flex_wrap().child(off).children(choices))
     }
 
     fn sign_in_row(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let current = self.engine.video_cookies();
-        let shown = current.map_or("Off", CookieBrowser::label);
+        let shown = current.map_or_else(|| t!("video-sign-in-off"), |b| b.label().to_string());
         let (engine, form) = (self.engine.clone(), cx.entity().downgrade());
         let menu = Button::new("sign-in")
             .small()
             .outline()
             .label(shown)
-            .tooltip(SIGN_IN)
+            .tooltip(t!("video-sign-in-tip"))
             .dropdown_menu(move |menu, _, _| {
                 let choices = std::iter::once(None).chain(CookieBrowser::all().into_iter().map(Some));
                 choices.fold(menu, |menu, choice| {
                     let (engine, form) = (engine.clone(), form.clone());
-                    let text = choice.map_or("Off", CookieBrowser::label);
+                    let text = choice.map_or_else(|| t!("video-sign-in-off"), |b| b.label().to_string());
                     menu.item(PopupMenuItem::new(text).checked(choice == engine.video_cookies()).on_click(move |_, _, cx| {
                         engine.set_video_cookies(choice);
                         let _ = form.update(cx, |_, cx| cx.notify());
                     }))
                 })
             });
-        h_flex().gap_2().child(label("Sign-in", cx)).child(menu)
+        h_flex().gap_2().child(label(t!("video-sign-in"), cx)).child(menu)
     }
 
     /// The one-network note and yt-dlp's version with the update button.
@@ -292,10 +293,10 @@ impl VideoForm {
         let tools = self.engine.video_tools();
         let muted = cx.theme().muted_foreground;
         let version = match (&tools.ytdlp, &tools.update) {
-            (_, UpdateStatus::Checking) => "Checking for a newer yt-dlp".to_string(),
-            (_, UpdateStatus::Updated(v)) => format!("yt-dlp updated to {v}"),
-            (Some(v), UpdateStatus::UpToDate(_)) => format!("yt-dlp {v}, up to date"),
-            (_, UpdateStatus::Failed(e)) => format!("Update failed: {}", e.chars().take(70).collect::<String>()),
+            (_, UpdateStatus::Checking) => t!("video-ytdlp-checking"),
+            (_, UpdateStatus::Updated(v)) => t!("video-ytdlp-updated", version = v.as_str()),
+            (Some(v), UpdateStatus::UpToDate(_)) => t!("video-ytdlp-up-to-date", version = v.as_str()),
+            (_, UpdateStatus::Failed(e)) => t!("video-ytdlp-update-failed", error = e.chars().take(70).collect::<String>()),
             (Some(v), _) => format!("yt-dlp {v}"),
             (None, _) => "yt-dlp".to_string(),
         };
@@ -305,24 +306,24 @@ impl VideoForm {
             .items_center()
             .gap_1()
             .child(icons::sized(Glyph::Info, 13., cx))
-            .child("One network")
-            .tooltip(|window, cx| Tooltip::new(ONE_NETWORK).build(window, cx));
+            .child(t!("video-one-network"))
+            .tooltip(|window, cx| Tooltip::new(t!("video-one-network-tip")).build(window, cx));
         let checking = tools.update == UpdateStatus::Checking;
         h_flex()
             .gap_3()
             .text_xs()
             .text_color(muted)
             .child(note)
-            .when(!tools.ffmpeg && tools.ytdlp.is_some(), |this| this.child("ffmpeg missing: single-file formats only"))
+            .when(!tools.ffmpeg && tools.ytdlp.is_some(), |this| this.child(t!("video-no-ffmpeg")))
             .child(div().flex_1())
             .child(div().truncate().child(version))
             .child(
                 Button::new("ytdlp-update")
                     .ghost()
                     .small()
-                    .label("Check for update")
+                    .label(t!("video-check-update"))
                     .disabled(checking)
-                    .tooltip(UPDATE)
+                    .tooltip(t!("video-update-tip"))
                     .on_click(cx.listener(|this, _, _, cx| this.check_for_update(cx))),
             )
     }
@@ -374,8 +375,8 @@ impl VideoForm {
                 Checkbox::new("pick-all")
                     .checked(all)
                     .indeterminate(chosen > 0 && !all)
-                    .label("Select all")
-                    .tooltip("Tick or clear every video in the list")
+                    .label(t!("video-select-all"))
+                    .tooltip(t!("video-select-all-tip"))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         let on = !all;
                         if let Look::Found(VideoProbe { kind: ProbeKind::List { items, .. }, .. }) = &this.look {
@@ -385,7 +386,7 @@ impl VideoForm {
                     })),
             )
             .child(div().flex_1())
-            .child(div().text_xs().text_color(muted).child(format!("{chosen} of {usable} chosen")));
+            .child(div().text_xs().text_color(muted).child(t!("video-chosen", count = chosen, total = usable)));
         let rows = items.iter().enumerate().map(|(i, item)| {
             let on = self.picked.get(i).copied().unwrap_or(false);
             let available = item.available;
@@ -411,7 +412,7 @@ impl VideoForm {
                         .truncate()
                         .text_xs()
                         .when(!item.available, |this| this.text_color(muted))
-                        .child(if item.available { item.title.clone() } else { format!("{} (can't be downloaded)", item.title) }),
+                        .child(if item.available { item.title.clone() } else { t!("video-item-unavailable", title = item.title.as_str()) }),
                 )
                 .children(item.duration_secs.map(|d| div().text_xs().text_color(muted).child(clock(d))))
         });
@@ -443,8 +444,8 @@ impl Render for VideoForm {
                         Button::new("look-for-video")
                             .outline()
                             .small()
-                            .child(icons::with_label(Glyph::Videos, "Look for a video on this page", cx))
-                            .tooltip("Ask yt-dlp whether this page holds a video it can download")
+                            .child(icons::with_label(Glyph::Videos, t!("video-look-for"), cx))
+                            .tooltip(t!("video-look-for-tip"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.look_up(false, cx);
                                 cx.notify();
@@ -455,7 +456,7 @@ impl Render for VideoForm {
             Look::Looking => body
                 .child(
                     h_flex().gap_2().text_xs().text_color(muted).child(
-                        div().child("Looking up the video").with_animation(
+                        div().child(t!("video-looking")).with_animation(
                             "looking",
                             Animation::new(Duration::from_millis(1300)).repeat().with_easing(pulsating_between(0.45, 1.0)),
                             |el, a| el.opacity(a),
@@ -470,7 +471,7 @@ impl Render for VideoForm {
                         .gap_2()
                         .child(icons::sized(Glyph::Warning, 14., cx))
                         .child(div().flex_1().text_xs().text_color(cx.theme().red).child(error))
-                        .child(Button::new("look-again").small().outline().label("Try again").tooltip("Look the link up again").on_click(cx.listener(
+                        .child(Button::new("look-again").small().outline().label(t!("video-try-again")).tooltip(t!("video-try-again-tip")).on_click(cx.listener(
                             |this, _, _, cx| {
                                 this.look_up(false, cx);
                                 cx.notify();
@@ -487,7 +488,7 @@ impl Render for VideoForm {
                 match &probe.kind {
                     ProbeKind::List { items, count } => {
                         let n = count.unwrap_or(items.len() as u64);
-                        subtitle.push(format!("{n} {}", if n == 1 { "video" } else { "videos" }));
+                        subtitle.push(t!("video-count", count = n));
                     }
                     ProbeKind::Single { .. } => subtitle.extend(probe.duration_secs.map(clock)),
                 }
@@ -497,7 +498,7 @@ impl Render for VideoForm {
                 let body = body.child(self.card(&probe, subtitle.join("  ·  "), cx));
                 let body = match &probe.kind {
                     ProbeKind::Single { live: true, .. } => body.child(
-                        div().text_xs().text_color(cx.theme().red).child("Live streams can't be downloaded yet."),
+                        div().text_xs().text_color(cx.theme().red).child(t!("video-live")),
                     ),
                     ProbeKind::Single { max_height, subtitles, .. } => {
                         let tracks: Vec<(String, String, bool)> =
@@ -508,7 +509,7 @@ impl Render for VideoForm {
                         )
                     }
                     ProbeKind::List { items, .. } => {
-                        let english = vec![("en.*".to_string(), "English, when there is one".to_string(), false)];
+                        let english = vec![("en.*".to_string(), t!("video-subtitles-english"), false)];
                         body.child(self.checklist(items, cx))
                             .child(self.quality_rows(None, ffmpeg, cx))
                             .when(!self.quality.audio_only(), |this| this.child(self.subtitle_row(english, cx)))
@@ -528,23 +529,23 @@ pub fn confirm(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rusti
         (form.looking(), form.failed_on_video_site(), form.requests())
     };
     if looking {
-        window.push_notification(Notification::info("Wait a moment while the video is looked up.").title("Still looking"), cx);
+        window.push_notification(Notification::info(t!("video-still-looking")).title(t!("video-still-looking-title")), cx);
         return Some(false);
     }
     if let Some(error) = failed {
-        window.push_notification(Notification::warning(error).title("That video can't be downloaded"), cx);
+        window.push_notification(Notification::warning(error).title(t!("video-cannot-download-title")), cx);
         return Some(false);
     }
     let requests = requests?;
     if requests.is_empty() {
-        window.push_notification(Notification::info("Tick at least one video.").title("Nothing chosen"), cx);
+        window.push_notification(Notification::info(t!("video-nothing-chosen")).title(t!("video-nothing-chosen-title")), cx);
         return Some(false);
     }
     let mut added = 0;
     for request in requests {
         match app.engine.add_video(request) {
             Ok(_) => added += 1,
-            Err(e) => window.push_notification(Notification::warning(e.to_string()).title("A video could not be added"), cx),
+            Err(e) => window.push_notification(Notification::warning(e.to_string()).title(t!("video-add-failed-title")), cx),
         }
     }
     app.video_form.update(cx, |form, cx| form.forget(cx));
@@ -563,8 +564,7 @@ pub fn paste(app: &mut RustiumApp, links: &[&str], window: &mut Window, cx: &mut
     }
     if videos.len() > 1 {
         window.push_notification(
-            Notification::info("Video links open one at a time, so you can choose each one's quality.")
-                .title(format!("{} video links were left out", videos.len() - 1)),
+            Notification::info(t!("video-links-left-out")).title(t!("video-links-left-out-title", count = videos.len() - 1)),
             cx,
         );
     }

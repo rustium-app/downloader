@@ -70,13 +70,13 @@ pub enum Group {
 impl Group {
     pub const ALL: [Group; 5] = [Group::Downloads, Group::Selected, Group::View, Group::Window, Group::Dialogs];
 
-    pub fn title(self) -> &'static str {
+    pub fn title(self) -> String {
         match self {
-            Group::Downloads => "Downloads",
-            Group::Selected => "The download under the pointer or the one you picked",
-            Group::View => "Moving around",
-            Group::Window => "Window and app",
-            Group::Dialogs => "Dialogs, the tour and stream mode",
+            Group::Downloads => t!("shortcut-group-downloads"),
+            Group::Selected => t!("shortcut-group-selected"),
+            Group::View => t!("shortcut-group-view"),
+            Group::Window => t!("shortcut-group-window"),
+            Group::Dialogs => t!("shortcut-group-dialogs"),
         }
     }
 }
@@ -138,6 +138,7 @@ pub enum Id {
 #[derive(Clone, Copy, Debug)]
 pub struct Shortcut {
     pub id: Id,
+    /// The message id of its label; `text()` gives the words.
     pub label: &'static str,
     /// The key on a Mac.
     pub mac: &'static str,
@@ -165,61 +166,66 @@ const fn same(keys: &'static str) -> (&'static str, &'static str) {
 }
 
 pub const ALL: &[Shortcut] = &[
-    s(Id::AddLink, "Add link", ("cmd-n", "ctrl-n"), Group::Downloads),
-    s(Id::Paste, "Paste link", ("cmd-v", "ctrl-v"), Group::Downloads),
-    s(Id::OpenTorrent, "Open .torrent file", ("cmd-o", "ctrl-o"), Group::Downloads),
-    s(Id::PauseAll, "Pause all", ("cmd-shift-p", "ctrl-shift-p"), Group::Downloads),
-    s(Id::ResumeAll, "Resume all", ("cmd-shift-r", "ctrl-shift-r"), Group::Downloads),
-    s(Id::SpeedLimits, "Speed limits", ("cmd-l", "ctrl-l"), Group::Downloads),
-    s(Id::StreamMode, "Watch on TV or phone", ("cmd-t", "ctrl-t"), Group::Downloads),
-    s(Id::Ask, "Just ask", ("cmd-k", "ctrl-k"), Group::Downloads),
-    s(Id::Toggle, "Pause or resume", ("cmd-p", "ctrl-p"), Group::Selected),
-    s(Id::Open, "Open", ("cmd-enter", "ctrl-enter"), Group::Selected),
-    s(Id::Reveal, "Show in folder", ("cmd-shift-f", "ctrl-shift-f"), Group::Selected),
-    s(Id::Remove, "Remove from list", ("cmd-backspace", "delete"), Group::Selected),
-    s(Id::Stream, "Stream to TV or phone", ("cmd-shift-t", "ctrl-shift-t"), Group::Selected),
-    s(Id::TabOverview, "Details: Overview", same("alt-1"), Group::Selected),
-    s(Id::TabFlow, "Details: Flow", same("alt-2"), Group::Selected),
-    s(Id::TabFiles, "Details: Files", same("alt-3"), Group::Selected),
-    s(Id::TabTrackers, "Details: Trackers", same("alt-4"), Group::Selected),
-    s(Id::Dashboard, "Dashboard", ("cmd-0", "ctrl-0"), Group::View),
-    s(Id::SpeedTest, "Speed test", ("cmd-shift-s", "ctrl-shift-s"), Group::View),
-    s(Id::All, "All downloads", ("cmd-1", "ctrl-1"), Group::View),
-    s(Id::Active, "Downloading", ("cmd-2", "ctrl-2"), Group::View),
-    s(Id::Completed, "Completed", ("cmd-3", "ctrl-3"), Group::View),
-    s(Id::Videos, "Videos", ("cmd-4", "ctrl-4"), Group::View),
-    s(Id::Music, "Music", ("cmd-5", "ctrl-5"), Group::View),
-    s(Id::Documents, "Documents", ("cmd-6", "ctrl-6"), Group::View),
-    s(Id::Archives, "Archives", ("cmd-7", "ctrl-7"), Group::View),
-    s(Id::Programs, "Programs", ("cmd-8", "ctrl-8"), Group::View),
-    s(Id::Images, "Images", ("cmd-9", "ctrl-9"), Group::View),
-    s(Id::Search, "Search", ("cmd-f", "ctrl-f"), Group::View),
-    s(Id::Range24h, "Dashboard: last 24 hours", same("alt-h"), Group::View),
-    s(Id::Range7d, "Dashboard: last 7 days", same("alt-d"), Group::View),
-    s(Id::Network(1), "Network 1 on or off", ("cmd-alt-1", "ctrl-alt-1"), Group::View),
-    s(Id::Network(2), "Network 2 on or off", ("cmd-alt-2", "ctrl-alt-2"), Group::View),
-    s(Id::Network(3), "Network 3 on or off", ("cmd-alt-3", "ctrl-alt-3"), Group::View),
-    s(Id::Network(4), "Network 4 on or off", ("cmd-alt-4", "ctrl-alt-4"), Group::View),
-    s(Id::Network(5), "Network 5 on or off", ("cmd-alt-5", "ctrl-alt-5"), Group::View),
-    s(Id::Back, "Close details, leave stream mode or the tour", same("escape"), Group::Window),
-    s(Id::Theme, "Light or dark", ("cmd-shift-l", "ctrl-shift-l"), Group::Window),
-    s(Id::Settings, "Settings", ("cmd-,", "ctrl-,"), Group::Window),
-    s(Id::Shortcuts, "Keyboard shortcuts", ("cmd-/", "ctrl-/"), Group::Window),
-    s(Id::Tour, "Take the tour", same("f1"), Group::Window),
-    listed(Id::CloseSettings, "Close Settings", ("cmd-w", "ctrl-w"), Group::Window),
-    listed(Id::MacHide, "Hide Rustium Downloader (Mac)", same("cmd-h"), Group::Window),
-    listed(Id::MacQuit, "Quit Rustium Downloader (Mac)", same("cmd-q"), Group::Window),
-    listed(Id::WinMinimise, "Minimise the window", same("win-down"), Group::Window),
-    listed(Id::WinMaximise, "Maximise the window", same("win-up"), Group::Window),
-    listed(Id::WinClose, "Close the window", same("alt-f4"), Group::Window),
-    listed(Id::Confirm, "Confirm a dialog", same("enter"), Group::Dialogs),
-    listed(Id::Cancel, "Cancel a dialog", same("escape"), Group::Dialogs),
-    s(Id::TourNext, "Tour: next", same("right"), Group::Dialogs),
-    s(Id::TourBack, "Tour: back", same("left"), Group::Dialogs),
-    listed(Id::StartStream, "Stream mode: start streaming", ("cmd-enter", "ctrl-enter"), Group::Dialogs),
+    s(Id::AddLink, "shortcut-add-link", ("cmd-n", "ctrl-n"), Group::Downloads),
+    s(Id::Paste, "shortcut-paste-link", ("cmd-v", "ctrl-v"), Group::Downloads),
+    s(Id::OpenTorrent, "shortcut-open-torrent", ("cmd-o", "ctrl-o"), Group::Downloads),
+    s(Id::PauseAll, "shortcut-pause-all", ("cmd-shift-p", "ctrl-shift-p"), Group::Downloads),
+    s(Id::ResumeAll, "shortcut-resume-all", ("cmd-shift-r", "ctrl-shift-r"), Group::Downloads),
+    s(Id::SpeedLimits, "shortcut-speed-limits", ("cmd-l", "ctrl-l"), Group::Downloads),
+    s(Id::StreamMode, "shortcut-stream-mode", ("cmd-t", "ctrl-t"), Group::Downloads),
+    s(Id::Ask, "shortcut-ask", ("cmd-k", "ctrl-k"), Group::Downloads),
+    s(Id::Toggle, "shortcut-toggle", ("cmd-p", "ctrl-p"), Group::Selected),
+    s(Id::Open, "shortcut-open", ("cmd-enter", "ctrl-enter"), Group::Selected),
+    s(Id::Reveal, "shortcut-reveal", ("cmd-shift-f", "ctrl-shift-f"), Group::Selected),
+    s(Id::Remove, "shortcut-remove", ("cmd-backspace", "delete"), Group::Selected),
+    s(Id::Stream, "shortcut-stream", ("cmd-shift-t", "ctrl-shift-t"), Group::Selected),
+    s(Id::TabOverview, "shortcut-tab-overview", same("alt-1"), Group::Selected),
+    s(Id::TabFlow, "shortcut-tab-flow", same("alt-2"), Group::Selected),
+    s(Id::TabFiles, "shortcut-tab-files", same("alt-3"), Group::Selected),
+    s(Id::TabTrackers, "shortcut-tab-trackers", same("alt-4"), Group::Selected),
+    s(Id::Dashboard, "shortcut-dashboard", ("cmd-0", "ctrl-0"), Group::View),
+    s(Id::SpeedTest, "shortcut-speed-test", ("cmd-shift-s", "ctrl-shift-s"), Group::View),
+    s(Id::All, "shortcut-all", ("cmd-1", "ctrl-1"), Group::View),
+    s(Id::Active, "shortcut-active", ("cmd-2", "ctrl-2"), Group::View),
+    s(Id::Completed, "shortcut-completed", ("cmd-3", "ctrl-3"), Group::View),
+    s(Id::Videos, "shortcut-videos", ("cmd-4", "ctrl-4"), Group::View),
+    s(Id::Music, "shortcut-music", ("cmd-5", "ctrl-5"), Group::View),
+    s(Id::Documents, "shortcut-documents", ("cmd-6", "ctrl-6"), Group::View),
+    s(Id::Archives, "shortcut-archives", ("cmd-7", "ctrl-7"), Group::View),
+    s(Id::Programs, "shortcut-programs", ("cmd-8", "ctrl-8"), Group::View),
+    s(Id::Images, "shortcut-images", ("cmd-9", "ctrl-9"), Group::View),
+    s(Id::Search, "shortcut-search", ("cmd-f", "ctrl-f"), Group::View),
+    s(Id::Range24h, "shortcut-range-24h", same("alt-h"), Group::View),
+    s(Id::Range7d, "shortcut-range-7d", same("alt-d"), Group::View),
+    s(Id::Network(1), "shortcut-network-1", ("cmd-alt-1", "ctrl-alt-1"), Group::View),
+    s(Id::Network(2), "shortcut-network-2", ("cmd-alt-2", "ctrl-alt-2"), Group::View),
+    s(Id::Network(3), "shortcut-network-3", ("cmd-alt-3", "ctrl-alt-3"), Group::View),
+    s(Id::Network(4), "shortcut-network-4", ("cmd-alt-4", "ctrl-alt-4"), Group::View),
+    s(Id::Network(5), "shortcut-network-5", ("cmd-alt-5", "ctrl-alt-5"), Group::View),
+    s(Id::Back, "shortcut-back", same("escape"), Group::Window),
+    s(Id::Theme, "shortcut-theme", ("cmd-shift-l", "ctrl-shift-l"), Group::Window),
+    s(Id::Settings, "shortcut-settings", ("cmd-,", "ctrl-,"), Group::Window),
+    s(Id::Shortcuts, "shortcut-shortcuts", ("cmd-/", "ctrl-/"), Group::Window),
+    s(Id::Tour, "shortcut-tour", same("f1"), Group::Window),
+    listed(Id::CloseSettings, "shortcut-close-settings", ("cmd-w", "ctrl-w"), Group::Window),
+    listed(Id::MacHide, "shortcut-mac-hide", same("cmd-h"), Group::Window),
+    listed(Id::MacQuit, "shortcut-mac-quit", same("cmd-q"), Group::Window),
+    listed(Id::WinMinimise, "shortcut-win-minimise", same("win-down"), Group::Window),
+    listed(Id::WinMaximise, "shortcut-win-maximise", same("win-up"), Group::Window),
+    listed(Id::WinClose, "shortcut-win-close", same("alt-f4"), Group::Window),
+    listed(Id::Confirm, "shortcut-confirm", same("enter"), Group::Dialogs),
+    listed(Id::Cancel, "shortcut-cancel", same("escape"), Group::Dialogs),
+    s(Id::TourNext, "shortcut-tour-next", same("right"), Group::Dialogs),
+    s(Id::TourBack, "shortcut-tour-back", same("left"), Group::Dialogs),
+    listed(Id::StartStream, "shortcut-start-stream", ("cmd-enter", "ctrl-enter"), Group::Dialogs),
 ];
 
 impl Shortcut {
+    /// The label in the language shown now.
+    pub fn text(&self) -> String {
+        crate::i18n::text(self.label, None)
+    }
+
     /// The key for the system the app runs on, in GPUI's notation.
     pub fn native(&self) -> &'static str {
         if cfg!(target_os = "macos") { self.mac } else { self.other }
@@ -278,12 +284,8 @@ pub fn display(keys: &str, mac: bool) -> String {
         out.push_str(&name);
         out
     } else {
-        let mut out: Vec<String> = Vec::new();
-        for (on, word) in [(ctrl, "Ctrl"), (alt, "Alt"), (shift, "Shift"), (cmd, "Win")] {
-            if on {
-                out.push(word.to_string());
-            }
-        }
+        let words = [(ctrl, t!("key-ctrl")), (alt, t!("key-alt")), (shift, t!("key-shift")), (cmd, t!("key-win"))];
+        let mut out: Vec<String> = words.into_iter().filter_map(|(on, word)| on.then_some(word)).collect();
         out.push(name);
         out.join("+")
     }
@@ -291,23 +293,23 @@ pub fn display(keys: &str, mac: bool) -> String {
 
 fn key_name(key: &str, mac: bool) -> String {
     let named = match (key, mac) {
-        ("escape", false) => "Esc",
-        ("escape", true) => "\u{238B}",
-        ("enter", false) => "Enter",
-        ("enter", true) => "\u{21A9}",
-        ("delete", false) => "Delete",
-        ("delete", true) => "\u{2326}",
-        ("backspace", false) => "Backspace",
-        ("backspace", true) => "\u{232B}",
-        ("left", false) => "Left",
-        ("left", true) => "\u{2190}",
-        ("right", false) => "Right",
-        ("right", true) => "\u{2192}",
-        ("space", _) => "Space",
-        _ => "",
+        ("escape", false) => t!("key-esc"),
+        ("escape", true) => "\u{238B}".to_string(),
+        ("enter", false) => t!("key-enter"),
+        ("enter", true) => "\u{21A9}".to_string(),
+        ("delete", false) => t!("key-delete"),
+        ("delete", true) => "\u{2326}".to_string(),
+        ("backspace", false) => t!("key-backspace"),
+        ("backspace", true) => "\u{232B}".to_string(),
+        ("left", false) => t!("key-left"),
+        ("left", true) => "\u{2190}".to_string(),
+        ("right", false) => t!("key-right"),
+        ("right", true) => "\u{2192}".to_string(),
+        ("space", _) => t!("key-space"),
+        _ => String::new(),
     };
     if !named.is_empty() {
-        return named.to_string();
+        return named;
     }
     if key.len() > 1 && key.starts_with('f') && key[1..].chars().all(|c| c.is_ascii_digit()) {
         return key.to_uppercase();
@@ -396,8 +398,7 @@ pub fn bind(cx: &mut App) {
 
 /// A tooltip with the shortcut's label and key.
 pub fn tooltip(id: Id) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
-    let s = get(id);
-    labelled(s.label, id)
+    labelled(get(id).text(), id)
 }
 
 /// A tooltip with words of its own and the key of a shortcut, for a button
@@ -483,8 +484,10 @@ mod tests {
     #[test]
     fn labels_are_plain() {
         for s in ALL {
-            assert!(!s.label.contains('\u{2014}') && !s.label.contains('\u{2013}'), "no dashes: {}", s.label);
-            assert!(!s.label.ends_with('.'), "no full stops: {}", s.label);
+            assert!(crate::i18n::english_has(s.label), "not in English: {}", s.label);
+            let label = s.text();
+            assert!(!label.contains('\u{2014}') && !label.contains('\u{2013}'), "no dashes: {label}");
+            assert!(!label.ends_with('.'), "no full stops: {label}");
         }
     }
 

@@ -44,14 +44,14 @@ fn legend(t: &SpeedTrace, cx: &App) -> Div {
     h_flex()
         .gap_4()
         .text_xs()
-        .child(item(linear_gradient(90., linear_color_stop(ramp[0], 0.), linear_color_stop(ramp[4], 1.)), "Fastest".into(), t.peak_bps()))
+        .child(item(linear_gradient(90., linear_color_stop(ramp[0], 0.), linear_color_stop(ramp[4], 1.)), t!("history-fastest"), t.peak_bps()))
         .when(nets.len() > 1, |this| {
             this.children(nets.into_iter().map(|(kind, name, values)| {
                 let peak = values.iter().copied().fold(0.0, f32::max) as u64;
                 item(kind_color(kind).into(), name, peak)
             }))
         })
-        .child(div().text_color(muted).child(format!("Ran {}", elapsed(t.seconds()))))
+        .child(div().text_color(muted).child(t!("history-ran", time = elapsed(t.seconds()))))
 }
 
 /// Shows a download in the list with its details open.
@@ -87,7 +87,7 @@ pub fn dashboard_card(app: &RustiumApp, ink: Ink, cx: &mut Context<RustiumApp>) 
                         .flex_1()
                         .min_w_0()
                         .child(div().text_size(px(12.5)).font_weight(FontWeight::MEDIUM).truncate().child(d.file_name.clone()))
-                        .child(note(format!("{} at best  \u{b7}  {}", format::speed(t.peak_bps()), elapsed(t.seconds())), cx)),
+                        .child(note(t!("history-row", speed = format::speed(t.peak_bps()), time = elapsed(t.seconds())), cx)),
                 )
                 .child(div().id(("speed-history-chart", ix)).w(relative(0.42)).h(px(30.)).flex_shrink_0().child(trace_chart::chart(
                     "speed-history-trace",
@@ -105,8 +105,8 @@ pub fn dashboard_card(app: &RustiumApp, ink: Ink, cx: &mut Context<RustiumApp>) 
                     .gap_2()
                     .px_2()
                     .child(icons::sized(Glyph::Curves, 14., cx))
-                    .child(title("Speed history").flex_1())
-                    .child(note("Click one for its graph", cx)),
+                    .child(title(t!("history-title")).flex_1())
+                    .child(note(t!("history-hint"), cx)),
             )
             .children(rows),
     )

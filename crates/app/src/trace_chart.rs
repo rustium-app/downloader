@@ -39,11 +39,11 @@ pub fn kind_color(kind: Option<NetworkKind>) -> Hsla {
 /// "12 s", "4 min", "1 h 5 min".
 pub fn elapsed(seconds: u64) -> String {
     match seconds {
-        0..=59 => format!("{seconds} s"),
-        60..=3599 => format!("{} min", (seconds as f64 / 60.0).round() as u64),
+        0..=59 => t!("time-seconds", s = seconds),
+        60..=3599 => t!("time-minutes", m = (seconds as f64 / 60.0).round() as u64),
         _ => match (seconds / 3600, (seconds % 3600) / 60) {
-            (h, 0) => format!("{h} h"),
-            (h, m) => format!("{h} h {m} min"),
+            (h, 0) => t!("time-hours", h = h),
+            (h, m) => t!("time-hours-minutes", h = h, m = m),
         },
     }
 }
@@ -73,7 +73,7 @@ pub fn chart(id: &'static str, trace: Trace, ink: Ink) -> impl IntoElement {
                 write(text, 10., FontWeight::NORMAL, ink.muted, (left - 9.0, y), (1.0, 0.5), window, cx);
             }
             let half = elapsed(trace.seconds / 2);
-            for (x, text, anchor) in [(left, "Start".to_string(), 0.0), ((left + right) / 2.0, half, 0.5), (right, elapsed(trace.seconds), 1.0)] {
+            for (x, text, anchor) in [(left, t!("trace-start"), 0.0), ((left + right) / 2.0, half, 0.5), (right, elapsed(trace.seconds), 1.0)] {
                 write(text, 10., FontWeight::NORMAL, ink.muted, (x, bottom + 12.0), (anchor, 0.5), window, cx);
             }
         }
@@ -114,7 +114,7 @@ pub fn chart(id: &'static str, trace: Trace, ink: Ink) -> impl IntoElement {
             dot(hx, hy, 3.4, ramp[1], window);
             dot(hx, hy, 1.4, if ink.dark { black() } else { white() }, window);
             let at_secs = (trace.seconds as f64 * i as f64 / (count - 1) as f64).round() as u64;
-            let text = format!("{}  at {}", format::speed(trace.total[i.min(count - 1)] as u64), elapsed(at_secs));
+            let text = t!("trace-readout", speed = format::speed(trace.total[i.min(count - 1)] as u64), time = elapsed(at_secs));
             pill(text, hx, top + 22.0, (left, right), ink, window, cx);
         }
     })

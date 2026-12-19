@@ -18,16 +18,21 @@ anyhow = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # Where the speed test's share picture is saved (the Pictures folder).
 dirs = "6"
+# The app's words in every language (Project Fluent, Apache-2.0 OR MIT): plural rules per
+# language, catalogs in locales/<code>/main.ftl built into the binary.
+fluent-bundle = "0.16"
+unic-langid = "0.9"
 # "speech": the kit's microphone input, used by Just ask's push-to-talk.
 gpui-kit = { version = "0.13", features = ["speech"] }
 # Thumbnails: decode photos and store the small squares (already built for GPUI).
 image = "0.25"
 qrcode = { version = "0.14", default-features = false }
 raw-window-handle = "0.6"
-# The speed test's share picture: drawn as SVG and made into a PNG (both already built for GPUI),
-# its words from the font files' outlines.
-resvg = { version = "0.49", default-features = false }
-ttf-parser = "0.25"
+# The speed test's share picture: drawn as SVG and made into a PNG, its words set with the
+# computer's own fonts and shaped (all already built for GPUI).
+resvg = { version = "0.49", default-features = false, features = ["text", "system-fonts"] }
+# "Same as the computer": the language Windows or macOS is set to.
+sys-locale = "0.3"
 # Settings: saved as settings.json in the data folder (settings branch).
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

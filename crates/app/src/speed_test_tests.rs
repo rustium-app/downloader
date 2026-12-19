@@ -37,3 +37,9 @@ fn the_page_says_what_it_is_doing() {
     state.now = Some((0, SpeedStage::Upload));
     assert_eq!(doing(&state, 1), "Upload  \u{b7}  Wi-Fi");
 }
+
+#[test]
+fn a_tethered_phone_is_named_plainly() {
+    assert_eq!(super::shown_name(Some(NetworkKind::Phone), "Ethernet 3 (Remote NDIS based Internet Sharing Device)"), "Phone (mobile data)");
+    assert_eq!(super::shown_name(Some(NetworkKind::WiFi), "Wi-Fi 2"), "Wi-Fi 2");
+}

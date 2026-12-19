@@ -65,15 +65,15 @@ pub fn kind_icon(kind: FileKind) -> Glyph {
     }
 }
 
-pub fn kind_label(kind: FileKind) -> &'static str {
+pub fn kind_label(kind: FileKind) -> String {
     match kind {
-        FileKind::Video => "Videos",
-        FileKind::Music => "Music",
-        FileKind::Document => "Documents",
-        FileKind::Archive => "Archives",
-        FileKind::Program => "Programs",
-        FileKind::Image => "Images",
-        FileKind::Other => "Other",
+        FileKind::Video => t!("kind-videos"),
+        FileKind::Music => t!("kind-music"),
+        FileKind::Document => t!("kind-documents"),
+        FileKind::Archive => t!("kind-archives"),
+        FileKind::Program => t!("kind-programs"),
+        FileKind::Image => t!("kind-images"),
+        FileKind::Other => t!("kind-other"),
     }
 }
 

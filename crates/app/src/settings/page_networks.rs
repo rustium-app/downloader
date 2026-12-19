@@ -18,10 +18,10 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
     let networks = cx.global::<Store>().engine.networks();
     let downloads = this.main.upgrade().map(|m| m.read(cx).downloads.clone()).unwrap_or_default();
 
-    let mut combine = card(Some("Every network at once"), cx).child(row(
+    let mut combine = card(Some(t!("settings-networks-all")), cx).child(row(
         true,
-        "Combine networks",
-        Some("Splits each web download across Wi-Fi, Ethernet and a connected phone together".into()),
+        t!("settings-networks-combine"),
+        Some(t!("settings-networks-combine-note").into()),
         switch("combine", nets.combine, |on, _, cx| {
             if on {
                 system::combine(cx);
@@ -41,16 +41,16 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
         let ids: Vec<NetworkId> = networks.iter().map(|n| n.id.clone()).collect();
         combine = combine.child(row(
             false,
-            "Use only",
-            Some("Downloads go over this network alone".into()),
+            t!("settings-networks-only"),
+            Some(t!("settings-networks-only-note").into()),
             choices("only", &options, current, move |ix, _, cx| system::use_only(&ids[ix], cx), cx),
             cx,
         ));
     }
 
-    let mut list = card(Some("Your networks"), cx);
+    let mut list = card(Some(t!("settings-networks-yours")), cx);
     if networks.is_empty() {
-        list = list.child(text_row(true, "No networks found yet. Downloads use this computer's usual connection.", cx));
+        list = list.child(text_row(true, t!("settings-networks-none"), cx));
     }
     for (ix, net) in networks.iter().enumerate() {
         let carrying: Vec<_> = downloads
@@ -62,10 +62,10 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
             .filter(|d| d.state != DownloadState::Completed || d.per_network.iter().any(|s| s.network == net.id))
             .flat_map(|d| d.per_network.iter().filter(|s| s.network == net.id).map(|s| s.bytes))
             .sum();
+        let ip = net.local_ip.to_string();
         let detail = match carrying.len() {
-            0 => format!("{}  ·  {} moved", net.local_ip, format::bytes(moved)),
-            1 => format!("{}  ·  carrying 1 download", net.local_ip),
-            n => format!("{}  ·  carrying {n} downloads", net.local_ip),
+            0 => t!("settings-networks-moved", ip = ip, size = format::bytes(moved)),
+            n => t!("settings-networks-carrying", ip = ip, count = n),
         };
         let id = net.id.clone();
         let color = theme::network_color(ix, cx);
@@ -102,13 +102,9 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
     }
 
     v_flex_page()
-        .child(heading(Section::Networks.title(), "Rustium can pull one file over every connection you have", cx))
+        .child(heading(Section::Networks.title(), t!("settings-networks-line"), cx))
         .child(combine)
         .child(list)
-        .child(card(None, cx).child(text_row(
-            true,
-            "The last network that is on always stays on, so downloads have a way out. Torrents use the computer's usual route.",
-            cx,
-        )))
+        .child(card(None, cx).child(text_row(true, t!("settings-networks-last-on"), cx)))
         .into_any_element()
 }

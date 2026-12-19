@@ -34,6 +34,7 @@ pub type Targets = Rc<RefCell<HashMap<Target, Bounds<Pixels>>>>;
 struct Step {
     /// Parts to light up together; none for a card in the middle.
     targets: &'static [Target],
+    /// Message ids of the card's title and words.
     title: &'static str,
     body: &'static str,
 }
@@ -41,48 +42,48 @@ struct Step {
 const STEPS: &[Step] = &[
     Step {
         targets: &[],
-        title: "Welcome to Rustium Downloader",
-        body: "Here's a quick look around. It takes about a minute, and you can replay it any time from the ? button.",
+        title: "tour-welcome-title",
+        body: "tour-welcome",
     },
     Step {
         targets: &[Target::AddLink],
-        title: "Add a download",
-        body: "Paste a web link or a magnet link here, or open a .torrent file from it. Ctrl+N and Ctrl+O are the shortcuts, and you can drop .torrent files onto the window.",
+        title: "tour-add-title",
+        body: "tour-add",
     },
     Step {
         targets: &[Target::Paste],
-        title: "Paste and go",
-        body: "Copied a link somewhere else? Press Paste, or Ctrl+V anywhere in the app, and it starts right away.",
+        title: "tour-paste-title",
+        body: "tour-paste",
     },
     Step {
         targets: &[Target::PauseResume],
-        title: "Pause or resume everything",
-        body: "Amber pauses every download. Green picks them all up again from where they stopped.",
+        title: "tour-pause-title",
+        body: "tour-pause",
     },
     Step {
         targets: &[Target::Tv],
-        title: "Watch on your TV or phone",
-        body: "Press TV, tick a video or up to 20 photos in the list, then scan the QR code with your phone or open the address in your TV's browser.",
+        title: "tour-tv-title",
+        body: "tour-tv",
     },
     Step {
         targets: &[Target::Search],
-        title: "Find a download",
-        body: "Type part of a name to filter the list. Ctrl+F jumps here.",
+        title: "tour-search-title",
+        body: "tour-search",
     },
     Step {
         targets: &[Target::Sidebar],
-        title: "Browse your downloads",
-        body: "Show what's downloading or finished, or just your videos, music, photos and more. At the bottom are your networks: Rustium Downloader can split a web download across all of them, and you can switch one off.",
+        title: "tour-sidebar-title",
+        body: "tour-sidebar",
     },
     Step {
         targets: &[Target::List],
-        title: "Download details",
-        body: "Click any download to see its chunk map, speed, peers and files.",
+        title: "tour-details-title",
+        body: "tour-details",
     },
     Step {
         targets: &[Target::Help],
-        title: "Replay this tour",
-        body: "Press ? any time to see this tour again. Enjoy Rustium Downloader!",
+        title: "tour-replay-title",
+        body: "tour-replay",
     },
 ];
 
@@ -192,9 +193,9 @@ pub fn render(app: &RustiumApp, ix: usize, window: &mut Window, cx: &mut Context
         .border_1()
         .border_color(border)
         .shadow_lg()
-        .child(div().text_xs().text_color(muted).child(format!("{} of {}", ix + 1, STEPS.len())))
-        .child(div().text_base().font_semibold().child(crate::icons::with_wordmark(step.title, 15., cx)))
-        .child(div().text_sm().text_color(muted).child(crate::menus::native_keys(step.body)))
+        .child(div().text_xs().text_color(muted).child(t!("tour-step-count", step = ix + 1, total = STEPS.len())))
+        .child(div().text_base().font_semibold().child(crate::icons::with_wordmark(&crate::i18n::text(step.title, None), 15., cx)))
+        .child(div().text_sm().text_color(muted).child(crate::menus::native_keys(&crate::i18n::text(step.body, None))))
         .child(buttons(ix, cx));
     let card = match hole {
         // A tall part (the sidebar, the list): beside it if there is room,
@@ -223,10 +224,11 @@ pub fn render(app: &RustiumApp, ix: usize, window: &mut Window, cx: &mut Context
 fn buttons(ix: usize, cx: &mut Context<RustiumApp>) -> impl IntoElement {
     let last = ix + 1 == STEPS.len();
     let next_label = match ix {
-        0 => "Start the tour",
-        _ if last => "Finish",
-        _ => "Next",
+        0 => t!("tour-start"),
+        _ if last => t!("tour-finish"),
+        _ => t!("tour-next"),
     };
+    let skip_label = if ix == 0 { t!("tour-not-now") } else { t!("tour-skip") };
     h_flex()
         .pt_2()
         .justify_between()
@@ -234,8 +236,8 @@ fn buttons(ix: usize, cx: &mut Context<RustiumApp>) -> impl IntoElement {
             Button::new("tour-skip")
                 .ghost()
                 .small()
-                .label(if ix == 0 { "Not now" } else { "Skip tour" })
-                .tooltip_with_action(if ix == 0 { "Not now" } else { "Skip tour" }, &crate::shortcuts::Back, Some(crate::app::CONTEXT))
+                .label(skip_label.clone())
+                .tooltip_with_action(skip_label, &crate::shortcuts::Back, Some(crate::app::CONTEXT))
                 .on_click(cx.listener(|this, _, _, cx| finish(this, cx))),
         )
         .child(
@@ -246,8 +248,8 @@ fn buttons(ix: usize, cx: &mut Context<RustiumApp>) -> impl IntoElement {
                         Button::new("tour-back")
                             .outline()
                             .small()
-                            .label("Back")
-                            .tooltip_with_action("Back", &crate::shortcuts::TourBack, Some(crate::app::CONTEXT))
+                            .label(t!("tour-back"))
+                            .tooltip_with_action(t!("tour-back"), &crate::shortcuts::TourBack, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(move |this, _, _, cx| go(this, ix - 1, cx))),
                     )
                 })
@@ -255,7 +257,7 @@ fn buttons(ix: usize, cx: &mut Context<RustiumApp>) -> impl IntoElement {
                     Button::new("tour-next")
                         .primary()
                         .small()
-                        .label(next_label)
+                        .label(next_label.clone())
                         .tooltip_with_action(next_label, &crate::shortcuts::TourNext, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(move |this, _, _, cx| go(this, ix + 1, cx))),
                 ),
@@ -271,8 +273,10 @@ mod tests {
         assert!(STEPS.len() >= 5);
         assert!(STEPS[0].targets.is_empty(), "the tour opens with a welcome card");
         for s in STEPS {
-            assert!(!s.title.is_empty() && !s.body.is_empty());
-            assert!(!s.body.contains('\u{2014}'), "no em dashes in copy");
+            assert!(crate::i18n::english_has(s.title) && crate::i18n::english_has(s.body), "not in English: {} {}", s.title, s.body);
+            let (title, body) = (crate::i18n::text(s.title, None), crate::i18n::text(s.body, None));
+            assert!(!title.is_empty() && !body.is_empty());
+            assert!(!body.contains('\u{2014}'), "no em dashes in copy");
         }
     }
 }

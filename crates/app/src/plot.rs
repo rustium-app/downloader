@@ -45,8 +45,9 @@ pub fn round_up(v: f64, least: f64) -> f64 {
 
 /// Axis labels drop digits that say nothing: "16 MB", not "16.0 MB".
 pub fn short(text: String) -> String {
+    let mark = t!("format-decimal");
     match text.split_once(' ') {
-        Some((n, unit)) if n.contains('.') => format!("{} {unit}", n.trim_end_matches('0').trim_end_matches('.')),
+        Some((n, unit)) if n.contains(mark.as_str()) => format!("{} {unit}", n.trim_end_matches('0').trim_end_matches(mark.as_str())),
         _ => text,
     }
 }

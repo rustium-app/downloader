@@ -114,8 +114,8 @@ fn header(d: &DownloadSnapshot, torrent: bool, tab: DetailsTab, cx: &mut Context
                         Button::new("details-stream")
                             .small()
                             .outline()
-                            .child(icons::with_label(Glyph::Tv, if photo { "Stream photos" } else { "Stream" }, cx))
-                            .tooltip_with_action("Watch on your TV or phone over Wi-Fi", &crate::shortcuts::StreamSelected, Some(crate::app::CONTEXT))
+                            .child(icons::with_label(Glyph::Tv, if photo { t!("details-stream-photos") } else { t!("details-stream") }, cx))
+                            .tooltip_with_action(t!("details-stream-tip"), &crate::shortcuts::StreamSelected, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 if photo {
                                     stream_picker::begin(this, Some(id), cx);
@@ -137,18 +137,25 @@ fn header(d: &DownloadSnapshot, torrent: bool, tab: DetailsTab, cx: &mut Context
                 )
                 .child(
                     icons::icon_button("close-details", Glyph::Close, cx)
-                        .tooltip_with_action("Close details", &crate::shortcuts::Back, Some(crate::app::CONTEXT))
+                        .tooltip_with_action(t!("details-close-tip"), &crate::shortcuts::Back, Some(crate::app::CONTEXT))
                         .on_click(cx.listener(|this, _, _, cx| this.close_details(cx))),
                 ),
         )
 }
 
-fn tab_pill(label: &'static str, tab: DetailsTab, current: DetailsTab, cx: &mut Context<RustiumApp>) -> impl IntoElement {
+/// `id` names the element; the tab's name comes from the catalog.
+fn tab_pill(id: &'static str, tab: DetailsTab, current: DetailsTab, cx: &mut Context<RustiumApp>) -> impl IntoElement {
     let t = cx.theme();
     let selected = tab == current;
+    let label = match tab {
+        DetailsTab::Overview => t!("details-tab-overview"),
+        DetailsTab::Flow => t!("details-tab-flow"),
+        DetailsTab::Files => t!("details-tab-files"),
+        DetailsTab::Trackers => t!("details-tab-trackers"),
+    };
     let (on_bg, hover_bg, fg, muted) = (t.secondary_active, t.secondary_hover, t.foreground, t.muted_foreground);
     div()
-        .id(label)
+        .id(id)
         .px_3()
         .py_1()
         .rounded_full()
@@ -159,7 +166,7 @@ fn tab_pill(label: &'static str, tab: DetailsTab, current: DetailsTab, cx: &mut 
         .when(!selected, |this| this.hover(|s| s.bg(hover_bg)))
         .on_click(cx.listener(move |this, _, _, cx| this.set_details_tab(tab, cx)))
         // Settings branch: each tab's name and key.
-        .tooltip(crate::shortcuts::labelled(label, match tab {
+        .tooltip(crate::shortcuts::labelled(label.clone(), match tab {
             DetailsTab::Overview => crate::shortcuts::Id::TabOverview,
             DetailsTab::Flow => crate::shortcuts::Id::TabFlow,
             DetailsTab::Files => crate::shortcuts::Id::TabFiles,
@@ -170,12 +177,12 @@ fn tab_pill(label: &'static str, tab: DetailsTab, current: DetailsTab, cx: &mut 
 
 fn state_text(d: &DownloadSnapshot) -> String {
     match &d.state {
-        DownloadState::Queued => "Waiting in line".into(),
-        DownloadState::Connecting => "Connecting".into(),
-        DownloadState::Downloading => "Downloading".into(),
-        DownloadState::Paused => "Paused".into(),
-        DownloadState::Completed => "Finished".into(),
-        DownloadState::Failed(_) => "Stopped with an error".into(),
+        DownloadState::Queued => t!("details-state-queued"),
+        DownloadState::Connecting => t!("details-state-connecting"),
+        DownloadState::Downloading => t!("details-state-downloading"),
+        DownloadState::Paused => t!("details-state-paused"),
+        DownloadState::Completed => t!("details-state-finished"),
+        DownloadState::Failed(_) => t!("details-state-failed"),
     }
 }
 
@@ -215,10 +222,10 @@ fn overview(
                     .child(
                         h_flex()
                             .gap_4()
-                            .child(legend("Done", ramp_swatch()))
-                            .child(legend("Arriving now", colors.live.into()))
-                            .when(any_missing, |this| this.child(legend("Missing", colors.missing.into())))
-                            .child(legend("Not yet", track.into())),
+                            .child(legend(t!("details-legend-done"), ramp_swatch()))
+                            .child(legend(t!("details-legend-arriving"), colors.live.into()))
+                            .when(any_missing, |this| this.child(legend(t!("details-legend-missing"), colors.missing.into())))
+                            .child(legend(t!("details-legend-not-yet"), track.into())),
                     )
                     .child(caption),
             ),
@@ -229,14 +236,14 @@ fn overview(
 
 fn map_caption(d: &DownloadSnapshot, details: &DownloadDetails) -> String {
     match (details.pieces, details.piece_size) {
-        (Some(n), Some(size)) => format!("{n} pieces of {}", format::bytes(size)),
-        _ if d.connections > 1 => format!("Split across {} connections", d.connections),
-        _ if d.resumable => "Can pause and resume".into(),
+        (Some(n), Some(size)) => t!("details-map-pieces", count = n, size = format::bytes(size)),
+        _ if d.connections > 1 => t!("details-map-split", count = d.connections),
+        _ if d.resumable => t!("details-map-resumable"),
         _ => String::new(),
     }
 }
 
-fn legend(label: &'static str, swatch: Background) -> impl IntoElement {
+fn legend(label: String, swatch: Background) -> impl IntoElement {
     h_flex()
         .gap_1p5()
         .child(div().size(px(6.)).rounded(px(1.5)).bg(swatch))
@@ -269,11 +276,11 @@ fn chunk_map(map: &[ChunkCell], running: bool, size_unknown: bool, failed: bool,
     };
     if map.is_empty() {
         let note = if running && size_unknown {
-            "The server didn't say how big the file is, so there's no chunk map for it."
+            t!("details-map-no-size")
         } else if running {
-            "The chunk map appears as soon as data starts arriving."
+            t!("details-map-waiting")
         } else {
-            "The chunk map appears once this download runs."
+            t!("details-map-idle")
         };
         return div()
             .h(px(18.))
@@ -331,26 +338,26 @@ fn stats(app: &RustiumApp, d: &DownloadSnapshot, x: &DownloadDetails, cx: &App) 
     let speed = |bps: u64, limit: u64| match (running, limit) {
         (false, _) => idle(),
         (true, 0) => format::speed(bps),
-        (true, limit) => format!("{} (limit {})", format::speed(bps), format::limit(limit)),
+        (true, limit) => t!("details-speed-limited", speed = format::speed(bps), limit = format::limit(limit)),
     };
     let left = d.eta_secs.filter(|_| running).map(format::duration).unwrap_or_else(idle);
-    let rows: [[(&str, String); 4]; 2] = if d.source == Source::Torrent {
+    let rows: [[(String, String); 4]; 2] = if d.source == Source::Torrent {
         [
             [
-                ("Downloaded", format::progress(d.downloaded, d.total)),
-                ("Download speed", speed(d.speed_bps, d.down_limit_bps)),
-                ("Upload speed", speed(d.upload_bps, d.up_limit_bps)),
-                ("Time left", left),
+                (t!("details-downloaded"), format::progress(d.downloaded, d.total)),
+                (t!("details-download-speed"), speed(d.speed_bps, d.down_limit_bps)),
+                (t!("details-upload-speed"), speed(d.upload_bps, d.up_limit_bps)),
+                (t!("details-time-left"), left),
             ],
             [
-                ("Peers", match (running, d.checking) {
+                (t!("details-peers"), match (running, d.checking) {
                     (false, _) => idle(),
-                    (true, true) => "Checking files".to_string(),
-                    (true, false) => format!("{} connected", x.peers),
+                    (true, true) => t!("details-checking"),
+                    (true, false) => t!("details-peers-connected", count = x.peers),
                 }),
-                ("Seeds", if running { x.seeds.to_string() } else { idle() }),
-                ("Peers found", if running { x.known_peers.to_string() } else { idle() }),
-                ("Uploaded", format::bytes(x.uploaded)),
+                (t!("details-seeds"), if running { x.seeds.to_string() } else { idle() }),
+                (t!("details-peers-found"), if running { x.known_peers.to_string() } else { idle() }),
+                (t!("details-uploaded"), format::bytes(x.uploaded)),
             ],
         ]
     } else {
@@ -362,16 +369,16 @@ fn stats(app: &RustiumApp, d: &DownloadSnapshot, x: &DownloadDetails, cx: &App) 
             .collect();
         [
             [
-                ("Downloaded", format::progress(d.downloaded, d.total)),
-                ("Speed", speed(d.speed_bps, d.down_limit_bps)),
-                ("Time left", left),
-                ("Connections", if running { d.connections.to_string() } else { idle() }),
+                (t!("details-downloaded"), format::progress(d.downloaded, d.total)),
+                (t!("details-speed"), speed(d.speed_bps, d.down_limit_bps)),
+                (t!("details-time-left"), left),
+                (t!("details-connections"), if running { d.connections.to_string() } else { idle() }),
             ],
             [
-                ("Networks", if nets.is_empty() { idle() } else { nets.join(", ") }),
-                ("Server", x.host.clone().unwrap_or_else(idle)),
-                ("Pause and resume", if d.resumable { "Supported".into() } else { "Not supported".into() }),
-                ("Added", ago(d.added_at)),
+                (t!("details-networks"), if nets.is_empty() { idle() } else { nets.join(", ") }),
+                (t!("details-server"), x.host.clone().unwrap_or_else(idle)),
+                (t!("details-resume"), if d.resumable { t!("details-supported") } else { t!("details-not-supported") }),
+                (t!("details-added"), ago(d.added_at)),
             ],
         ]
     };
@@ -395,12 +402,11 @@ fn ago(unix: u64) -> String {
         .map(|d| d.as_secs())
         .unwrap_or(unix);
     let secs = now.saturating_sub(unix);
-    let plural = |n: u64, unit: &str| format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" });
     match secs {
-        0..=59 => "just now".into(),
-        60..=3599 => plural(secs / 60, "minute"),
-        3600..=86_399 => plural(secs / 3600, "hour"),
-        _ => plural(secs / 86_400, "day"),
+        0..=59 => t!("details-added-now"),
+        60..=3599 => t!("details-added-minutes", count = secs / 60),
+        3600..=86_399 => t!("details-added-hours", count = secs / 3600),
+        _ => t!("details-added-days", count = secs / 86_400),
     }
 }
 
@@ -408,7 +414,7 @@ fn files(x: &DownloadDetails, cx: &App) -> AnyElement {
     let t = cx.theme();
     let (muted, track, fill) = (t.muted_foreground, t.muted, t.primary);
     if x.files.is_empty() {
-        return note("The file list arrives with the torrent's details from other peers.", muted);
+        return note(t!("details-files-empty"), muted);
     }
     div()
         .id("details-files")
@@ -437,7 +443,7 @@ fn files(x: &DownloadDetails, cx: &App) -> AnyElement {
                         .text_xs()
                         .text_color(muted)
                         .text_right()
-                        .child(format!("{:.0}%", share * 100.0)),
+                        .child(format::percent(share * 100.0)),
                 )
         })))
         .into_any_element()
@@ -446,7 +452,7 @@ fn files(x: &DownloadDetails, cx: &App) -> AnyElement {
 fn trackers(x: &DownloadDetails, cx: &App) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     if x.trackers.is_empty() {
-        return note("This torrent lists no trackers, so Rustium Downloader finds peers through the DHT network instead.", muted);
+        return note(t!("details-trackers-empty"), muted);
     }
     div()
         .id("details-trackers")
@@ -471,6 +477,6 @@ fn tracker_host(url: &str) -> String {
     if host.is_empty() { url.to_string() } else { host.to_string() }
 }
 
-fn note(text: &'static str, muted: Hsla) -> AnyElement {
+fn note(text: String, muted: Hsla) -> AnyElement {
     div().text_sm().text_color(muted).child(text).into_any_element()
 }

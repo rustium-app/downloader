@@ -42,11 +42,11 @@ pub enum Filter {
 }
 
 impl Filter {
-    pub fn title(self) -> &'static str {
+    pub fn title(self) -> String {
         match self {
-            Filter::All => "All Downloads",
-            Filter::Active => "Downloading",
-            Filter::Completed => "Completed",
+            Filter::All => t!("filter-all"),
+            Filter::Active => t!("filter-active"),
+            Filter::Completed => t!("filter-completed"),
             Filter::Kind(kind) => theme::kind_label(kind),
         }
     }
@@ -123,9 +123,9 @@ pub struct RustiumApp {
 
 impl RustiumApp {
     pub fn new(engine: Engine, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let search = cx.new(|cx| InputState::new(window, cx).placeholder("Search downloads"));
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("app-search-placeholder")));
         let link_input = cx.new(|cx| {
-            InputState::new(window, cx).placeholder("Paste a web or magnet link")
+            InputState::new(window, cx).placeholder(t!("app-link-placeholder"))
         });
         let search_sub = cx.subscribe_in(&search, window, |this, state, event, _, cx| {
             if matches!(event, InputEvent::Change) {
@@ -267,7 +267,7 @@ impl RustiumApp {
             }
             Err(err) => {
                 window.push_notification(
-                    Notification::warning(err.to_string()).title("That link can't be downloaded"),
+                    Notification::warning(err.to_string()).title(t!("app-link-failed-title")),
                     cx,
                 );
                 false
@@ -296,8 +296,8 @@ impl RustiumApp {
         let others_on = self.networks.iter().any(|n| &n.id != id && n.enabled);
         if !enabled && !others_on {
             window.push_notification(
-                Notification::info("Rustium Downloader needs at least one network to download over.")
-                    .title("This is your only network"),
+                Notification::info(t!("app-only-network"))
+                    .title(t!("app-only-network-title")),
                 cx,
             );
             cx.notify();
@@ -364,8 +364,8 @@ impl RustiumApp {
         }
         if links.is_empty() {
             window.push_notification(
-                Notification::info(crate::menus::native_keys("Copy a download link, then press Ctrl+V here."))
-                    .title("No link on the clipboard"),
+                Notification::info(crate::menus::native_keys(&t!("app-no-link")))
+                    .title(t!("app-no-link-title")),
                 cx,
             );
             return;

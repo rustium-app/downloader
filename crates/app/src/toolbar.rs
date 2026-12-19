@@ -181,7 +181,7 @@ fn tools_pill(app: &RustiumApp, window: &Window, marks: &tour::Targets, cx: &mut
         ))
         .child(
             tile("theme", if dark { Glyph::Today } else { Glyph::Moon }, Fill::Plain, cx)
-                .tooltip(shortcuts::labelled(if dark { "Light appearance" } else { "Dark appearance" }, Id::Theme))
+                .tooltip(shortcuts::labelled(if dark { t!("toolbar-light-appearance") } else { t!("toolbar-dark-appearance") }, Id::Theme))
                 .on_click(|_, _, cx| theme::toggle(cx)),
         )
         // Settings branch: the sliders tile opens Settings.
@@ -369,11 +369,11 @@ fn tv_tile(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
     tile("tv", Glyph::Tv, if choosing { Fill::Lit(lav) } else { Fill::Plain }, cx)
     .tooltip(shortcuts::labelled(
         if choosing {
-            "Stop choosing what to stream"
+            t!("toolbar-tv-stop-choosing")
         } else if sharing {
-            "Sharing on your Wi-Fi. Click for the address"
+            t!("toolbar-tv-sharing")
         } else {
-            "Choose what to watch on a TV or phone"
+            t!("toolbar-tv-choose")
         },
         Id::StreamMode,
     ))

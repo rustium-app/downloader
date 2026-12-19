@@ -1,4 +1,4 @@
-//! Tests for the share picture: names, figures and every shape of result.
+//! Tests for the share picture: names, figures and both shapes.
 
 use super::*;
 use rustium_engine::NetworkId;
@@ -16,29 +16,17 @@ fn speeds_read_as_mbps() {
 }
 
 #[test]
-fn networks_are_named_by_kind() {
+fn networks_are_named_by_kind_and_failed_ones_stay_off() {
+    let mut gone = result("{guid-3}", Some(NetworkKind::WiFi), 10);
+    gone.failed = true;
     let results = [
         result("{guid-1}", Some(NetworkKind::Ethernet), 10),
         result("{guid-2}", Some(NetworkKind::Ethernet), 10),
         result("hotspot", Some(NetworkKind::Phone), 10),
+        gone,
     ];
-    let names: Vec<String> = networks(&results).0.into_iter().map(|n| n.name).collect();
+    let names: Vec<String> = lines(&results).0.into_iter().map(|n| n.name).collect();
     assert_eq!(names, ["Ethernet", "Ethernet 2", "Mobile data"]);
-}
-
-#[test]
-fn the_picture_is_made_for_every_shape_of_result() {
-    let wifi = result("wifi", Some(NetworkKind::WiFi), 17_825_000);
-    let phone = result("phone", Some(NetworkKind::Phone), 21_050_000);
-    let cable = result("cable", Some(NetworkKind::Ethernet), 11_000_000);
-    let all = result("all", None, 36_825_000);
-    for results in [vec![wifi.clone()], vec![wifi.clone(), phone.clone(), all.clone()], vec![wifi, phone, cable, all]] {
-        let svg = svg(&results);
-        assert!(svg.starts_with("<svg") && svg.ends_with("</svg>") && svg.contains("url(#figure)"));
-        let png = png(&results).expect("rendered");
-        assert_eq!(&png[1..4], b"PNG");
-        assert!(png.len() > 40_000, "a full picture, not an empty one: {} bytes", png.len());
-    }
 }
 
 /// Writes sample pictures (made-up numbers) to look at:
@@ -52,13 +40,34 @@ fn write_samples() {
     let phone = result("phone", Some(NetworkKind::Phone), 21_050_000);
     let cable = result("cable", Some(NetworkKind::Ethernet), 11_012_500);
     let all = result("all", None, 36_825_000);
-    let shapes = [
-        ("sample-one-network", vec![wifi.clone()]),
-        ("sample-two-networks", vec![wifi.clone(), phone.clone(), all.clone()]),
-        ("sample-three-networks", vec![wifi, phone, cable, all]),
-    ];
-    for (name, results) in shapes {
-        std::fs::write(dir.join(format!("{name}.png")), png(&results).unwrap()).unwrap();
+    let sets = [("one", vec![wifi.clone()]), ("two", vec![wifi.clone(), phone.clone(), all.clone()]), ("three", vec![wifi, phone, cable, all])];
+    // RUSTIUM_SHARE_LANGS="hi,ta,ja": the three-network story in each of these languages too.
+    let langs = std::env::var("RUSTIUM_SHARE_LANGS").unwrap_or_default();
+    for (name, results) in &sets {
+        for (shape, tag) in [(Shape::Story, "story"), (Shape::Square, "square")] {
+            let png = png(results, shape, &details("HP Laptop 15")).unwrap();
+            std::fs::write(dir.join(format!("sample-{tag}-{name}.png")), png).unwrap();
+        }
+    }
+    for code in langs.split(',').filter(|c| !c.is_empty()) {
+        crate::i18n::set_language(code);
+        let png = png(&sets[2].1, Shape::Story, &details("HP Laptop 15")).unwrap();
+        std::fs::write(dir.join(format!("sample-story-{code}.png")), png).unwrap();
+    }
+    crate::i18n::set_language("en");
+}
+
+#[test]
+fn both_shapes_are_made_for_every_shape_of_result() {
+    let wifi = result("wifi", Some(NetworkKind::WiFi), 17_825_000);
+    let phone = result("phone", Some(NetworkKind::Phone), 21_050_000);
+    let all = result("all", None, 36_825_000);
+    for results in [vec![wifi.clone()], vec![wifi, phone, all]] {
+        for shape in [Shape::Story, Shape::Square] {
+            let png = png(&results, shape, "Test 15  \u{b7}  19 Dec").expect("rendered");
+            assert_eq!(&png[1..4], b"PNG");
+            assert!(png.len() > 40_000, "a full picture, not an empty one: {} bytes", png.len());
+        }
     }
 }
 
@@ -68,4 +77,10 @@ fn nothing_measured_is_not_shareable() {
     failed.failed = true;
     assert!(!shareable(&[failed]));
     assert!(shareable(&[result("wifi", Some(NetworkKind::WiFi), 5)]));
+}
+
+#[test]
+fn placeholder_models_are_left_out() {
+    assert!(details("").ends_with(char::is_alphabetic));
+    assert!(details("HP Laptop 15").starts_with("HP Laptop 15  \u{b7}  "));
 }

@@ -57,7 +57,7 @@ pub fn show_address(
         let t = cx.theme();
         let muted = t.muted_foreground;
         dialog
-            .title("Watch on your TV or phone")
+            .title(t!("home-title"))
             .w(px(480.))
             .child(
                 v_flex()
@@ -70,9 +70,9 @@ pub fn show_address(
                             .text_color(muted)
                             .text_center()
                             .child(if slideshow {
-                                format!("Scan with your phone, or open this address in any browser on the same Wi-Fi, to watch {title} as a slideshow.")
+                                t!("home-scan-slideshow", title = title.as_str())
                             } else {
-                                format!("Scan with your phone, or open this address in any browser on the same Wi-Fi to play \u{201c}{title}\u{201d}.")
+                                t!("home-scan-play", title = title.as_str())
                             }),
                     )
                     .child(address_row(url.clone(), cx))
@@ -81,7 +81,7 @@ pub fn show_address(
                             v_flex()
                                 .w_full()
                                 .gap_1()
-                                .child(div().text_xs().text_color(muted).child("TVs on your network"))
+                                .child(div().text_xs().text_color(muted).child(t!("home-tvs")))
                                 .children(renderers.iter().enumerate().map(|(ix, r)| {
                                     let server = server.clone();
                                     let rid = r.id.clone();
@@ -96,8 +96,8 @@ pub fn show_address(
                                                 .primary()
                                                 // On a filled button the icon stays a plain dark line.
                                                 .icon(IconName::Play)
-                                                .label("Play on TV")
-                                                .tooltip(format!("Play it on {}", r.name))
+                                                .label(t!("home-play-on-tv"))
+                                                .tooltip(t!("home-play-on-tip", name = r.name.to_string()))
                                                 .on_click(move |_, window, cx| {
                                                     let server = server.clone();
                                                     let rid = rid.clone();
@@ -110,8 +110,8 @@ pub fn show_address(
                                                             let result = task.await;
                                                             cx.update(|window, cx| {
                                                                 let note = match result {
-                                                                    Ok(()) => Notification::success("It should start on the TV in a moment."),
-                                                                    Err(err) => Notification::error(err.to_string()).title("The TV didn't accept it"),
+                                                                    Ok(()) => Notification::success(t!("home-play-started")),
+                                                                    Err(err) => Notification::error(err.to_string()).title(t!("home-play-failed")),
                                                                 };
                                                                 window.push_notification(note, cx);
                                                             })

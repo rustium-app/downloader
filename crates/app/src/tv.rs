@@ -26,17 +26,14 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
     let shared = server.items().len();
     let url: SharedString = server.home_urls().first().cloned().unwrap_or_default().into();
     let qr = QrCode::new(url.as_bytes()).ok();
-    let summary = match shared {
-        1 => "1 file is shared.".to_string(),
-        n => format!("{n} files are shared."),
-    };
+    let summary = t!("tv-files-shared", count = shared);
     let view = cx.entity();
     window.open_dialog(cx, move |dialog, _, cx| {
         let muted = cx.theme().muted_foreground;
         let stop_view = view.clone();
         let pick_view = view.clone();
         dialog
-            .title(crate::icons::with_wordmark("Rustium on your TV", 15., cx))
+            .title(crate::icons::with_wordmark(&t!("tv-title"), 15., cx))
             .w(px(480.))
             .child(
                 v_flex()
@@ -48,7 +45,7 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                             .text_sm()
                             .text_color(muted)
                             .text_center()
-                            .child("Open this address in the browser on your TV, phone or laptop. They need to be on the same Wi-Fi as this computer."),
+                            .child(t!("tv-open-address")),
                     )
                     .child(address_row(url.clone(), cx))
                     .child(div().text_sm().child(summary.clone())),
@@ -60,8 +57,8 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                         Button::new("stop-sharing")
                             .outline()
                             .danger()
-                            .label("Stop sharing")
-                            .tooltip("Stop sharing on your Wi-Fi")
+                            .label(t!("tv-stop-sharing"))
+                            .tooltip(t!("tv-stop-sharing-tip"))
                             .on_click(move |_, window, cx| {
                                 stop_view.update(cx, |this, cx| this.stop_sharing(cx));
                                 window.close_dialog(cx);
@@ -70,14 +67,14 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
                     .child(
                         Button::new("choose-files")
                             .outline()
-                            .label("Choose files")
-                            .tooltip("Pick what to share")
+                            .label(t!("tv-choose-files"))
+                            .tooltip(t!("tv-choose-files-tip"))
                             .on_click(move |_, window, cx| {
                                 window.close_dialog(cx);
                                 pick_view.update(cx, |this, cx| stream_picker::begin(this, None, cx));
                             }),
                     )
-                    .child(DialogClose::new().child(Button::new("done").primary().label("Done").tooltip_with_action("Done", &gpui_kit::base::actions::Cancel, Some("Dialog")))),
+                    .child(DialogClose::new().child(Button::new("done").primary().label(t!("tv-done")).tooltip_with_action(t!("tv-done"), &gpui_kit::base::actions::Cancel, Some("Dialog")))),
             )
     });
 }

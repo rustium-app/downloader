@@ -48,7 +48,7 @@ impl Moonshine {
     }
 
     fn recognizer(&self) -> Result<Arc<OfflineRecognizer>, String> {
-        let mut loaded = self.loaded.lock().map_err(|_| "The voice model is busy".to_string())?;
+        let mut loaded = self.loaded.lock().map_err(|_| t!("ask-voice-busy"))?;
         if let Some(r) = loaded.as_ref() {
             return Ok(r.clone());
         }
@@ -59,7 +59,7 @@ impl Moonshine {
         config.model_config.tokens = path(self.model.tokens());
         config.model_config.provider = Some("cpu".into());
         config.model_config.num_threads = 2;
-        let recognizer = OfflineRecognizer::create(&config).ok_or("The voice model could not be loaded")?;
+        let recognizer = OfflineRecognizer::create(&config).ok_or_else(|| t!("ask-voice-load-failed"))?;
         let recognizer = Arc::new(recognizer);
         *loaded = Some(recognizer.clone());
         Ok(recognizer)

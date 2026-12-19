@@ -99,7 +99,7 @@ fn stream(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
     let Some(d) = app.downloads.iter().find(|d| d.id == id) else { return };
     if !stream_picker::can_stream(d) {
         window.push_notification(
-            Notification::info("Only finished videos, songs and photos can be streamed.").title("Nothing to stream here"),
+            Notification::info(t!("app-cannot-stream")).title(t!("app-cannot-stream-title")),
             cx,
         );
         return;

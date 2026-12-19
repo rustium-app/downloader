@@ -87,25 +87,25 @@ pub fn build(
     // Start and stop.
     if done {
         let path = d.path.clone();
-        menu = menu.item(keyed("Open", Glyph::Open, false, Some(crate::shortcuts::Id::Open)).on_click(move |_, _, cx| {
+        menu = menu.item(keyed(t!("rowmenu-open"), Glyph::Open, false, Some(crate::shortcuts::Id::Open)).on_click(move |_, _, cx| {
             cx.open_with_system(&path);
         }));
     } else if running || d.state == DownloadState::Queued {
-        menu = menu.item(entry_keyed("Pause", Glyph::Pause, Some(crate::shortcuts::Id::Toggle), app, move |this, _, cx| this.pause(id, cx)));
+        menu = menu.item(entry_keyed(t!("rowmenu-pause"), Glyph::Pause, Some(crate::shortcuts::Id::Toggle), app, move |this, _, cx| this.pause(id, cx)));
     } else {
-        let (label, icon) = if failed { ("Try again", Glyph::Retry) } else { ("Resume", Glyph::Play) };
+        let (label, icon) = if failed { (t!("rowmenu-retry"), Glyph::Retry) } else { (t!("rowmenu-resume"), Glyph::Play) };
         menu = menu.item(entry_keyed(label, icon, Some(crate::shortcuts::Id::Toggle), app, move |this, _, cx| this.resume(id, cx)));
     }
     if !done && !running {
-        menu = menu.item(entry("Force start", Glyph::Force, app, move |this, _, cx| this.force_start(id, cx)));
+        menu = menu.item(entry(t!("rowmenu-force-start"), Glyph::Force, app, move |this, _, cx| this.force_start(id, cx)));
     }
     if torrent && !done {
         if running {
-            menu = menu.item(entry("Reconnect to peers", Glyph::Reconnect, app, move |this, _, cx| {
+            menu = menu.item(entry(t!("rowmenu-reconnect"), Glyph::Reconnect, app, move |this, _, cx| {
                 this.reconnect(id, cx);
             }));
         }
-        menu = menu.item(entry("Force recheck", Glyph::Recheck, app, move |this, _, cx| {
+        menu = menu.item(entry(t!("rowmenu-recheck"), Glyph::Recheck, app, move |this, _, cx| {
             this.recheck(id, cx);
         }));
     }
@@ -113,9 +113,9 @@ pub fn build(
     // Speed and connections.
     if !done {
         menu = menu.separator();
-        menu = limit_menu(menu, "Download limit", IconName::ArrowDown, app, d, true, window, cx);
+        menu = limit_menu(menu, IconName::ArrowDown, app, d, true, window, cx);
         if torrent {
-            menu = limit_menu(menu, "Upload limit", IconName::ArrowUp, app, d, false, window, cx);
+            menu = limit_menu(menu, IconName::ArrowUp, app, d, false, window, cx);
         } else if d.source == Source::Http {
             // [video] Video downloads use one connection on one network: nothing to choose.
             menu = connections_menu(menu, app, d, default_connections, window, cx);
@@ -125,25 +125,25 @@ pub fn build(
     // The file and its link.
     menu = menu.separator();
     let (file, folder) = (d.path.clone(), d.path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
-    menu = menu.item(keyed("Show in folder", Glyph::Folder, false, Some(crate::shortcuts::Id::Reveal)).on_click(move |_, _, cx| {
+    menu = menu.item(keyed(t!("rowmenu-reveal"), Glyph::Folder, false, Some(crate::shortcuts::Id::Reveal)).on_click(move |_, _, cx| {
         cx.reveal_path(if file.exists() { &file } else { &folder });
     }));
-    let copy = if torrent { "Copy magnet link" } else { "Copy link" };
+    let copy = if torrent { t!("rowmenu-copy-magnet") } else { t!("rowmenu-copy-link") };
     menu = menu.item(entry(copy, Glyph::Link, app, move |this, window, cx| this.copy_link(id, window, cx)));
-    menu = menu.item(entry("Details", Glyph::Info, app, move |this, _, cx| this.show_details(id, cx)));
+    menu = menu.item(entry(t!("rowmenu-details"), Glyph::Info, app, move |this, _, cx| this.show_details(id, cx)));
 
     // Removing.
     menu = menu.separator();
     if done {
-        menu = menu.item(entry_keyed("Remove from list", Glyph::Close, Some(crate::shortcuts::Id::Remove), app, move |this, _, cx| this.remove(id, false, cx)));
+        menu = menu.item(entry_keyed(t!("rowmenu-remove-from-list"), Glyph::Close, Some(crate::shortcuts::Id::Remove), app, move |this, _, cx| this.remove(id, false, cx)));
         let name = d.file_name.clone();
         let app = app.clone();
-        menu = menu.item(item("Remove and delete the file", Glyph::Trash, true).on_click(move |_, window, cx| {
+        menu = menu.item(item(t!("rowmenu-remove-delete"), Glyph::Trash, true).on_click(move |_, window, cx| {
             let _ = app.update(cx, |_, cx| remove_dialog::open(id, name.clone(), window, cx));
         }));
     } else {
         let app = app.clone();
-        menu = menu.item(keyed("Remove", Glyph::Trash, true, Some(crate::shortcuts::Id::Remove)).on_click(move |_, _, cx| {
+        menu = menu.item(keyed(t!("rowmenu-remove"), Glyph::Trash, true, Some(crate::shortcuts::Id::Remove)).on_click(move |_, _, cx| {
             let _ = app.update(cx, |this, cx| this.remove(id, false, cx));
         }));
     }
@@ -154,7 +154,6 @@ pub fn build(
 #[allow(clippy::too_many_arguments)]
 fn limit_menu(
     menu: PopupMenu,
-    label: &'static str,
     icon: IconName,
     app: &AppRef,
     d: &DownloadSnapshot,
@@ -165,7 +164,12 @@ fn limit_menu(
     let (id, app) = (d.id, app.clone());
     let (down, up) = (d.down_limit_bps, d.up_limit_bps);
     let current = if download { down } else { up };
-    let title = if current == 0 { label.to_string() } else { format!("{label}: {}", format::limit(current)) };
+    let title = match (download, current) {
+        (true, 0) => t!("rowmenu-download-limit"),
+        (false, 0) => t!("rowmenu-upload-limit"),
+        (true, _) => t!("rowmenu-download-limit-set", limit = format::limit(current)),
+        (false, _) => t!("rowmenu-upload-limit-set", limit = format::limit(current)),
+    };
     // The two limit arrows stay plain lines.
     menu.submenu_with_icon(Some(Icon::new(icon).size(px(SLOT))), title, window, cx, move |menu, _, _| {
         let set = |bps: u64| {
@@ -177,7 +181,7 @@ fn limit_menu(
             move |this: &mut RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>| this.set_limits(id, limits, cx)
         };
         let mut menu = menu.item(
-            PopupMenuItem::new("No limit").checked(current == 0).on_click({
+            PopupMenuItem::new(t!("rowmenu-no-limit")).checked(current == 0).on_click({
                 let (app, f) = (app.clone(), set(0));
                 move |_, window, cx| {
                     let _ = app.update(cx, |this, cx| f(this, window, cx));
@@ -193,7 +197,7 @@ fn limit_menu(
             ));
         }
         let app = app.clone();
-        menu.separator().item(PopupMenuItem::new("Set a number...").on_click(move |_, window, cx| {
+        menu.separator().item(PopupMenuItem::new(t!("rowmenu-set-number")).on_click(move |_, window, cx| {
             let _ = app.update(cx, |this, cx| limits::open(this, limits::Target::One(id), window, cx));
         }))
     })
@@ -210,8 +214,8 @@ fn connections_menu(
 ) -> PopupMenu {
     let (id, app, current) = (d.id, app.clone(), d.connections_limit);
     let title = match current {
-        Some(n) => format!("Connections: {n}"),
-        None => "Connections".to_string(),
+        Some(n) => t!("rowmenu-connections-set", number = n),
+        None => t!("rowmenu-connections"),
     };
     menu.submenu_with_icon(Some(icons::mono_connections().size(px(SLOT))), title, window, cx, move |menu, _, _| {
         let choose = |choice: Option<u8>, label: String| {
@@ -220,7 +224,7 @@ fn connections_menu(
                 let _ = app.update(cx, |this, cx| this.set_connections(id, choice, cx));
             })
         };
-        let mut menu = menu.item(choose(None, format!("Automatic ({default_connections} per network)")));
+        let mut menu = menu.item(choose(None, t!("rowmenu-connections-auto", count = default_connections)));
         for n in CONNECTION_CHOICES {
             menu = menu.item(choose(Some(n), n.to_string()));
         }
@@ -271,6 +275,6 @@ impl RustiumApp {
             Source::Video => d.url.clone(),
         };
         cx.write_to_clipboard(ClipboardItem::new_string(link));
-        window.push_notification(Notification::success("The link is on the clipboard."), cx);
+        window.push_notification(Notification::success(t!("rowmenu-link-copied")), cx);
     }
 }

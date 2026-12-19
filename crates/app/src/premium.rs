@@ -203,12 +203,12 @@ mod caption {
             }
         }
 
-        fn label(self) -> &'static str {
+        fn label(self) -> String {
             match self {
-                Kind::Min => "Minimise",
-                Kind::Max => "Maximise",
-                Kind::Restore => "Restore",
-                Kind::Close => "Close",
+                Kind::Min => t!("window-minimise"),
+                Kind::Max => t!("window-maximise"),
+                Kind::Restore => t!("window-restore"),
+                Kind::Close => t!("window-close"),
             }
         }
 

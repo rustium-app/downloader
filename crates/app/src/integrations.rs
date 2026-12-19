@@ -209,14 +209,14 @@ pub fn open_video(app: &mut RustiumApp, url: &str, _page: Option<&str>, window: 
 /// button does for a finished download.
 fn stream_file(app: &mut RustiumApp, paths: &[PathBuf], window: &mut Window, cx: &mut Context<RustiumApp>) {
     let Some(path) = paths.iter().find(|p| p.is_file()) else {
-        window.push_notification(Notification::warning("That file isn't there any more.").title("Nothing to stream"), cx);
+        window.push_notification(Notification::warning(t!("integrations-file-gone")).title(t!("integrations-file-gone-title")), cx);
         return;
     };
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let server = match share::ensure_server(app) {
         Ok(server) => server,
         Err(err) => {
-            window.push_notification(Notification::error(err.to_string()).title("Couldn't start sharing"), cx);
+            window.push_notification(Notification::error(err.to_string()).title(t!("integrations-share-failed")), cx);
             return;
         }
     };
@@ -230,7 +230,7 @@ fn stream_file(app: &mut RustiumApp, paths: &[PathBuf], window: &mut Window, cx:
             share::show_address(&server, &item, name, false, window, cx);
         }
         Err(err) => {
-            window.push_notification(Notification::error(err.to_string()).title(format!("Couldn't share {name}")), cx)
+            window.push_notification(Notification::error(err.to_string()).title(t!("integrations-share-file-failed", name = name.as_str())), cx)
         }
     }
 }
@@ -259,7 +259,7 @@ static STALE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new
 /// Sets `browser` up again for this copy and tests the helper. Slow (it runs
 /// the helper once): call it off the main thread. The error is a sentence.
 pub fn repair_browser(browser: Browser) -> Result<(), String> {
-    let result = setup().ok_or_else(|| "Rustium Downloader can't find itself".to_string())?.repair(browser);
+    let result = setup().ok_or_else(|| t!("integrations-cant-find-itself"))?.repair(browser);
     STALE.store(true, std::sync::atomic::Ordering::Relaxed);
     result
 }
@@ -267,7 +267,7 @@ pub fn repair_browser(browser: Browser) -> Result<(), String> {
 /// Adds the Explorer (or Finder) entries again for this copy.
 pub fn repair_shell() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    shell::register(&exe).map(|_| ()).map_err(|e| format!("Couldn't add the entries ({e})"))
+    shell::register(&exe).map(|_| ()).map_err(|e| t!("integrations-shell-failed", error = e.to_string()))
 }
 
 /// The Browsers list for Settings: each browser, its state, Repair.
@@ -276,12 +276,8 @@ pub fn browsers_section(_window: &mut Window, cx: &mut App) -> AnyElement {
     let muted = cx.theme().muted_foreground;
     v_flex()
         .gap_3()
-        .child(div().text_sm().text_color(muted).child(
-            "The browser extension hands downloads and videos to Rustium Downloader. If a browser says Needs repair, press Repair.",
-        ))
-        .when(list.is_empty(), |this| {
-            this.child(div().text_sm().child("No supported browser found. Rustium works with Chrome, Edge, Brave, Opera, Vivaldi and Firefox."))
-        })
+        .child(div().text_sm().text_color(muted).child(t!("integrations-browsers-intro")))
+        .when(list.is_empty(), |this| this.child(div().text_sm().child(t!("integrations-no-browser"))))
         .children(list.into_iter().map(|status| browser_row(status, cx)))
         .child(shell_row(cx))
         .into_any_element()
@@ -308,14 +304,14 @@ fn browser_row(status: BrowserStatus, cx: &mut App) -> AnyElement {
         State::AddExtension => Button::new(SharedString::from(format!("get-{}", browser.id())))
             .small()
             .outline()
-            .label("Get the extension")
-            .tooltip(format!("Open the page with the extension for {}", browser.name()))
+            .label(t!("integrations-get-extension"))
+            .tooltip(t!("integrations-get-extension-tip", browser = browser.name()))
             .on_click(move |_, _, cx| cx.open_url(browser.extension_page())),
         _ => {
             let button = Button::new(SharedString::from(format!("repair-{}", browser.id())))
                 .small()
-                .label("Repair")
-                .tooltip(format!("Set {} up again and test the connection", browser.name()))
+                .label(t!("integrations-repair"))
+                .tooltip(t!("integrations-repair-tip", browser = browser.name()))
                 .on_click(move |_, window, cx| repair_clicked(browser, window, cx));
             if state == State::NeedsRepair { button.primary() } else { button.ghost() }
         }
@@ -345,8 +341,9 @@ fn repair_clicked(browser: Browser, window: &mut Window, cx: &mut App) {
             let result = task.await;
             cx.update(|window, cx| {
                 let note = match result {
-                    Ok(()) => Notification::success(format!("{} can reach Rustium Downloader.", browser.name())).title("Repaired"),
-                    Err(err) => Notification::error(err).title(format!("{} still isn't connected", browser.name())),
+                    Ok(()) => Notification::success(t!("integrations-repaired", browser = browser.name()))
+                        .title(t!("integrations-repaired-title")),
+                    Err(err) => Notification::error(err).title(t!("integrations-not-connected", browser = browser.name())),
                 };
                 window.push_notification(note, cx);
             })
@@ -358,7 +355,11 @@ fn repair_clicked(browser: Browser, window: &mut Window, cx: &mut App) {
 fn shell_row(cx: &mut App) -> AnyElement {
     let ready = std::env::current_exe().is_ok_and(|exe| shell::stream_entry_ready(&exe));
     let muted = cx.theme().muted_foreground;
-    let (place, label) = if cfg!(target_os = "macos") { ("Finder", "Quick Action") } else { ("Explorer", "right-click entry") };
+    let (entry, repair_tip) = if cfg!(target_os = "macos") {
+        (t!("integrations-shell-finder"), t!("integrations-shell-finder-repair-tip"))
+    } else {
+        (t!("integrations-shell-explorer"), t!("integrations-shell-explorer-repair-tip"))
+    };
     row(cx)
         .child(icons::sized(Glyph::Tv, 16., cx))
         .child(
@@ -368,28 +369,25 @@ fn shell_row(cx: &mut App) -> AnyElement {
                 .child(
                     h_flex()
                         .gap_2()
-                        .child(div().text_sm().child(format!("{place} {label}")))
+                        .child(div().text_sm().child(entry))
                         .child(
                             div()
                                 .text_xs()
                                 .text_color(if ready { palette::done() } else { palette::spark_amber() })
-                                .child(if ready { "Ready" } else { "Not added" }),
+                                .child(if ready { t!("integrations-shell-ready") } else { t!("integrations-shell-not-added") }),
                         ),
                 )
-                .child(div().text_xs().text_color(muted).truncate().child(format!(
-                    "Right-click a video or song and choose \u{201c}{}\u{201d}.",
-                    shell::STREAM_LABEL
-                ))),
+                .child(div().text_xs().text_color(muted).truncate().child(t!("integrations-shell-how", label = shell::STREAM_LABEL))),
         )
         .child(
             Button::new("repair-shell")
                 .small()
                 .map(|b| if ready { b.ghost() } else { b.primary() })
-                .label("Repair")
-                .tooltip(format!("Add the {place} {label} again"))
+                .label(t!("integrations-repair"))
+                .tooltip(repair_tip)
                 .on_click(|_, window, cx| {
                     let note = match repair_shell() {
-                        Ok(()) => Notification::success("Right-click a video or song to stream it.").title("Added"),
+                        Ok(()) => Notification::success(t!("integrations-shell-added")).title(t!("integrations-shell-added-title")),
                         Err(err) => Notification::error(err),
                     };
                     window.push_notification(note, cx);
@@ -401,5 +399,5 @@ fn shell_row(cx: &mut App) -> AnyElement {
 /// The Browsers list in a dialog (from `--browsers`, or the extension's
 /// "Open browser settings").
 pub fn open_browsers(window: &mut Window, cx: &mut App) {
-    window.open_dialog(cx, |dialog, window, cx| dialog.title("Browsers").w(px(560.)).child(browsers_section(window, cx)));
+    window.open_dialog(cx, |dialog, window, cx| dialog.title(t!("integrations-browsers-title")).w(px(560.)).child(browsers_section(window, cx)));
 }

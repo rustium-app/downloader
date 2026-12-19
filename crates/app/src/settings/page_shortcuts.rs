@@ -19,7 +19,7 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
     v_flex_page()
         .child(heading(
             Section::Shortcuts.title(),
-            if mac { "Every key in one place. \u{2318} is the Command key" } else { "Every key in one place. Hover any button to see its own" },
+            if mac { t!("sheet-page-note-mac") } else { t!("sheet-page-note") },
             cx,
         ))
         .child(
@@ -30,8 +30,8 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
                     Button::new("open-sheet")
                         .small()
                         .outline()
-                        .child(icons::with_label(Glyph::Code, "Open the sheet", cx))
-                        .tooltip(format!("Shows this list over the main window  {}", shortcuts::key(Id::Shortcuts)))
+                        .child(icons::with_label(Glyph::Code, t!("sheet-page-open"), cx))
+                        .tooltip(t!("sheet-page-open-tip", key = shortcuts::key(Id::Shortcuts)))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.with_main(cx, |_, window, cx| shortcut_sheet::open(window, cx));
                         })),

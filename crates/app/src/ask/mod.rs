@@ -105,7 +105,7 @@ pub struct Ask {
 
 impl Ask {
     pub fn new(window: &mut Window, cx: &mut Context<RustiumApp>) -> Ask {
-        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Type a command, like pause all"));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder()));
         let model = Model::new(&data_dir());
         let moonshine = voice::Moonshine::new(model.clone());
         let speech = cx.new(|cx| voice::speech_state(moonshine.clone(), cx));
@@ -145,6 +145,16 @@ impl Ask {
         self.reply = Some((reply.into(), ok));
         self.answer.set(if ok { Mood::Done } else { Mood::Unsure });
     }
+}
+
+/// The field's hint, with a command typed as it must be typed.
+fn placeholder() -> String {
+    t!("ask-placeholder", example = t!("ask-example-pause-all"))
+}
+
+/// The key that opens the bar and, held, talks: "Ctrl+K", or "⌘K" on a Mac.
+fn talk_keys() -> String {
+    crate::shortcuts::key(crate::shortcuts::Id::Ask)
 }
 
 fn ctx(app: &RustiumApp) -> Ctx<'_> {
@@ -210,6 +220,8 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
     app.ask.answer.set(Mood::Idle);
     app.ask.input.update(cx, |state, cx| {
         state.set_value("", window, cx);
+        // In the language shown now, should it have changed since the bar was made.
+        state.set_placeholder(placeholder(), window, cx);
         state.focus(window, cx);
     });
     app.ask.moonshine.warm();
@@ -344,7 +356,7 @@ fn heard(app: &mut RustiumApp, event: &SpeechEvent, window: &mut Window, cx: &mu
             app.ask.talk = None;
             let text = text.trim().to_string();
             if text.is_empty() {
-                app.ask.say("Didn't catch that. Hold the orb or Ctrl+K and speak", false);
+                app.ask.say(t!("ask-heard-nothing", keys = talk_keys()), false);
                 cx.notify();
                 return;
             }
@@ -352,24 +364,26 @@ fn heard(app: &mut RustiumApp, event: &SpeechEvent, window: &mut Window, cx: &mu
             suggest(app, cx);
             match intent::understand(&text, &ctx(app)) {
                 // A misheard name must not cancel the wrong download: Enter confirms.
-                Some(Understood::Command(command)) if matches!(command.intent, Intent::Cancel(_)) => {
+                Some(Understood::Command(command @ Command { intent: Intent::Cancel(id), .. })) => {
                     app.ask.highlight = 0;
-                    app.ask.suggestions.insert(0, command.clone());
+                    app.ask.suggestions.insert(0, command);
                     app.ask.suggestions.dedup_by(|a, b| a.intent == b.intent);
-                    app.ask.say(format!("Press Enter to {}", command.label.to_lowercase()), true);
+                    // As before: the name in lower case, as the command was.
+                    let name = intent::name_of(id, &ctx(app)).to_lowercase();
+                    app.ask.say(t!("ask-confirm-cancel", key = t!("key-enter"), name = name), true);
                 }
                 Some(Understood::Command(command)) => perform(app, command.intent, window, cx),
                 Some(Understood::Unsure(reply)) => app.ask.say(reply, false),
-                None => app.ask.say("Didn't catch a command", false),
+                None => app.ask.say(t!("ask-heard-no-command"), false),
             }
             cx.notify();
         }
         SpeechEvent::Error(err) => {
             app.ask.talk = None;
             let reply = match err {
-                SpeechError::PermissionDenied => "Microphone access is off for Rustium in system settings".to_string(),
-                SpeechError::NoInputDevice => "No microphone found".to_string(),
-                other => format!("Couldn't hear that: {other}"),
+                SpeechError::PermissionDenied => t!("ask-mic-off"),
+                SpeechError::NoInputDevice => t!("ask-no-mic"),
+                other => t!("ask-hear-failed", error = other.to_string()),
             };
             app.ask.say(reply, false);
             cx.notify();
@@ -391,7 +405,7 @@ fn get_voice(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
 /// Turns voice off and deletes the model.
 fn remove_voice(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     app.ask.model.remove();
-    app.ask.say("Voice is off. The model was deleted", true);
+    app.ask.say(t!("ask-voice-removed"), true);
     cx.notify();
 }
 
@@ -405,7 +419,7 @@ fn mood(app: &mut RustiumApp, cx: &App) -> (Mood, u32) {
     let model = app.ask.model.status();
     if model != app.ask.seen {
         match &model {
-            Status::Ready => app.ask.say("Voice is ready. Hold the orb or Ctrl+K and speak", true),
+            Status::Ready => app.ask.say(t!("ask-voice-ready", keys = talk_keys()), true),
             Status::Failed(err) => app.ask.say(err.clone(), false),
             _ => {}
         }
