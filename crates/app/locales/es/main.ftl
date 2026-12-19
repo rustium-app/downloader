@@ -565,7 +565,7 @@ tile-week-note =
 tile-average = Promedio
 tile-average-note = Hoy, al descargar
 tile-peak = Máxima
-tile-peak-note = La más alta de hoy
+tile-peak-note = Récord de hoy
 tile-time-left = Restante
 # Stands in for the number when there is none.
 tile-none = Ninguno
@@ -579,8 +579,8 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running } en curso
-       *[other] { $running } en curso
+        [one] { $running } baja
+       *[other] { $running } bajan
     }, { $waiting ->
         [one] { $waiting } en cola
        *[other] { $waiting } en cola
@@ -601,7 +601,7 @@ tile-peers-note =
        *[other] En { $count } torrents
     }
 tile-uploaded = Subido hoy
-tile-uploaded-note = A pares de torrent
+tile-uploaded-note = A los pares
 # Uploaded against downloaded, such as "0.25".
 tile-ratio = Devuelto
 tile-ratio-note = Por 1 descargado

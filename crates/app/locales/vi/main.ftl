@@ -432,12 +432,12 @@ tile-week-note = { $count ->
    *[other] { $count } ngày có tải
 }
 tile-average = Trung bình
-tile-average-note = Hôm nay, lúc đang tải
+tile-average-note = Hôm nay, khi tải
 tile-peak = Tốc độ cao nhất
-tile-peak-note = Nhanh nhất hôm nay
+tile-peak-note = Đỉnh hôm nay
 tile-time-left = Còn lại
 tile-none = Không có
-tile-left-idle = Không có gì đang chạy
+tile-left-idle = Đang rảnh
 tile-left-running = { $count ->
    *[other] { $count } đang chạy
 }
@@ -450,7 +450,7 @@ tile-left-running-waiting =
 tile-saved = Tiết kiệm tối đa
 tile-saved-note = Nhờ chia nhỏ tệp
 tile-connections = Kết nối
-tile-connections-each = Mỗi kết nối { $speed }
+tile-connections-each = Mỗi cái { $speed }
 tile-connections-none = Chưa có kết nối
 tile-peers = Máy ngang hàng
 tile-peers-none = Chưa có torrent
@@ -458,7 +458,7 @@ tile-peers-note = { $count ->
    *[other] Trong { $count } torrent
 }
 tile-uploaded = Tải lên hôm nay
-tile-uploaded-note = Cho máy ngang hàng
+tile-uploaded-note = Cho máy khác
 tile-ratio = Đã trả lại
 tile-ratio-note = Trên mỗi 1 đã tải
 tile-busiest = Giờ cao điểm

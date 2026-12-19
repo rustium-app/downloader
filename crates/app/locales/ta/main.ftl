@@ -563,24 +563,25 @@ tile-week-note =
        *[other] { $count } நாட்களில்
     }
 tile-average = சராசரி
-tile-average-note = இன்று, இயங்கியது
+tile-average-note = இன்று ஓடியது
 tile-peak = உச்ச வேகம்
-tile-peak-note = இன்றைய உச்சம்
+tile-peak-note = இன்று உச்சம்
 tile-time-left = மீதி நேரம்
 # Stands in for the number when there is none.
 tile-none = இல்லை
 tile-left-idle = இயங்கவில்லை
 # { $count } downloads are running.
 tile-left-running =
+
     { $count ->
-        [one] { $count } இயங்குகிறது
-       *[other] { $count } இயங்குகின்றன
+        [one] { $count } ஓடுகிறது
+       *[other] { $count } ஓடுகின்றன
     }
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running } ஓட்டம்
-       *[other] { $running } ஓட்டம்
+        [one] { $running } ஓடும்
+       *[other] { $running } ஓடும்
     }, { $waiting ->
         [one] { $waiting } வரிசை
        *[other] { $waiting } வரிசை
@@ -591,24 +592,25 @@ tile-saved-note = பிரித்ததால்
 tile-connections = இணைப்புகள்
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = தலா { $speed }
-tile-connections-none = திறந்தவை இல்லை
+tile-connections-none = திறக்கவில்லை
 tile-peers = பியர்கள்
-tile-peers-none = டொரன்ட் இல்லை
+tile-peers-none = ஓடவில்லை
 # { $count } torrents the peers are in.
 tile-peers-note =
+
     { $count ->
         [one] { $count } டொரன்டில்
-       *[other] { $count } டொரன்ட்களில்
+       *[other] { $count } டொரன்டில்
     }
 tile-uploaded = பதிவேற்றம்
-tile-uploaded-note = இன்று, பியர்களுக்கு
+tile-uploaded-note = பியர்களுக்கு
 # Uploaded against downloaded, such as "0.25".
 tile-ratio = கொடுத்தது
 tile-ratio-note = பெற்ற 1-க்கு
 # The number is a time of day, such as "14:00".
 tile-busiest = உச்ச நேரம்
 # Under "None" when nothing was downloaded.
-tile-busiest-none = 24 மணிநேரத்தில்
+tile-busiest-none = 24 மணி நேரம்
 tile-added = புதியவை
 # { $count } downloads in the whole list.
 tile-added-note =

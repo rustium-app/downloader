@@ -563,7 +563,7 @@ tile-week-note =
        *[other] An { $count } Tagen
     }
 tile-average = Durchschnitt
-tile-average-note = Heute, nur aktive Zeit
+tile-average-note = Nur aktive Zeit
 tile-peak = Spitzentempo
 tile-peak-note = Bestwert heute
 tile-time-left = Restzeit

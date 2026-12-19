@@ -552,7 +552,7 @@ tile-week-note = { $count ->
    *[other] { $count } jours actifs
 }
 tile-average = Vitesse moy.
-tile-average-note = Ce jour, en activité
+tile-average-note = En activité
 tile-peak = Vitesse max.
 tile-peak-note = Record du jour
 tile-time-left = Temps restant
@@ -570,8 +570,8 @@ tile-left-running-waiting =
         [one] { $running } actif
        *[other] { $running } actifs
     }, { $waiting ->
-        [one] { $waiting } en attente
-       *[other] { $waiting } en attente
+        [one] { $waiting } en file
+       *[other] { $waiting } en file
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = Gagné, au plus
@@ -581,7 +581,7 @@ tile-connections = Connexions
 tile-connections-each = { $speed } chacune
 tile-connections-none = Aucune ouverte
 tile-peers = Pairs torrent
-tile-peers-none = Aucun torrent actif
+tile-peers-none = Aucun torrent
 # { $count } torrents the peers are in.
 tile-peers-note = { $count ->
     [one] Dans { $count } torrent

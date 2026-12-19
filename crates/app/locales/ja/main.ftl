@@ -569,9 +569,9 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-       *[other] { $running }件進行中
+       *[other] { $running }件実行
     }、{ $waiting ->
-       *[other] { $waiting }件待機中
+       *[other] { $waiting }件待機
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = 最大短縮時間

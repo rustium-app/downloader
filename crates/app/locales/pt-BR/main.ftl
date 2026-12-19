@@ -565,11 +565,11 @@ tile-week-note =
 tile-average = Média
 tile-average-note = Hoje, baixando
 tile-peak = Pico
-tile-peak-note = A mais alta de hoje
+tile-peak-note = Recorde de hoje
 tile-time-left = Restante
 # Stands in for the number when there is none.
 tile-none = Nenhum
-tile-left-idle = Nada em andamento
+tile-left-idle = Nada ativo
 # { $count } downloads are running.
 tile-left-running =
     { $count ->
@@ -587,13 +587,13 @@ tile-left-running-waiting =
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = Ganho máximo
-tile-saved-note = Dividindo arquivos
+tile-saved-note = Em partes
 tile-connections = Conexões
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
-tile-connections-each = { $speed } cada uma
+tile-connections-each = { $speed } cada
 tile-connections-none = Nenhuma aberta
 tile-peers = Pares
-tile-peers-none = Nenhum torrent ativo
+tile-peers-none = Sem torrents
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
@@ -601,7 +601,7 @@ tile-peers-note =
        *[other] Em { $count } torrents
     }
 tile-uploaded = Upload de hoje
-tile-uploaded-note = Para pares de torrent
+tile-uploaded-note = Para os pares
 # Uploaded against downloaded, such as "0.25".
 tile-ratio = Devolvido
 tile-ratio-note = Por 1 baixado

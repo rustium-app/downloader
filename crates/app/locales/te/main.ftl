@@ -563,18 +563,19 @@ tile-week-note =
        *[other] { $count } రోజుల్లో
     }
 tile-average = సగటు వేగం
-tile-average-note = ఈరోజు, నడిచినప్పుడు
+tile-average-note = ఈరోజు, పనిలో
 tile-peak = గరిష్ఠ వేగం
 tile-peak-note = ఈరోజు అత్యధికం
 tile-time-left = మిగిలింది
 # Stands in for the number when there is none.
 tile-none = ఏదీ లేదు
-tile-left-idle = ఏదీ రన్ కావడం లేదు
+tile-left-idle = ఏదీ లేదు
 # { $count } downloads are running.
 tile-left-running =
+
     { $count ->
-        [one] { $count } రన్ అవుతోంది
-       *[other] { $count } రన్ అవుతున్నాయి
+        [one] { $count } యాక్టివ్
+       *[other] { $count } యాక్టివ్
     }
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
@@ -582,8 +583,8 @@ tile-left-running-waiting =
         [one] { $running } యాక్టివ్
        *[other] { $running } యాక్టివ్
     }, { $waiting ->
-        [one] { $waiting } వరుసలో
-       *[other] { $waiting } వరుసలో
+        [one] { $waiting } వేచి
+       *[other] { $waiting } వేచి
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = గరిష్ఠంగా ఆదా

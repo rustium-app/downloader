@@ -563,7 +563,7 @@ tile-week-note =
        *[other] { $count } दिनों में
     }
 tile-average = औसत स्पीड
-tile-average-note = आज, डाउनलोड के दौरान
+tile-average-note = आज, चलते समय
 tile-peak = टॉप स्पीड
 tile-peak-note = आज की सबसे तेज़
 tile-time-left = बाकी समय
@@ -587,13 +587,13 @@ tile-left-running-waiting =
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = अधिकतम बचत
-tile-saved-note = फ़ाइलें टुकड़ों में बांटकर
+tile-saved-note = टुकड़ों में बांटकर
 tile-connections = कनेक्शन
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = हर एक { $speed }
 tile-connections-none = कोई खुला नहीं
 tile-peers = टॉरेंट पीयर
-tile-peers-none = कोई टॉरेंट नहीं चल रहा
+tile-peers-none = कोई टॉरेंट नहीं
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->

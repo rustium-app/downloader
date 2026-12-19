@@ -570,17 +570,17 @@ tile-left-running-waiting =
     { $running ->
        *[other] { $running } jalan
     }, { $waiting ->
-       *[other] { $waiting } menunggu
+       *[other] { $waiting } antre
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = Hemat hingga
-tile-saved-note = Dengan membagi file
+tile-saved-note = Membagi file
 tile-connections = Koneksi
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
-tile-connections-each = { $speed } per koneksi
+tile-connections-each = Tiap { $speed }
 tile-connections-none = Tidak ada
 tile-peers = Peer torrent
-tile-peers-none = Tak ada torrent aktif
+tile-peers-none = Tanpa torrent
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
@@ -590,7 +590,7 @@ tile-uploaded = Unggah hari ini
 tile-uploaded-note = Ke peer torrent
 # Uploaded against downloaded, such as "0.25".
 tile-ratio = Dikembalikan
-tile-ratio-note = Per 1 yang diunduh
+tile-ratio-note = Per 1 diunduh
 # The number is a time of day, such as "14:00".
 tile-busiest = Jam tersibuk
 # Under "None" when nothing was downloaded.

@@ -565,11 +565,11 @@ tile-week-note =
 tile-average = Ortalama hız
 tile-average-note = Bugün, indirirken
 tile-peak = En yüksek hız
-tile-peak-note = Bugünün en hızlısı
+tile-peak-note = Bugünkü zirve
 tile-time-left = Kalan süre
 # Stands in for the number when there is none.
 tile-none = Yok
-tile-left-idle = Çalışan indirme yok
+tile-left-idle = Çalışan yok
 # { $count } downloads are running.
 tile-left-running =
     { $count ->
@@ -593,7 +593,7 @@ tile-connections = Bağlantılar
 tile-connections-each = Her biri { $speed }
 tile-connections-none = Açık bağlantı yok
 tile-peers = Torrent eşleri
-tile-peers-none = Çalışan torrent yok
+tile-peers-none = Torrent yok
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
@@ -604,7 +604,7 @@ tile-uploaded = Yükleme
 tile-uploaded-note = Bugün, eşlere
 # Uploaded against downloaded, such as "0.25".
 tile-ratio = Geri verilen
-tile-ratio-note = İndirilen her 1 için
+tile-ratio-note = 1 indirme başına
 # The number is a time of day, such as "14:00".
 tile-busiest = En yoğun saat
 # Under "None" when nothing was downloaded.

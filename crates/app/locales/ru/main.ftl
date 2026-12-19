@@ -586,11 +586,11 @@ tile-week-note =
 tile-average = Средняя
 tile-average-note = Сегодня, в работе
 tile-peak = Максимум
-tile-peak-note = Максимум за сегодня
+tile-peak-note = За сегодня
 tile-time-left = Осталось
 # Stands in for the number when there is none.
 tile-none = Нет
-tile-left-idle = Ничего не загружается
+tile-left-idle = Ничего не идёт
 # { $count } downloads are running.
 tile-left-running =
     { $count ->
@@ -617,7 +617,7 @@ tile-saved = Экономия до
 tile-saved-note = Делением файлов
 tile-connections = Соединения
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
-tile-connections-each = По { $speed } на каждое
+tile-connections-each = По { $speed }
 tile-connections-none = Нет открытых
 tile-peers = Пиры торрентов
 tile-peers-none = Торрентов нет

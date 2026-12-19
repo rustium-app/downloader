@@ -565,7 +565,7 @@ tile-week-note =
 tile-average = গড় স্পিড
 tile-average-note = আজ, চলার সময়
 tile-peak = সর্বোচ্চ স্পিড
-tile-peak-note = আজকের সবচেয়ে দ্রুত
+tile-peak-note = আজকের সেরা
 tile-time-left = বাকি সময়
 # Stands in for the number when there is none.
 tile-none = কিছু নেই
@@ -579,11 +579,11 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running }টি চলছে
-       *[other] { $running }টি চলছে
+        [one] { $running } চলছে
+       *[other] { $running } চলছে
     }, { $waiting ->
-        [one] { $waiting }টি সারিতে
-       *[other] { $waiting }টি সারিতে
+        [one] { $waiting } সারিতে
+       *[other] { $waiting } সারিতে
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = সাশ্রয়
@@ -591,7 +591,7 @@ tile-saved-note = ফাইল ভাগ করে
 tile-connections = কানেকশন
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = প্রতিটি { $speed }
-tile-connections-none = কোনোটি খোলা নেই
+tile-connections-none = খোলা নেই
 tile-peers = টরেন্ট পিয়ার
 tile-peers-none = টরেন্ট চলছে না
 # { $count } torrents the peers are in.
@@ -601,10 +601,10 @@ tile-peers-note =
        *[other] { $count }টি টরেন্টে
     }
 tile-uploaded = আজ আপলোড
-tile-uploaded-note = টরেন্ট পিয়ারদের কাছে
+tile-uploaded-note = পিয়ারদের কাছে
 # Uploaded against downloaded, such as "0.25".
 tile-ratio = ফেরত দেওয়া
-tile-ratio-note = প্রতি 1 ডাউনলোডে
+tile-ratio-note = 1 ডাউনলোডে
 # The number is a time of day, such as "14:00".
 tile-busiest = ব্যস্ততম ঘণ্টা
 # Under "None" when nothing was downloaded.
