@@ -7362,12 +7362,14 @@ dependencies = [
  "anyhow",
  "bzip2 0.4.4",
  "chrono",
+ "dirs 6.0.0",
  "embed-resource",
  "gpui-kit",
  "image",
  "qrcode",
  "raw-window-handle",
  "reqwest",
+ "resvg",
  "rustium-handoff",
  "rustls",
  "serde",
@@ -7378,6 +7380,7 @@ dependencies = [
  "rustium-cast",
  "rustium-engine",
  "tar",
+ "ttf-parser",
  "windows-sys 0.61.2",
 ]
 

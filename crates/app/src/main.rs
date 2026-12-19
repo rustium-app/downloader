@@ -64,7 +64,16 @@ mod plot;
 mod ridge;
 mod stats;
 
-// Matching the phone app: the mouse wheel on number fields.
+// Matching the phone app: the speed test and the picture it is shared as, each download's
+// speed over time, and the mouse wheel on number fields.
+mod clip_image;
+mod share_card;
+mod share_picture;
+mod speed_history;
+mod speed_log;
+mod speed_test;
+mod svg_text;
+mod trace_chart;
 mod wheel;
 
 use gpui_kit::component::{ActiveTheme as _, TitleBar};
@@ -161,7 +170,7 @@ fn main() {
     let background = std::env::args().any(|a| a == settings::system::BACKGROUND_FLAG);
     // Just ask: where the voice model lives and the folder "open the folder" opens.
     ask::init(&config.data_dir, &config.download_dir);
-    let engine = match Engine::new(config) {
+    let engine = match speed_test::test_engine(&config).unwrap_or_else(|| Engine::new(config)) {
         Ok(engine) => engine,
         Err(err) => {
             eprintln!("rustium-downloader: could not start the download engine: {err:#}");

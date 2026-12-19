@@ -21,6 +21,7 @@ pub fn listen(el: Stateful<Div>, cx: &Context<RustiumApp>) -> Stateful<Div> {
         .on_action(cx.listener(|this, _: &SpeedLimits, window, cx| limits::open(this, limits::Target::All, window, cx)))
         .on_action(cx.listener(|this, _: &TakeTour, _, cx| tour::start(this, cx)))
         .on_action(cx.listener(|this, _: &ShowDashboard, _, cx| this.open_dashboard(cx)))
+        .on_action(cx.listener(|this, _: &ShowSpeedTest, _, cx| this.open_speed_test(cx)))
         .on_action(cx.listener(|this, _: &ShowAll, _, cx| this.set_filter(Filter::All, cx)))
         .on_action(cx.listener(|this, _: &ShowActive, _, cx| this.set_filter(Filter::Active, cx)))
         .on_action(cx.listener(|this, _: &ShowCompleted, _, cx| this.set_filter(Filter::Completed, cx)))
@@ -136,8 +137,12 @@ fn back(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
         tour::finish(app, cx);
     } else if app.stream_select {
         stream_picker::cancel(app, cx);
-    } else if app.selected.is_some() {
+    } else if app.selected.is_some() && app.on_list() {
         app.close_details(cx);
+    } else if app.on_speed_test() {
+        // Back to where the page was opened from.
+        app.speed.open = false;
+        cx.notify();
     } else {
         cx.propagate();
     }

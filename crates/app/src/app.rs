@@ -1,7 +1,7 @@
 //! The main window: owns the engine handle, polls it, and lays out the
 //! title bar, sidebar, download list and status bar.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme as _, WindowExt as _, h_flex, notification::Notification, v_flex};
@@ -13,7 +13,7 @@ use rustium_engine::{
 };
 
 use crate::details::{self, DetailsTab};
-use crate::{add_dialog, dashboard, limits, list, open_torrent, premium, sidebar, status_bar, stream_picker, theme, toolbar, tour};
+use crate::{add_dialog, dashboard, limits, list, open_torrent, premium, sidebar, speed_log, speed_test, status_bar, stream_picker, theme, toolbar, tour};
 
 actions!(rustium, [PasteLink, NewDownload, OpenTorrent, ToggleTheme, PauseAll, ResumeAll, FocusSearch]);
 
@@ -109,6 +109,10 @@ pub struct RustiumApp {
     pub video_form: Entity<crate::video_add::VideoForm>,
     /// Just ask: the command bar and its voice.
     pub ask: crate::ask::Ask,
+    /// The speed test page.
+    pub speed: speed_test::Page,
+    /// Every download's speed over time, for its graph.
+    pub speed_log: speed_log::SpeedLog,
     /// The light or dark tint last given to the window glass; cleared when
     /// Windows changes it, so the next frame sets it again.
     material_dark: Option<bool>,
@@ -128,6 +132,7 @@ impl RustiumApp {
                 this.query = state.read(cx).value().to_string().to_lowercase();
                 // Results show in the list.
                 this.dash.open &= this.query.is_empty();
+                this.speed.open &= this.query.is_empty();
                 cx.notify();
             }
         });
@@ -189,6 +194,8 @@ impl RustiumApp {
             #[cfg(feature = "video-sites")]
             video_form,
             ask,
+            speed: speed_test::Page::new(),
+            speed_log: speed_log::SpeedLog::new(Some(crate::data_dir().join(speed_log::FILE))),
             material_dark: None,
             focus: cx.focus_handle(),
             _poll: poll,
@@ -230,18 +237,20 @@ impl RustiumApp {
     pub fn set_filter(&mut self, filter: Filter, cx: &mut Context<Self>) {
         self.filter = filter;
         self.dash.open = false;
+        self.speed.open = false;
         cx.notify();
     }
 
     pub fn open_dashboard(&mut self, cx: &mut Context<Self>) {
         self.dash.open = true;
+        self.speed.open = false;
         cx.notify();
     }
 
     /// Whether the dashboard is on screen. Stream mode and the guided tour
     /// both work with the list, so they bring it back while they last.
     pub fn on_dashboard(&self) -> bool {
-        self.dash.open && !self.stream_select && self.tour.is_none()
+        self.dash.open && !self.speed.open && !self.stream_select && self.tour.is_none()
     }
 
     /// Start a download from a typed or pasted link. Returns true when it was accepted.
@@ -333,6 +342,7 @@ impl RustiumApp {
         self.downloads = self.engine.snapshot();
         self.networks = self.engine.networks();
         self.dash.sample(&self.downloads, self.engine.total_speed_bps(), self.engine.total_upload_bps());
+        self.speed_log.sample(dashboard::unix_now(), Instant::now(), &self.downloads, &self.networks);
         self.details = self.selected.and_then(|id| self.engine.details(id));
         if self.details.is_none() {
             // The selected download was removed.
@@ -394,6 +404,7 @@ impl RustiumApp {
 
 impl Drop for RustiumApp {
     fn drop(&mut self) {
+        self.speed_log.save(&self.downloads, Instant::now());
         // Tell TVs on the network that the media server is going away.
         if let Some(cast) = &self.cast {
             cast.shutdown();
@@ -454,14 +465,16 @@ impl Render for RustiumApp {
                     .child(
                         premium::layer(v_flex().flex_1().min_w_0().h_full(), cx)
                             .map(|this| {
-                                if self.on_dashboard() {
+                                if self.on_speed_test() {
+                                    this.child(speed_test::render(self, window, cx))
+                                } else if self.on_dashboard() {
                                     this.child(dashboard::render(self, window, cx))
                                 } else {
                                     this.child(list::render(self, window, cx))
                                 }
                             })
                             .when(self.stream_select, |this| this.child(stream_picker::action_bar(self, cx)))
-                            .when(self.selected.is_some() && !self.stream_select && !self.on_dashboard(), |this| {
+                            .when(self.selected.is_some() && !self.stream_select && self.on_list(), |this| {
                                 this.child(details::render(self, window, cx))
                             })
                             .when(!self.networks.is_empty() || !self.downloads.is_empty(), |this| {

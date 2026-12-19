@@ -47,6 +47,7 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
         .when(!glass, |this| this.bg(bg).border_r_1().border_color(edge))
         .child(heading("Library", cx))
         .child(dashboard_row(app, cx))
+        .child(speed_test_row(app, cx))
         .child(filter_row(app, Filter::All, Glyph::Inbox, cx))
         .child(filter_row(app, Filter::Active, Glyph::Download, cx))
         .child(filter_row(app, Filter::Completed, Glyph::Done, cx))
@@ -116,6 +117,13 @@ fn dashboard_row(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div
         .on_click(cx.listener(|this, _, _, cx| this.open_dashboard(cx)))
 }
 
+fn speed_test_row(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
+    row("speed-test-item", Glyph::Speed, "Speed test", app.on_speed_test(), cx)
+        .tooltip(crate::shortcuts::tooltip(crate::shortcuts::Id::SpeedTest))
+        .cursor_pointer()
+        .on_click(cx.listener(|this, _, _, cx| this.open_speed_test(cx)))
+}
+
 fn filter_row(app: &RustiumApp, filter: Filter, glyph: Glyph, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
     let count = app.count(filter);
     let muted = cx.theme().muted_foreground;
@@ -125,7 +133,7 @@ fn filter_row(app: &RustiumApp, filter: Filter, glyph: Glyph, cx: &mut Context<R
         Filter::Completed => "completed".to_string(),
         Filter::Kind(kind) => format!("kind-{}", theme::kind_label(kind)),
     };
-    let active = app.filter == filter && !app.on_dashboard();
+    let active = app.filter == filter && app.on_list();
     row(SharedString::from(id), glyph, filter.title(), active, cx)
         // Settings branch: Ctrl+1 to Ctrl+9 pick the rows.
         .tooltip(crate::shortcuts::labelled(filter.title(), match filter {

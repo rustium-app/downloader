@@ -200,25 +200,29 @@ fn overview(
     let failed = matches!(d.state, DownloadState::Failed(_));
     let any_missing = details.map.iter().any(|c| c.stalled || (failed && c.done == 0.0));
     let caption = map_caption(d, details);
+    // A finished download shows its speed over time where the chunk map was.
+    let trace = (d.state == DownloadState::Completed).then(|| app.speed_log.get(d.id)).flatten();
     v_flex()
         .gap_2p5()
         .when(streaming, |this| this.child(flow::band(d.speed_bps, dark, window, cx)))
-        .child(chunk_map(&details.map, running, d.total.is_none(), failed, colors, muted))
-        .child(
-            h_flex()
-                .justify_between()
-                .text_xs()
-                .text_color(muted)
-                .child(
-                    h_flex()
-                        .gap_4()
-                        .child(legend("Done", ramp_swatch()))
-                        .child(legend("Arriving now", colors.live.into()))
-                        .when(any_missing, |this| this.child(legend("Missing", colors.missing.into())))
-                        .child(legend("Not yet", track.into())),
-                )
-                .child(caption),
-        )
+        .map(|this| match trace {
+            Some(trace) => this.child(crate::speed_history::details_graph(trace, crate::dash_parts::ink(cx), cx)),
+            None => this.child(chunk_map(&details.map, running, d.total.is_none(), failed, colors, muted)).child(
+                h_flex()
+                    .justify_between()
+                    .text_xs()
+                    .text_color(muted)
+                    .child(
+                        h_flex()
+                            .gap_4()
+                            .child(legend("Done", ramp_swatch()))
+                            .child(legend("Arriving now", colors.live.into()))
+                            .when(any_missing, |this| this.child(legend("Missing", colors.missing.into())))
+                            .child(legend("Not yet", track.into())),
+                    )
+                    .child(caption),
+            ),
+        })
         .child(stats(app, d, details, cx))
         .into_any_element()
 }

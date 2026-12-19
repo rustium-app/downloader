@@ -31,7 +31,7 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
         .border_color(t.status_bar_border)
         // On glass the bar sits on the content layer, so it takes the layer's fill.
         // Under the dashboard it joins that view's black page.
-        .bg(if app.on_dashboard() && t.is_dark() { palette::page() } else { premium::on_glass(t.status_bar, t.is_dark()) })
+        .bg(if (app.on_dashboard() || app.on_speed_test()) && t.is_dark() { palette::page() } else { premium::on_glass(t.status_bar, t.is_dark()) })
         .font_features(premium::tabular())
         .text_xs()
         .text_color(t.muted_foreground)
