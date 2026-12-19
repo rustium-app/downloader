@@ -249,12 +249,14 @@ impl Sched {
         self.assign(j, worker, now)
     }
 
-    /// Bytes left in the slot `worker` holds (None: it holds none).
-    pub(crate) fn left_for(&self, worker: u64) -> Option<u64> {
-        self.slots
-            .iter()
-            .find(|s| s.pos < s.end && s.owner.as_ref().is_some_and(|o| o.worker == worker))
-            .map(|s| s.end - s.pos)
+    /// Whether `worker` holds a slot it has received nothing of for `after`.
+    pub(crate) fn stuck(&self, worker: u64, now: Instant, after: Duration) -> bool {
+        self.slots.iter().any(|s| {
+            s.pos < s.end
+                && s.owner
+                    .as_ref()
+                    .is_some_and(|o| o.worker == worker && now.saturating_duration_since(o.last_data) >= after)
+        })
     }
 
     /// Whether `worker` holds a slot (a connection without one is free to be closed).

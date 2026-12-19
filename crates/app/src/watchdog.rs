@@ -91,6 +91,16 @@ pub fn start(cx: &mut App) {
     })
     .detach();
     let _ = std::thread::Builder::new().name("rustium-watchdog".into()).spawn(watch);
+    // Test switch (never for people): RUSTIUM_TEST_STALL_MS=3000 blocks the window's thread
+    // once, 3 s after start, so a test can see the stall reach the log.
+    if let Some(ms) = std::env::var("RUSTIUM_TEST_STALL_MS").ok().and_then(|v| v.parse::<u64>().ok()) {
+        cx.spawn(async move |cx| {
+            cx.background_executor().timer(Duration::from_secs(3)).await;
+            let _busy = doing("a test stall");
+            std::thread::sleep(Duration::from_millis(ms));
+        })
+        .detach();
+    }
 }
 
 fn watch() {

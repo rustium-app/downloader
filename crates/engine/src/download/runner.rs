@@ -228,6 +228,7 @@ async fn drive(shared: &Arc<Shared>, id: DownloadId, gen: u64, cancel: &Cancella
     match end {
         End::Complete => {
             let total = lock(&live.state).sched.total().unwrap_or(0);
+            let writing = Instant::now();
             let done = tokio::task::spawn_blocking(move || -> std::io::Result<PathBuf> {
                 file.set_len(total)?;
                 file.sync_all()?;
@@ -237,6 +238,8 @@ async fn drive(shared: &Arc<Shared>, id: DownloadId, gen: u64, cancel: &Cancella
                 Ok(dest)
             })
             .await;
+            // Antivirus scanners and slow drives show here: the log says how long it took.
+            crate::note!("download {}: file written out and named in {} ms", id.0, writing.elapsed().as_millis());
             match done {
                 Ok(Ok(path)) => Outcome::Completed(path),
                 Ok(Err(e)) => Outcome::Failed(format!("Cannot finish the file: {e}")),
@@ -317,10 +320,14 @@ fn alive_on(conns: &[Conn], net: &NetworkId) -> usize {
     conns.iter().filter(|c| &c.net == net && c.counts()).count()
 }
 
-/// Closes `n` of `net`'s connections: those holding no work first. With `lazy`, busy ones
-/// finish their piece first (those with the least left are picked); else the newest close now.
+/// Closes `n` of `net`'s connections: those holding no work first, then the slowest (the
+/// fastest has the most of the line; one left alone would have to win it back). With `lazy`,
+/// busy ones finish their piece first instead of closing at once.
 fn close_some(conns: &[Conn], live: &Live, net: &NetworkId, n: usize, lazy: bool) {
-    let st = lock(&live.state);
+    let mut st = lock(&live.state);
+    let speeds: Vec<(u64, u64)> =
+        st.per_conn.iter_mut().filter(|c| c.open).map(|c| (c.worker, c.meter.rate())).collect();
+    let speed = |w: u64| speeds.iter().find(|(k, _)| *k == w).map_or(0, |(_, s)| *s);
     let open: Vec<&Conn> = conns.iter().filter(|c| &c.net == net && c.counts()).collect();
     let (free, mut busy): (Vec<&Conn>, Vec<&Conn>) = open.into_iter().partition(|c| !st.sched.holding(c.worker));
     let mut left = n;
@@ -329,12 +336,15 @@ fn close_some(conns: &[Conn], live: &Live, net: &NetworkId, n: usize, lazy: bool
         left -= 1;
     }
     if lazy {
-        busy.sort_by_key(|c| st.sched.left_for(c.worker).unwrap_or(0));
+        // The slowest finish their piece and close; free faster ones take over what they
+        // have left.
+        busy.sort_by_key(|c| speed(c.worker));
         for c in busy.iter().take(left) {
             c.retire.cancel();
         }
     } else {
-        for c in busy.iter().rev().take(left) {
+        busy.sort_by_key(|c| speed(c.worker));
+        for c in busy.iter().take(left) {
             c.cancel.cancel();
         }
     }
@@ -410,6 +420,17 @@ async fn supervise(
         }
         if let Some(end) = verdict(live) {
             break end;
+        }
+
+        // A connection on its way out that is stuck would hold its piece until it times out:
+        // it closes now, and its piece waits for the next free connection.
+        {
+            let st = lock(&live.state);
+            for c in conns.iter().filter(|c| c.retire.is_cancelled() && !c.cancel.is_cancelled()) {
+                if st.sched.stuck(c.worker, now, STUCK_AFTER) {
+                    c.cancel.cancel();
+                }
+            }
         }
 
         // Close connections on networks that went away, were disabled or changed address.

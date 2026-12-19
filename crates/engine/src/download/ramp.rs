@@ -24,6 +24,11 @@ const GAIN: f64 = 0.10;
 const CLEAR_GAIN: f64 = 0.30;
 /// ...and must not lower the total by more than this share (measuring noise).
 const NOISE: f64 = 0.05;
+/// A step that lowered its network's speed or the total by more than this share made things
+/// slower (a server that punishes extra connections): its connections close at once. A smaller
+/// dip is the new connection's start on a full line: it finishes its piece first, since closing
+/// one mid-piece leaves the other to regain its speed from a dip.
+const HURT: f64 = 0.25;
 /// New connections that deliver nothing within this long fail their step.
 const FIRST_BYTE_LIMIT: Duration = Duration::from_secs(4);
 /// A network whose connections each carry under this share of what the best network's
@@ -48,6 +53,10 @@ const KEEP: Duration = Duration::from_secs(20);
 /// At most one helper for stuck connections this often: when helpers get stuck too, the
 /// server or the network is pausing everyone, and more helpers only start more waits.
 const RESCUE_EVERY: Duration = Duration::from_secs(10);
+/// A network now carrying under this share of its best over the last KEEP has sagged (a
+/// connection that came out of a loss burst slow can stay slow for many seconds): one more
+/// connection is tried even while "more did not help" holds, at most every RESCUE_EVERY.
+const SAG: f64 = 0.5;
 
 /// One usable network as the supervisor sees it this tick.
 #[derive(Debug, Clone)]
@@ -121,6 +130,8 @@ struct Net {
     last_data: Option<Instant>,
     /// Speeds measured by the step just kept, for the next step's base.
     kept: Option<(f64, f64, Instant)>,
+    /// When it last got a connection because its speed sagged.
+    sagged: Option<Instant>,
 }
 
 impl Net {
@@ -137,6 +148,7 @@ impl Net {
             since: None,
             last_data: None,
             kept: None,
+            sagged: None,
         }
     }
 
@@ -386,7 +398,9 @@ impl Ramp {
             let total = self.speed(None, data_at, now);
             let held = total >= s.base_total * (1.0 - NOISE);
             let clear = s.from > 0 && net >= s.base * (1.0 + CLEAR_GAIN) && held;
-            if waited < WINDOW && !clear {
+            let hurt = s.from > 0 && (net < s.base * (1.0 - HURT) || total < s.base_total * (1.0 - HURT));
+            // A clear gain is kept, and a clear loss undone, after half a window already.
+            if waited < WINDOW && !clear && !hurt {
                 continue;
             }
             let ok = if s.from == 0 {
@@ -401,7 +415,6 @@ impl Ramp {
                 n.kept = Some((net, total, now));
                 events.push(Event::Kept { net: id, conns: n.target, speed: net as u64 });
             } else {
-                let hurt = net < s.base * (1.0 - NOISE) || !held;
                 events.push(self.fail_step(i, now, hurt));
             }
         }
@@ -459,6 +472,19 @@ impl Ramp {
         }
     }
 
+    /// Whether `id` now carries under SAG of the most it carried over any WINDOW in the kept
+    /// history (measured over the last two windows, so one slow moment does not count).
+    fn sagging(&self, id: &NetworkId, now: Instant) -> bool {
+        let recent = self.speed(Some(id), now.checked_sub(WINDOW * 2).unwrap_or(now), now);
+        let mut best = 0.0f64;
+        let mut at = self.samples.front().map_or(now, |s| s.at);
+        while at + WINDOW <= now {
+            best = best.max(self.speed(Some(id), at, at + WINDOW));
+            at += WINDOW / 2;
+        }
+        best > 0.0 && recent < best * SAG
+    }
+
     fn start_steps(&mut self, t: &Tick, events: &mut Vec<Event>) {
         let now = t.now;
         let from = now.checked_sub(WINDOW).unwrap_or(now);
@@ -479,9 +505,13 @@ impl Ramp {
                 continue;
             }
             let fresh = t.nets.iter().find(|x| x.id == n.id).map_or(0, |x| x.fresh);
-            // A stuck connection needs a helper even when more did not help before; a server's
-            // refusal still stands.
-            let rescue = rescue_at == Some(i);
+            // A stuck connection needs a helper even when more did not help before, and so does
+            // a network that sagged; a server's refusal still stands.
+            let sag = n.target > 0
+                && n.since.is_some_and(|s| now.saturating_duration_since(s) >= COMPARE_OVER)
+                && n.sagged.is_none_or(|at| now.saturating_duration_since(at) >= RESCUE_EVERY)
+                && self.sagging(&n.id, now);
+            let rescue = rescue_at == Some(i) || sag;
             let cap = match n.ceiling {
                 Some(c) if c.why == Cap::Refused || !rescue => c.most,
                 _ => usize::MAX,
@@ -499,10 +529,13 @@ impl Ramp {
             };
             let to = if n.target == 0 || n.fine || rescue { n.target + 1 } else { n.target * 2 };
             let to = to.min(cap).min(n.target + room);
-            if rescue {
+            if rescue_at == Some(i) {
                 self.rescued = Some(now);
             }
             let n = &mut self.nets[i];
+            if sag {
+                n.sagged = Some(now);
+            }
             n.step = Some(Step { from: n.target, to, at: now, base, base_total, data_at: None });
             n.kept = None;
             events.push(Event::Step { net: n.id.clone(), from: n.target, to });
@@ -660,6 +693,21 @@ mod tests {
         let t = Tick { now: s.now, nets: &nets, max_per_net: 4, max_total: 16, left: None, stuck: true };
         s.ramp.tick(&t);
         assert_eq!(s.conns("wifi"), 2, "a helper despite the no-gain hold");
+    }
+
+    #[test]
+    fn a_network_that_sags_tries_a_fresh_connection() {
+        let mut s = Sim::new(&["wifi"]);
+        // The line is full with one connection: more did not help.
+        s.run(6.0, |_, c| if c > 0 { 4.0 * MB as f64 } else { 0.0 });
+        assert_eq!(s.conns("wifi"), 1);
+        // Then that connection drops to a quarter: a second one is tried during the hold.
+        s.run(3.0, |_, c| match c {
+            0 => 0.0,
+            1 => MB as f64,
+            _ => 4.0 * MB as f64,
+        });
+        assert_eq!(s.conns("wifi"), 2, "{:?}", s.log);
     }
 
     #[test]

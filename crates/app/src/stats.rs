@@ -166,9 +166,26 @@ impl Stats {
             self.unsaved = true;
         }
         if self.unsaved && now.duration_since(self.saved_at) >= SAVE_EVERY {
-            self.save();
+            self.save_in_background();
             self.saved_at = now;
         }
+    }
+
+    /// The save every SAVE_EVERY, made from the window's refresh: the text is made here and
+    /// written on a thread of its own, one write at a time, so a slow or busy drive never holds
+    /// up the window. (The last save, when the app closes, is written straight away.)
+    fn save_in_background(&mut self) {
+        let Some(file) = self.file.clone() else { return };
+        let text = print(&self.hours);
+        self.unsaved = false;
+        std::thread::spawn(move || {
+            static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+            let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+            let part = file.with_extension("part");
+            if let Err(err) = std::fs::write(&part, text).and_then(|()| std::fs::rename(&part, &file)) {
+                rustium_engine::log::line(&format!("the dashboard totals could not be saved: {err}"));
+            }
+        });
     }
 
     /// New bytes of one download since the last look.
