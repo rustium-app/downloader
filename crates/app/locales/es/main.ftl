@@ -466,7 +466,7 @@ dash-progress-all-finished = Todo se completó
 dash-nothing-left = Nada más por descargar
 dash-progress-nothing-running = Nada en curso
 # "it" is the glass ball.
-dash-progress-start-hint = Inicia una descarga para llenarla
+dash-progress-start-hint = Inicia una descarga
 
 ## Dashboard card: live speed.
 
@@ -479,7 +479,7 @@ dash-speed-upload = Subida
 
 ## Dashboard card: downloaded over time.
 
-dash-history-title = Descargado a lo largo del tiempo
+dash-history-title = Historial de descargas
 # Buttons that pick what the chart covers.
 dash-range-24h = 24 horas
 dash-range-7d = 7 días
@@ -496,7 +496,7 @@ dash-results-title = Resultados
 # Under the number of finished downloads.
 dash-results-finished = Completadas
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = Fallidas o atascadas
+dash-results-failed = Con fallos
 dash-results-none-finished = Nada completado aún
 dash-results-none-stuck = Nada atascado
 # { $count } downloads failed or are stuck.
@@ -562,11 +562,11 @@ tile-week-note =
         [one] En { $count } día
        *[other] En { $count } días
     }
-tile-average = Velocidad promedio
-tile-average-note = Hoy, mientras descargaba
-tile-peak = Velocidad máxima
+tile-average = Promedio
+tile-average-note = Hoy, al descargar
+tile-peak = Máxima
 tile-peak-note = La más alta de hoy
-tile-time-left = Tiempo restante
+tile-time-left = Restante
 # Stands in for the number when there is none.
 tile-none = Ninguno
 tile-left-idle = Nada en curso
@@ -586,14 +586,14 @@ tile-left-running-waiting =
        *[other] { $waiting } en cola
     }
 # Time saved by downloading each file over several connections at once.
-tile-saved = Ahorrado, como máximo
-tile-saved-note = Al dividir los archivos
+tile-saved = Ahorro máximo
+tile-saved-note = Al dividir archivos
 tile-connections = Conexiones
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = { $speed } cada una
 tile-connections-none = Ninguna abierta
-tile-peers = Pares de torrent
-tile-peers-none = Ningún torrent activo
+tile-peers = Pares
+tile-peers-none = Sin torrents
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
@@ -603,10 +603,10 @@ tile-peers-note =
 tile-uploaded = Subido hoy
 tile-uploaded-note = A pares de torrent
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = Proporción
-tile-ratio-note = Subida por descarga
+tile-ratio = Devuelto
+tile-ratio-note = Por 1 descargado
 # The number is a time of day, such as "14:00".
-tile-busiest = Hora más activa
+tile-busiest = Mejor hora
 # Under "None" when nothing was downloaded.
 tile-busiest-none = En 24 horas
 tile-added = Agregadas hoy
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = { $file } en el modelo de voz tiene un tamaño incorrecto
 ask-model-file-fingerprint = { $file } en el modelo de voz no coincidía con su huella
 ask-model-missing-file = Faltaba un archivo en el modelo de voz
 ask-model-place-failed = No se pudo colocar el modelo de voz en su lugar: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Conectado
+handoff-state-add = Agrega la extensión
+handoff-state-repair = Necesita reparación
+handoff-detail-cant-reach = { $browser } no puede conectar con Rustium Downloader: { $why }.
+handoff-detail-version = Extensión { $version }, último contacto { $ago }.
+handoff-detail-heard = Último contacto { $ago }.
+handoff-detail-still-added = Último contacto { $ago }. ¿La extensión sigue agregada en { $browser }?
+handoff-detail-ready = Rustium Downloader está listo para { $browser }. Agrega la extensión para terminar.
+handoff-ago-now = justo ahora
+handoff-ago-minutes =
+    { $count ->
+        [one] hace { $count } minuto
+       *[other] hace { $count } minutos
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] hace { $count } hora
+       *[other] hace { $count } horas
+    }
+handoff-ago-days =
+    { $count ->
+        [one] hace { $count } día
+       *[other] hace { $count } días
+    }

@@ -466,7 +466,7 @@ dash-progress-all-finished = सब कुछ पूरा हो गया
 dash-nothing-left = डाउनलोड के लिए कुछ बाकी नहीं
 dash-progress-nothing-running = कुछ नहीं चल रहा
 # "it" is the glass ball.
-dash-progress-start-hint = इसे भरने के लिए कोई डाउनलोड शुरू करें
+dash-progress-start-hint = डाउनलोड शुरू करें
 
 ## Dashboard card: live speed.
 
@@ -496,7 +496,7 @@ dash-results-title = नतीजे
 # Under the number of finished downloads.
 dash-results-finished = पूरे हुए
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = नहीं हो सके या अटके
+dash-results-failed = रुके या फेल
 dash-results-none-finished = अभी कुछ पूरा नहीं हुआ
 dash-results-none-stuck = कुछ भी अटका नहीं है
 # { $count } downloads failed or are stuck.
@@ -586,7 +586,7 @@ tile-left-running-waiting =
        *[other] { $waiting } इंतज़ार में
     }
 # Time saved by downloading each file over several connections at once.
-tile-saved = ज़्यादा से ज़्यादा बचत
+tile-saved = अधिकतम बचत
 tile-saved-note = फ़ाइलें टुकड़ों में बांटकर
 tile-connections = कनेक्शन
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
@@ -603,7 +603,7 @@ tile-peers-note =
 tile-uploaded = आज अपलोड
 tile-uploaded-note = टॉरेंट पीयर को
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = अपलोड रेशियो
+tile-ratio = वापस दिया
 tile-ratio-note = हर 1 डाउनलोड पर
 # The number is a time of day, such as "14:00".
 tile-busiest = सबसे व्यस्त घंटा
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = वॉइस मॉडल में { $file } का स�
 ask-model-file-fingerprint = वॉइस मॉडल में { $file } अपने फ़िंगरप्रिंट से मेल नहीं खाई
 ask-model-missing-file = वॉइस मॉडल में एक फ़ाइल नहीं थी
 ask-model-place-failed = वॉइस मॉडल को उसकी जगह नहीं रखा जा सका: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = कनेक्ट है
+handoff-state-add = एक्सटेंशन जोड़ें
+handoff-state-repair = ठीक करना है
+handoff-detail-cant-reach = { $browser } Rustium Downloader तक नहीं पहुँच पा रहा: { $why }।
+handoff-detail-version = एक्सटेंशन { $version }, आख़िरी संपर्क { $ago }।
+handoff-detail-heard = आख़िरी संपर्क { $ago }।
+handoff-detail-still-added = आख़िरी संपर्क { $ago }। क्या एक्सटेंशन अब भी { $browser } में जुड़ा है?
+handoff-detail-ready = Rustium Downloader { $browser } के लिए तैयार है। पूरा करने के लिए एक्सटेंशन जोड़ें।
+handoff-ago-now = अभी
+handoff-ago-minutes =
+    { $count ->
+        [one] { $count } मिनट पहले
+       *[other] { $count } मिनट पहले
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] { $count } घंटा पहले
+       *[other] { $count } घंटे पहले
+    }
+handoff-ago-days =
+    { $count ->
+        [one] { $count } दिन पहले
+       *[other] { $count } दिन पहले
+    }

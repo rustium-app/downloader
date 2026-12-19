@@ -206,7 +206,7 @@ app-cannot-stream = పూర్తయిన వీడియోలు, పాట
 
 ## Sidebar rows and the list's title for each view.
 
-filter-all = అన్ని డౌన్‌లోడ్‌లు
+filter-all = అన్నీ
 filter-active = డౌన్‌లోడ్ అవుతున్నవి
 filter-completed = పూర్తయినవి
 
@@ -466,7 +466,7 @@ dash-progress-all-finished = అన్నీ పూర్తయ్యాయి
 dash-nothing-left = డౌన్‌లోడ్ చేయడానికి ఏమీ మిగల్లేదు
 dash-progress-nothing-running = ఏదీ రన్ కావడం లేదు
 # "it" is the glass ball.
-dash-progress-start-hint = దీన్ని నింపడానికి డౌన్‌లోడ్ ప్రారంభించండి
+dash-progress-start-hint = డౌన్‌లోడ్ ప్రారంభించండి
 
 ## Dashboard card: live speed.
 
@@ -496,7 +496,7 @@ dash-results-title = ఫలితాలు
 # Under the number of finished downloads.
 dash-results-finished = పూర్తయినవి
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = విఫలమైనవి లేదా ఆగినవి
+dash-results-failed = విఫలమైనవి
 dash-results-none-finished = ఇంకా ఏదీ పూర్తి కాలేదు
 dash-results-none-stuck = ఏదీ ఆగిపోలేదు
 # { $count } downloads failed or are stuck.
@@ -508,9 +508,9 @@ dash-results-need-look =
 
 ## Dashboard card: downloaded and left.
 
-dash-left-title = డౌన్‌లోడ్ అయినది, మిగిలినది
+dash-left-title = అందినది, మిగిలినది
 # Under the amount on disk.
-dash-left-downloaded = డౌన్‌లోడ్ అయినది
+dash-left-downloaded = అందినది
 # Under the amount still to come.
 dash-left-to-go = మిగిలినది
 # { $time } is how long is left, such as "4 min 10 s".
@@ -563,10 +563,10 @@ tile-week-note =
        *[other] { $count } రోజుల్లో
     }
 tile-average = సగటు వేగం
-tile-average-note = ఈరోజు, డౌన్‌లోడ్ జరిగినప్పుడు
+tile-average-note = ఈరోజు, నడిచినప్పుడు
 tile-peak = గరిష్ఠ వేగం
 tile-peak-note = ఈరోజు అత్యధికం
-tile-time-left = మిగిలిన సమయం
+tile-time-left = మిగిలింది
 # Stands in for the number when there is none.
 tile-none = ఏదీ లేదు
 tile-left-idle = ఏదీ రన్ కావడం లేదు
@@ -579,21 +579,21 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running } రన్ అవుతోంది
-       *[other] { $running } రన్ అవుతున్నాయి
+        [one] { $running } యాక్టివ్
+       *[other] { $running } యాక్టివ్
     }, { $waiting ->
-        [one] { $waiting } వేచి ఉంది
-       *[other] { $waiting } వేచి ఉన్నాయి
+        [one] { $waiting } వరుసలో
+       *[other] { $waiting } వరుసలో
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = గరిష్ఠంగా ఆదా
-tile-saved-note = ఫైల్‌లను విభజించడం వల్ల
+tile-saved-note = ఫైల్ విభజనతో
 tile-connections = కనెక్షన్‌లు
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = ఒక్కొక్కటి { $speed }
 tile-connections-none = ఏవీ తెరిచి లేవు
 tile-peers = టొరెంట్ పీర్‌లు
-tile-peers-none = టొరెంట్ ఏదీ రన్ కావడం లేదు
+tile-peers-none = టొరెంట్ ఏదీ లేదు
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
@@ -603,13 +603,13 @@ tile-peers-note =
 tile-uploaded = ఈరోజు అప్‌లోడ్
 tile-uploaded-note = టొరెంట్ పీర్‌లకు
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = టొరెంట్ నిష్పత్తి
-tile-ratio-note = డౌన్‌లోడ్ చేసిన ప్రతి 1కి
+tile-ratio = తిరిగి ఇచ్చింది
+tile-ratio-note = అందిన ప్రతి 1కి
 # The number is a time of day, such as "14:00".
 tile-busiest = రద్దీ గంట
 # Under "None" when nothing was downloaded.
 tile-busiest-none = గత 24 గంటల్లో
-tile-added = ఈరోజు జోడించినవి
+tile-added = ఈరోజు కొత్తవి
 # { $count } downloads in the whole list.
 tile-added-note =
     { $count ->
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = వాయిస్ మోడల్‌లోని { $file
 ask-model-file-fingerprint = వాయిస్ మోడల్‌లోని { $file } దాని ఫింగర్‌ప్రింట్‌తో సరిపోలలేదు
 ask-model-missing-file = వాయిస్ మోడల్‌లో ఒక ఫైల్ లేదు
 ask-model-place-failed = వాయిస్ మోడల్‌ను దాని స్థానంలో ఉంచడం సాధ్యపడలేదు: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = కనెక్ట్ అయింది
+handoff-state-add = ఎక్స్‌టెన్షన్ జోడించండి
+handoff-state-repair = సరిచేయాలి
+handoff-detail-cant-reach = { $browser } Rustium Downloaderను చేరుకోలేకపోతోంది: { $why }.
+handoff-detail-version = ఎక్స్‌టెన్షన్ { $version }, చివరి సంప్రదింపు: { $ago }.
+handoff-detail-heard = చివరి సంప్రదింపు: { $ago }.
+handoff-detail-still-added = చివరి సంప్రదింపు: { $ago }. ఎక్స్‌టెన్షన్ ఇంకా { $browser }లో ఉందా?
+handoff-detail-ready = Rustium Downloader { $browser } కోసం సిద్ధంగా ఉంది. పూర్తి చేయడానికి ఎక్స్‌టెన్షన్ జోడించండి.
+handoff-ago-now = ఇప్పుడే
+handoff-ago-minutes =
+    { $count ->
+        [one] { $count } నిమిషం క్రితం
+       *[other] { $count } నిమిషాల క్రితం
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] { $count } గంట క్రితం
+       *[other] { $count } గంటల క్రితం
+    }
+handoff-ago-days =
+    { $count ->
+        [one] { $count } రోజు క్రితం
+       *[other] { $count } రోజుల క్రితం
+    }

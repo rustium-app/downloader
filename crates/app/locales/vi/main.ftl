@@ -431,7 +431,7 @@ tile-week = 7 ngày qua
 tile-week-note = { $count ->
    *[other] { $count } ngày có tải
 }
-tile-average = Tốc độ trung bình
+tile-average = Trung bình
 tile-average-note = Hôm nay, lúc đang tải
 tile-peak = Tốc độ cao nhất
 tile-peak-note = Nhanh nhất hôm nay
@@ -441,28 +441,29 @@ tile-left-idle = Không có gì đang chạy
 tile-left-running = { $count ->
    *[other] { $count } đang chạy
 }
-tile-left-running-waiting = { $running ->
-   *[other] { $running } đang chạy
-}, { $waiting ->
-   *[other] { $waiting } đang chờ
-}
+tile-left-running-waiting =
+    { $running ->
+       *[other] { $running } chạy
+    }, { $waiting ->
+       *[other] { $waiting } chờ
+    }
 tile-saved = Tiết kiệm tối đa
 tile-saved-note = Nhờ chia nhỏ tệp
 tile-connections = Kết nối
 tile-connections-each = Mỗi kết nối { $speed }
 tile-connections-none = Chưa có kết nối
-tile-peers = Máy ngang hàng torrent
-tile-peers-none = Không có torrent nào đang chạy
+tile-peers = Máy ngang hàng
+tile-peers-none = Chưa có torrent
 tile-peers-note = { $count ->
    *[other] Trong { $count } torrent
 }
-tile-uploaded = Đã tải lên hôm nay
-tile-uploaded-note = Đến máy ngang hàng torrent
-tile-ratio = Tỷ lệ tải lên
-tile-ratio-note = Gửi đi so với nhận về
+tile-uploaded = Tải lên hôm nay
+tile-uploaded-note = Cho máy ngang hàng
+tile-ratio = Đã trả lại
+tile-ratio-note = Trên mỗi 1 đã tải
 tile-busiest = Giờ cao điểm
 tile-busiest-none = Trong 24 giờ
-tile-added = Đã thêm hôm nay
+tile-added = Thêm hôm nay
 tile-added-note = { $count ->
    *[other] { $count } trong danh sách
 }
@@ -1326,3 +1327,28 @@ ask-model-wrong-size = { $file } trong mô hình giọng nói có kích thước
 ask-model-file-fingerprint = { $file } trong mô hình giọng nói không khớp mã băm
 ask-model-missing-file = Mô hình giọng nói thiếu một tệp
 ask-model-place-failed = Không đặt được mô hình giọng nói vào đúng chỗ: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Đã kết nối
+handoff-state-add = Thêm tiện ích
+handoff-state-repair = Cần sửa
+handoff-detail-cant-reach = { $browser } không kết nối được với Rustium Downloader: { $why }.
+handoff-detail-version = Tiện ích { $version }, liên lạc lần cuối { $ago }.
+handoff-detail-heard = Liên lạc lần cuối { $ago }.
+handoff-detail-still-added = Liên lạc lần cuối { $ago }. Tiện ích còn trong { $browser } không?
+handoff-detail-ready = Rustium Downloader đã sẵn sàng cho { $browser }. Hãy thêm tiện ích để hoàn tất.
+handoff-ago-now = vừa xong
+handoff-ago-minutes =
+    { $count ->
+       *[other] { $count } phút trước
+    }
+handoff-ago-hours =
+    { $count ->
+       *[other] { $count } giờ trước
+    }
+handoff-ago-days =
+    { $count ->
+       *[other] { $count } ngày trước
+    }

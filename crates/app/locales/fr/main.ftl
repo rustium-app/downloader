@@ -458,7 +458,7 @@ dash-progress-all-finished = Tout est terminé
 dash-nothing-left = Plus rien à télécharger
 dash-progress-nothing-running = Rien en cours
 # "it" is the glass ball.
-dash-progress-start-hint = Lancez un téléchargement pour la remplir
+dash-progress-start-hint = Lancez un téléchargement
 
 ## Dashboard card: live speed.
 
@@ -488,7 +488,7 @@ dash-results-title = Résultats
 # Under the number of finished downloads.
 dash-results-finished = Terminés
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = En échec ou bloqués
+dash-results-failed = En échec
 dash-results-none-finished = Rien de terminé pour l'instant
 dash-results-none-stuck = Rien n'est bloqué
 # { $count } downloads failed or are stuck.
@@ -545,15 +545,15 @@ dash-biggest-title = Plus gros téléchargements
 tile-today = Aujourd'hui
 # { $time } is how long data was moving today, such as "12 min 4 s".
 tile-today-note = En { $time }
-tile-week = 7 derniers jours
+tile-week = Sur 7 jours
 # { $count } is on how many of those days anything was downloaded.
 tile-week-note = { $count ->
     [one] { $count } jour actif
    *[other] { $count } jours actifs
 }
-tile-average = Vitesse moyenne
-tile-average-note = Aujourd'hui, en activité
-tile-peak = Vitesse de pointe
+tile-average = Vitesse moy.
+tile-average-note = Ce jour, en activité
+tile-peak = Vitesse max.
 tile-peak-note = Record du jour
 tile-time-left = Temps restant
 # Stands in for the number when there is none.
@@ -565,22 +565,23 @@ tile-left-running = { $count ->
    *[other] { $count } en cours
 }
 # { $running } downloads are running and { $waiting } wait their turn.
-tile-left-running-waiting = { $running ->
-    [one] { $running } en cours
-   *[other] { $running } en cours
-}, { $waiting ->
-    [one] { $waiting } en attente
-   *[other] { $waiting } en attente
-}
+tile-left-running-waiting =
+    { $running ->
+        [one] { $running } actif
+       *[other] { $running } actifs
+    }, { $waiting ->
+        [one] { $waiting } en attente
+       *[other] { $waiting } en attente
+    }
 # Time saved by downloading each file over several connections at once.
-tile-saved = Temps gagné, au plus
-tile-saved-note = En découpant les fichiers
+tile-saved = Gagné, au plus
+tile-saved-note = Par découpage
 tile-connections = Connexions
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = { $speed } chacune
 tile-connections-none = Aucune ouverte
-tile-peers = Pairs des torrents
-tile-peers-none = Aucun torrent en cours
+tile-peers = Pairs torrent
+tile-peers-none = Aucun torrent actif
 # { $count } torrents the peers are in.
 tile-peers-note = { $count ->
     [one] Dans { $count } torrent
@@ -589,13 +590,13 @@ tile-peers-note = { $count ->
 tile-uploaded = Upload du jour
 tile-uploaded-note = Vers les pairs
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = Ratio
+tile-ratio = Rendu
 tile-ratio-note = Pour 1 téléchargé
 # The number is a time of day, such as "14:00".
-tile-busiest = Heure la plus active
+tile-busiest = Pic horaire
 # Under "None" when nothing was downloaded.
 tile-busiest-none = Sur 24 heures
-tile-added = Ajoutés aujourd'hui
+tile-added = Ajouts du jour
 # { $count } downloads in the whole list.
 tile-added-note = { $count ->
     [one] { $count } dans la liste
@@ -1723,3 +1724,31 @@ ask-model-wrong-size = { $file } n'a pas la bonne taille dans le modèle vocal
 ask-model-file-fingerprint = { $file } ne correspond pas à son empreinte dans le modèle vocal
 ask-model-missing-file = Il manquait un fichier au modèle vocal
 ask-model-place-failed = Impossible d'installer le modèle vocal : { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Connecté
+handoff-state-add = Ajoutez l'extension
+handoff-state-repair = À réparer
+handoff-detail-cant-reach = { $browser } n'arrive pas à joindre Rustium Downloader : { $why }.
+handoff-detail-version = Extension { $version }, dernier contact { $ago }.
+handoff-detail-heard = Dernier contact { $ago }.
+handoff-detail-still-added = Dernier contact { $ago }. L'extension est-elle toujours ajoutée à { $browser } ?
+handoff-detail-ready = Rustium Downloader est prêt pour { $browser }. Ajoutez l'extension pour terminer.
+handoff-ago-now = à l'instant
+handoff-ago-minutes =
+    { $count ->
+        [one] il y a { $count } minute
+       *[other] il y a { $count } minutes
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] il y a { $count } heure
+       *[other] il y a { $count } heures
+    }
+handoff-ago-days =
+    { $count ->
+        [one] il y a { $count } jour
+       *[other] il y a { $count } jours
+    }

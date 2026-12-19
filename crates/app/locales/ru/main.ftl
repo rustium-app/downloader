@@ -481,7 +481,7 @@ dash-progress-all-finished = Всё завершено
 dash-nothing-left = Загружать больше нечего
 dash-progress-nothing-running = Ничего не запущено
 # "it" is the glass ball.
-dash-progress-start-hint = Начните загрузку, чтобы наполнить шар
+dash-progress-start-hint = Начните загрузку
 
 ## Dashboard card: live speed.
 
@@ -511,7 +511,7 @@ dash-results-title = Итоги
 # Under the number of finished downloads.
 dash-results-finished = Завершено
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = С ошибкой или зависли
+dash-results-failed = С ошибкой
 dash-results-none-finished = Пока ничего не завершено
 dash-results-none-stuck = Ничего не зависло
 # { $count } downloads failed or are stuck.
@@ -574,7 +574,7 @@ dash-biggest-title = Самые большие загрузки
 tile-today = Сегодня
 # { $time } is how long data was moving today, such as "12 min 4 s".
 tile-today-note = За { $time }
-tile-week = Последние 7 дней
+tile-week = За 7 дней
 # { $count } is on how many of those days anything was downloaded.
 tile-week-note =
     { $count ->
@@ -583,9 +583,9 @@ tile-week-note =
         [many] Активных дней: { $count }
        *[other] Активных дней: { $count }
     }
-tile-average = Средняя скорость
-tile-average-note = Сегодня, во время загрузки
-tile-peak = Пиковая скорость
+tile-average = Средняя
+tile-average-note = Сегодня, в работе
+tile-peak = Максимум
 tile-peak-note = Максимум за сегодня
 tile-time-left = Осталось
 # Stands in for the number when there is none.
@@ -602,25 +602,25 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running } в работе
-        [few] { $running } в работе
-        [many] { $running } в работе
-       *[other] { $running } в работе
+        [one] { $running } идёт
+        [few] { $running } идут
+        [many] { $running } идут
+       *[other] { $running } идут
     }, { $waiting ->
-        [one] { $waiting } в очереди
-        [few] { $waiting } в очереди
-        [many] { $waiting } в очереди
-       *[other] { $waiting } в очереди
+        [one] { $waiting } ждёт
+        [few] { $waiting } ждут
+        [many] { $waiting } ждут
+       *[other] { $waiting } ждут
     }
 # Time saved by downloading each file over several connections at once.
 tile-saved = Экономия до
-tile-saved-note = За счёт деления файлов
+tile-saved-note = Делением файлов
 tile-connections = Соединения
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = По { $speed } на каждое
 tile-connections-none = Нет открытых
 tile-peers = Пиры торрентов
-tile-peers-none = Нет активных торрентов
+tile-peers-none = Торрентов нет
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
@@ -632,13 +632,13 @@ tile-peers-note =
 tile-uploaded = Отдано сегодня
 tile-uploaded-note = Пирам торрентов
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = Рейтинг
-tile-ratio-note = Отдано / получено
+tile-ratio = Отдано
+tile-ratio-note = На 1 скачанное
 # The number is a time of day, such as "14:00".
-tile-busiest = Самый активный час
+tile-busiest = Пиковый час
 # Under "None" when nothing was downloaded.
 tile-busiest-none = За 24 часа
-tile-added = Добавлено сегодня
+tile-added = Новые сегодня
 # { $count } downloads in the whole list.
 tile-added-note =
     { $count ->
@@ -1879,3 +1879,37 @@ ask-model-wrong-size = Неверный размер файла { $file } в г�
 ask-model-file-fingerprint = Файл { $file } в голосовой модели не совпал с отпечатком
 ask-model-missing-file = В голосовой модели не хватает файла
 ask-model-place-failed = Не удалось установить голосовую модель: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Подключено
+handoff-state-add = Установите расширение
+handoff-state-repair = Нужно исправить
+handoff-detail-cant-reach = { $browser } не может связаться с Rustium Downloader: { $why }.
+handoff-detail-version = Расширение { $version }, последняя связь: { $ago }.
+handoff-detail-heard = Последняя связь: { $ago }.
+handoff-detail-still-added = Последняя связь: { $ago }. Расширение всё ещё установлено в { $browser }?
+handoff-detail-ready = Rustium Downloader готов к работе с { $browser }. Чтобы закончить, установите расширение.
+handoff-ago-now = только что
+handoff-ago-minutes =
+    { $count ->
+        [one] { $count } минуту назад
+        [few] { $count } минуты назад
+        [many] { $count } минут назад
+       *[other] { $count } минуты назад
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] { $count } час назад
+        [few] { $count } часа назад
+        [many] { $count } часов назад
+       *[other] { $count } часа назад
+    }
+handoff-ago-days =
+    { $count ->
+        [one] { $count } день назад
+        [few] { $count } дня назад
+        [many] { $count } дней назад
+       *[other] { $count } дня назад
+    }

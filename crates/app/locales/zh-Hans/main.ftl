@@ -590,8 +590,8 @@ tile-peers-note =
 tile-uploaded = 今天上传
 tile-uploaded-note = 给种子用户
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = 上传比率
-tile-ratio-note = 上传量与下载量之比
+tile-ratio = 回馈
+tile-ratio-note = 每下载 1 份
 # The number is a time of day, such as "14:00".
 tile-busiest = 高峰时段
 # Under "None" when nothing was downloaded.
@@ -1717,3 +1717,28 @@ ask-model-wrong-size = 语音模型中的 { $file } 大小不正确
 ask-model-file-fingerprint = 语音模型中的 { $file } 校验值不符
 ask-model-missing-file = 语音模型缺少一个文件
 ask-model-place-failed = 无法安装语音模型：{ $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = 已连接
+handoff-state-add = 添加扩展
+handoff-state-repair = 需要修复
+handoff-detail-cant-reach = { $browser } 无法连接 Rustium Downloader：{ $why }。
+handoff-detail-version = 扩展 { $version }，上次联系：{ $ago }。
+handoff-detail-heard = 上次联系：{ $ago }。
+handoff-detail-still-added = 上次联系：{ $ago }。{ $browser } 中还装有这个扩展吗？
+handoff-detail-ready = Rustium Downloader 已可用于 { $browser }。添加扩展即可完成。
+handoff-ago-now = 刚刚
+handoff-ago-minutes =
+    { $count ->
+       *[other] { $count } 分钟前
+    }
+handoff-ago-hours =
+    { $count ->
+       *[other] { $count } 小时前
+    }
+handoff-ago-days =
+    { $count ->
+       *[other] { $count } 天前
+    }

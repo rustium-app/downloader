@@ -460,7 +460,7 @@ dash-progress-all-finished = すべて完了しました
 dash-nothing-left = 残りはありません
 dash-progress-nothing-running = 進行中なし
 # "it" is the glass ball.
-dash-progress-start-hint = ダウンロードを開始すると、ここが満たされていきます
+dash-progress-start-hint = ダウンロードを始めましょう
 
 ## Dashboard card: live speed.
 
@@ -590,8 +590,8 @@ tile-peers-note =
 tile-uploaded = 今日のアップロード
 tile-uploaded-note = トレントのピアへ
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = 共有比
-tile-ratio-note = 受信量に対する送信量
+tile-ratio = 還元率
+tile-ratio-note = ダウンロード1あたり
 # The number is a time of day, such as "14:00".
 tile-busiest = ピーク時間帯
 # Under "None" when nothing was downloaded.
@@ -796,7 +796,7 @@ settings-window-title = Rustium Downloader の設定
 # The title at the top of the Settings window.
 settings-title = 設定
 # Under the list of sections. { $version } is the app's version, such as "0.1.0".
-settings-version = バージョン{ $version }
+settings-version = バージョン { $version }
 settings-section-general = 一般
 settings-section-downloads = ダウンロード
 settings-section-networks = ネットワーク
@@ -1717,3 +1717,28 @@ ask-model-wrong-size = 音声モデル内の{ $file }のサイズが正しくあ
 ask-model-file-fingerprint = 音声モデル内の{ $file }がフィンガープリントと一致しませんでした
 ask-model-missing-file = 音声モデルにファイルが不足していました
 ask-model-place-failed = 音声モデルを配置できませんでした：{ $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = 接続済み
+handoff-state-add = 拡張機能を追加
+handoff-state-repair = 修復が必要
+handoff-detail-cant-reach = { $browser } から Rustium Downloader に接続できません：{ $why }。
+handoff-detail-version = 拡張機能 { $version }、最終接続：{ $ago }。
+handoff-detail-heard = 最終接続：{ $ago }。
+handoff-detail-still-added = 最終接続：{ $ago }。拡張機能は今も { $browser } に追加されていますか？
+handoff-detail-ready = Rustium Downloader は { $browser } で使える状態です。拡張機能を追加すると完了します。
+handoff-ago-now = たった今
+handoff-ago-minutes =
+    { $count ->
+       *[other] { $count }分前
+    }
+handoff-ago-hours =
+    { $count ->
+       *[other] { $count }時間前
+    }
+handoff-ago-days =
+    { $count ->
+       *[other] { $count }日前
+    }

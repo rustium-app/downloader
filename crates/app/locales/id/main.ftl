@@ -459,7 +459,7 @@ dash-progress-all-finished = Semua sudah selesai
 dash-nothing-left = Semua sudah terunduh
 dash-progress-nothing-running = Tidak ada yang berjalan
 # "it" is the glass ball.
-dash-progress-start-hint = Mulai unduhan untuk mengisinya
+dash-progress-start-hint = Mulai unduhan
 
 ## Dashboard card: live speed.
 
@@ -472,7 +472,7 @@ dash-speed-upload = Unggah
 
 ## Dashboard card: downloaded over time.
 
-dash-history-title = Unduhan dari waktu ke waktu
+dash-history-title = Riwayat unduhan
 # Buttons that pick what the chart covers.
 dash-range-24h = 24 jam
 dash-range-7d = 7 hari
@@ -489,7 +489,7 @@ dash-results-title = Hasil
 # Under the number of finished downloads.
 dash-results-finished = Selesai
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = Gagal atau macet
+dash-results-failed = Bermasalah
 dash-results-none-finished = Belum ada yang selesai
 dash-results-none-stuck = Tidak ada yang macet
 # { $count } downloads failed or are stuck.
@@ -552,14 +552,14 @@ tile-week-note =
     { $count ->
        *[other] { $count } hari aktif
     }
-tile-average = Kecepatan rata-rata
-tile-average-note = Hari ini, saat mengunduh
-tile-peak = Kecepatan tertinggi
+tile-average = Rata-rata
+tile-average-note = Hari ini, saat aktif
+tile-peak = Tercepat
 tile-peak-note = Tercepat hari ini
 tile-time-left = Sisa waktu
 # Stands in for the number when there is none.
-tile-none = Tidak ada
-tile-left-idle = Tidak ada yang berjalan
+tile-none = Tak ada
+tile-left-idle = Tak ada yang jalan
 # { $count } downloads are running.
 tile-left-running =
     { $count ->
@@ -568,7 +568,7 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-       *[other] { $running } berjalan
+       *[other] { $running } jalan
     }, { $waiting ->
        *[other] { $waiting } menunggu
     }
@@ -580,22 +580,22 @@ tile-connections = Koneksi
 tile-connections-each = { $speed } per koneksi
 tile-connections-none = Tidak ada
 tile-peers = Peer torrent
-tile-peers-none = Tidak ada torrent berjalan
+tile-peers-none = Tak ada torrent aktif
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
        *[other] Di { $count } torrent
     }
-tile-uploaded = Diunggah hari ini
+tile-uploaded = Unggah hari ini
 tile-uploaded-note = Ke peer torrent
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = Rasio unggah
+tile-ratio = Dikembalikan
 tile-ratio-note = Per 1 yang diunduh
 # The number is a time of day, such as "14:00".
 tile-busiest = Jam tersibuk
 # Under "None" when nothing was downloaded.
 tile-busiest-none = Dalam 24 jam
-tile-added = Ditambahkan hari ini
+tile-added = Baru hari ini
 # { $count } downloads in the whole list.
 tile-added-note =
     { $count ->
@@ -1715,3 +1715,28 @@ ask-model-wrong-size = Ukuran { $file } di model suara salah
 ask-model-file-fingerprint = { $file } di model suara tidak cocok dengan sidik jarinya
 ask-model-missing-file = Ada file yang hilang dari model suara
 ask-model-place-failed = Tidak dapat memasang model suara: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Terhubung
+handoff-state-add = Tambahkan ekstensi
+handoff-state-repair = Perlu diperbaiki
+handoff-detail-cant-reach = { $browser } tidak dapat menjangkau Rustium Downloader: { $why }.
+handoff-detail-version = Ekstensi { $version }, terakhir terhubung { $ago }.
+handoff-detail-heard = Terakhir terhubung { $ago }.
+handoff-detail-still-added = Terakhir terhubung { $ago }. Apakah ekstensi masih terpasang di { $browser }?
+handoff-detail-ready = Rustium Downloader siap untuk { $browser }. Tambahkan ekstensi untuk menyelesaikan.
+handoff-ago-now = baru saja
+handoff-ago-minutes =
+    { $count ->
+       *[other] { $count } menit lalu
+    }
+handoff-ago-hours =
+    { $count ->
+       *[other] { $count } jam lalu
+    }
+handoff-ago-days =
+    { $count ->
+       *[other] { $count } hari lalu
+    }

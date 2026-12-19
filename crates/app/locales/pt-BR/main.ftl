@@ -466,7 +466,7 @@ dash-progress-all-finished = Tudo concluído
 dash-nothing-left = Nada mais para baixar
 dash-progress-nothing-running = Nada em andamento
 # "it" is the glass ball.
-dash-progress-start-hint = Inicie um download para enchê-la
+dash-progress-start-hint = Inicie um download
 
 ## Dashboard card: live speed.
 
@@ -479,7 +479,7 @@ dash-speed-upload = Upload
 
 ## Dashboard card: downloaded over time.
 
-dash-history-title = Baixado ao longo do tempo
+dash-history-title = Histórico de downloads
 # Buttons that pick what the chart covers.
 dash-range-24h = 24 horas
 dash-range-7d = 7 dias
@@ -496,7 +496,7 @@ dash-results-title = Resultados
 # Under the number of finished downloads.
 dash-results-finished = Concluídos
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = Falharam ou travaram
+dash-results-failed = Com falha
 dash-results-none-finished = Nada concluído ainda
 dash-results-none-stuck = Nada travado
 # { $count } downloads failed or are stuck.
@@ -562,11 +562,11 @@ tile-week-note =
         [one] Em { $count } dia
        *[other] Em { $count } dias
     }
-tile-average = Velocidade média
-tile-average-note = Hoje, enquanto baixava
-tile-peak = Velocidade máxima
+tile-average = Média
+tile-average-note = Hoje, baixando
+tile-peak = Pico
 tile-peak-note = A mais alta de hoje
-tile-time-left = Tempo restante
+tile-time-left = Restante
 # Stands in for the number when there is none.
 tile-none = Nenhum
 tile-left-idle = Nada em andamento
@@ -579,20 +579,20 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running } em andamento
-       *[other] { $running } em andamento
+        [one] { $running } ativo
+       *[other] { $running } ativos
     }, { $waiting ->
         [one] { $waiting } na fila
        *[other] { $waiting } na fila
     }
 # Time saved by downloading each file over several connections at once.
-tile-saved = Economizado, no máximo
-tile-saved-note = Ao dividir os arquivos
+tile-saved = Ganho máximo
+tile-saved-note = Dividindo arquivos
 tile-connections = Conexões
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = { $speed } cada uma
 tile-connections-none = Nenhuma aberta
-tile-peers = Pares de torrent
+tile-peers = Pares
 tile-peers-none = Nenhum torrent ativo
 # { $count } torrents the peers are in.
 tile-peers-note =
@@ -603,13 +603,13 @@ tile-peers-note =
 tile-uploaded = Upload de hoje
 tile-uploaded-note = Para pares de torrent
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = Proporção
-tile-ratio-note = Upload por download
+tile-ratio = Devolvido
+tile-ratio-note = Por 1 baixado
 # The number is a time of day, such as "14:00".
-tile-busiest = Horário de pico
+tile-busiest = Hora de pico
 # Under "None" when nothing was downloaded.
 tile-busiest-none = Em 24 horas
-tile-added = Adicionados hoje
+tile-added = Novos hoje
 # { $count } downloads in the whole list.
 tile-added-note =
     { $count ->
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = { $file } no modelo de voz tem o tamanho errado
 ask-model-file-fingerprint = { $file } no modelo de voz não correspondeu à impressão digital
 ask-model-missing-file = Faltava um arquivo no modelo de voz
 ask-model-place-failed = Não foi possível colocar o modelo de voz no lugar: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Conectado
+handoff-state-add = Adicione a extensão
+handoff-state-repair = Precisa de reparo
+handoff-detail-cant-reach = O { $browser } não consegue acessar o Rustium Downloader: { $why }.
+handoff-detail-version = Extensão { $version }, último contato { $ago }.
+handoff-detail-heard = Último contato { $ago }.
+handoff-detail-still-added = Último contato { $ago }. A extensão ainda está no { $browser }?
+handoff-detail-ready = O Rustium Downloader está pronto para o { $browser }. Adicione a extensão para terminar.
+handoff-ago-now = agora mesmo
+handoff-ago-minutes =
+    { $count ->
+        [one] há { $count } minuto
+       *[other] há { $count } minutos
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] há { $count } hora
+       *[other] há { $count } horas
+    }
+handoff-ago-days =
+    { $count ->
+        [one] há { $count } dia
+       *[other] há { $count } dias
+    }

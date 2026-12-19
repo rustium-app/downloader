@@ -206,7 +206,7 @@ app-cannot-stream = முடிந்த வீடியோக்கள், ப
 
 ## Sidebar rows and the list's title for each view.
 
-filter-all = எல்லாப் பதிவிறக்கங்களும்
+filter-all = அனைத்தும்
 filter-active = செயலில்
 filter-completed = முடிந்தவை
 
@@ -466,7 +466,7 @@ dash-progress-all-finished = எல்லாம் முடிந்தது
 dash-nothing-left = பதிவிறக்க எதுவும் மீதமில்லை
 dash-progress-nothing-running = எதுவும் இயங்கவில்லை
 # "it" is the glass ball.
-dash-progress-start-hint = இதை நிரப்ப, ஒரு பதிவிறக்கத்தைத் தொடங்குங்கள்
+dash-progress-start-hint = ஒன்றைத் தொடங்குங்கள்
 
 ## Dashboard card: live speed.
 
@@ -479,7 +479,7 @@ dash-speed-upload = பதிவேற்றம்
 
 ## Dashboard card: downloaded over time.
 
-dash-history-title = நேரவாரியாகப் பதிவிறக்கம்
+dash-history-title = பதிவிறக்க வரலாறு
 # Buttons that pick what the chart covers.
 dash-range-24h = 24 மணிநேரம்
 dash-range-7d = 7 நாட்கள்
@@ -496,7 +496,7 @@ dash-results-title = முடிவுகள்
 # Under the number of finished downloads.
 dash-results-finished = முடிந்தவை
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = தோல்வி அல்லது முடக்கம்
+dash-results-failed = சிக்கல்கள்
 dash-results-none-finished = இன்னும் எதுவும் முடியவில்லை
 dash-results-none-stuck = எதுவும் முடங்கவில்லை
 # { $count } downloads failed or are stuck.
@@ -508,9 +508,9 @@ dash-results-need-look =
 
 ## Dashboard card: downloaded and left.
 
-dash-left-title = பதிவிறக்கியதும் மீதமும்
+dash-left-title = பெற்றதும் மீதியும்
 # Under the amount on disk.
-dash-left-downloaded = பதிவிறக்கியது
+dash-left-downloaded = பெற்றது
 # Under the amount still to come.
 dash-left-to-go = மீதமுள்ளது
 # { $time } is how long is left, such as "4 min 10 s".
@@ -555,21 +555,21 @@ dash-biggest-title = மிகப் பெரிய பதிவிறக்க
 tile-today = இன்று
 # { $time } is how long data was moving today, such as "12 min 4 s".
 tile-today-note = { $time } நேரத்தில்
-tile-week = கடந்த 7 நாட்கள்
+tile-week = கடந்த 7 நாள்
 # { $count } is on how many of those days anything was downloaded.
 tile-week-note =
     { $count ->
         [one] { $count } நாளில்
        *[other] { $count } நாட்களில்
     }
-tile-average = சராசரி வேகம்
-tile-average-note = இன்று, இயங்கிய நேரத்தில்
+tile-average = சராசரி
+tile-average-note = இன்று, இயங்கியது
 tile-peak = உச்ச வேகம்
-tile-peak-note = இன்றைய அதிகபட்சம்
-tile-time-left = மீதமுள்ள நேரம்
+tile-peak-note = இன்றைய உச்சம்
+tile-time-left = மீதி நேரம்
 # Stands in for the number when there is none.
-tile-none = ஏதுமில்லை
-tile-left-idle = எதுவும் இயங்கவில்லை
+tile-none = இல்லை
+tile-left-idle = இயங்கவில்லை
 # { $count } downloads are running.
 tile-left-running =
     { $count ->
@@ -579,37 +579,37 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running } இயங்குகிறது
-       *[other] { $running } இயங்குகின்றன
+        [one] { $running } ஓட்டம்
+       *[other] { $running } ஓட்டம்
     }, { $waiting ->
-        [one] { $waiting } காத்திருக்கிறது
-       *[other] { $waiting } காத்திருக்கின்றன
+        [one] { $waiting } வரிசை
+       *[other] { $waiting } வரிசை
     }
 # Time saved by downloading each file over several connections at once.
-tile-saved = அதிகபட்சம் மிச்சம்
-tile-saved-note = கோப்புகளைப் பிரித்ததால்
+tile-saved = சேமிப்பு
+tile-saved-note = பிரித்ததால்
 tile-connections = இணைப்புகள்
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = தலா { $speed }
 tile-connections-none = திறந்தவை இல்லை
-tile-peers = டொரன்ட் பியர்கள்
-tile-peers-none = டொரன்ட் எதுவும் இயங்கவில்லை
+tile-peers = பியர்கள்
+tile-peers-none = டொரன்ட் இல்லை
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
         [one] { $count } டொரன்டில்
        *[other] { $count } டொரன்ட்களில்
     }
-tile-uploaded = இன்றைய பதிவேற்றம்
-tile-uploaded-note = டொரன்ட் பியர்களுக்கு
+tile-uploaded = பதிவேற்றம்
+tile-uploaded-note = இன்று, பியர்களுக்கு
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = டொரன்ட் விகிதம்
-tile-ratio-note = அனுப்பியது / பெற்றது
+tile-ratio = கொடுத்தது
+tile-ratio-note = பெற்ற 1-க்கு
 # The number is a time of day, such as "14:00".
 tile-busiest = உச்ச நேரம்
 # Under "None" when nothing was downloaded.
-tile-busiest-none = கடந்த 24 மணிநேரத்தில்
-tile-added = இன்று சேர்த்தவை
+tile-busiest-none = 24 மணிநேரத்தில்
+tile-added = புதியவை
 # { $count } downloads in the whole list.
 tile-added-note =
     { $count ->
@@ -832,7 +832,7 @@ settings-section-video-sites = வீடியோ தளங்கள்
 settings-section-torrents = டொரன்ட்கள்
 settings-section-sharing = டிவியும் ஃபோனும்
 settings-section-shortcuts = குறுக்குவழிகள்
-settings-section-help = உதவி, அறிமுகச் சுற்று
+settings-section-help = உதவி
 settings-section-updates = புதுப்பிப்புகள்
 settings-section-about = அறிமுகம்
 # Placeholder in the search field of Settings > Shortcuts.
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = குரல் மாடலில் உள்ள { $fil
 ask-model-file-fingerprint = குரல் மாடலில் உள்ள { $file } அதன் கைரேகையுடன் பொருந்தவில்லை
 ask-model-missing-file = குரல் மாடலில் ஒரு கோப்பு இல்லை
 ask-model-place-failed = குரல் மாடலை அதன் இடத்தில் வைக்க முடியவில்லை: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = இணைந்துள்ளது
+handoff-state-add = நீட்டிப்பைச் சேர்
+handoff-state-repair = சரிசெய்ய வேண்டும்
+handoff-detail-cant-reach = { $browser }-ஆல் Rustium Downloader-ஐ அணுக முடியவில்லை: { $why }.
+handoff-detail-version = நீட்டிப்பு { $version }, கடைசித் தொடர்பு: { $ago }.
+handoff-detail-heard = கடைசித் தொடர்பு: { $ago }.
+handoff-detail-still-added = கடைசித் தொடர்பு: { $ago }. நீட்டிப்பு இன்னும் { $browser }-இல் உள்ளதா?
+handoff-detail-ready = Rustium Downloader { $browser }-க்குத் தயார். முடிக்க, நீட்டிப்பைச் சேருங்கள்.
+handoff-ago-now = இப்போது
+handoff-ago-minutes =
+    { $count ->
+        [one] { $count } நிமி. முன்பு
+       *[other] { $count } நிமி. முன்பு
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] { $count } ம.நே. முன்பு
+       *[other] { $count } ம.நே. முன்பு
+    }
+handoff-ago-days =
+    { $count ->
+        [one] { $count } நாள் முன்பு
+       *[other] { $count } நாட்கள் முன்பு
+    }

@@ -466,7 +466,7 @@ dash-progress-all-finished = Alles ist fertig
 dash-nothing-left = Nichts mehr herunterzuladen
 dash-progress-nothing-running = Nichts läuft
 # "it" is the glass ball.
-dash-progress-start-hint = Starte einen Download, um die Kugel zu füllen
+dash-progress-start-hint = Starte einen Download
 
 ## Dashboard card: live speed.
 
@@ -496,7 +496,7 @@ dash-results-title = Ergebnisse
 # Under the number of finished downloads.
 dash-results-finished = Fertig
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = Fehlgeschlagen oder blockiert
+dash-results-failed = Probleme
 dash-results-none-finished = Noch nichts fertig
 dash-results-none-stuck = Nichts blockiert
 # { $count } downloads failed or are stuck.
@@ -510,7 +510,7 @@ dash-results-need-look =
 
 dash-left-title = Heruntergeladen und offen
 # Under the amount on disk.
-dash-left-downloaded = Heruntergeladen
+dash-left-downloaded = Geladen
 # Under the amount still to come.
 dash-left-to-go = Noch offen
 # { $time } is how long is left, such as "4 min 10 s".
@@ -562,10 +562,10 @@ tile-week-note =
         [one] An { $count } Tag
        *[other] An { $count } Tagen
     }
-tile-average = Durchschnittstempo
+tile-average = Durchschnitt
 tile-average-note = Heute, nur aktive Zeit
 tile-peak = Spitzentempo
-tile-peak-note = Heute am schnellsten
+tile-peak-note = Bestwert heute
 tile-time-left = Restzeit
 # Stands in for the number when there is none.
 tile-none = Keine
@@ -586,8 +586,8 @@ tile-left-running-waiting =
        *[other] { $waiting } warten
     }
 # Time saved by downloading each file over several connections at once.
-tile-saved = Höchstens gespart
-tile-saved-note = Durch Aufteilen der Dateien
+tile-saved = Max. gespart
+tile-saved-note = Durch Aufteilen
 tile-connections = Verbindungen
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = Je { $speed }
@@ -600,16 +600,16 @@ tile-peers-note =
         [one] In { $count } Torrent
        *[other] In { $count } Torrents
     }
-tile-uploaded = Heute hochgeladen
+tile-uploaded = Upload heute
 tile-uploaded-note = An Torrent-Peers
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = Verhältnis
-tile-ratio-note = Upload zu Download
+tile-ratio = Rückgabe
+tile-ratio-note = Je 1 geladen
 # The number is a time of day, such as "14:00".
-tile-busiest = Aktivste Stunde
+tile-busiest = Spitzenstunde
 # Under "None" when nothing was downloaded.
 tile-busiest-none = In 24 Stunden
-tile-added = Heute hinzugefügt
+tile-added = Heute neu
 # { $count } downloads in the whole list.
 tile-added-note =
     { $count ->
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = { $file } im Sprachmodell hat die falsche Größe
 ask-model-file-fingerprint = { $file } im Sprachmodell passt nicht zu seinem Fingerabdruck
 ask-model-missing-file = Im Sprachmodell fehlte eine Datei
 ask-model-place-failed = Sprachmodell konnte nicht abgelegt werden: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Verbunden
+handoff-state-add = Erweiterung hinzufügen
+handoff-state-repair = Reparatur nötig
+handoff-detail-cant-reach = { $browser } erreicht Rustium Downloader nicht: { $why }.
+handoff-detail-version = Erweiterung { $version }, zuletzt gemeldet { $ago }.
+handoff-detail-heard = Zuletzt gemeldet { $ago }.
+handoff-detail-still-added = Zuletzt gemeldet { $ago }. Ist die Erweiterung noch in { $browser } installiert?
+handoff-detail-ready = Rustium Downloader ist bereit für { $browser }. Füge zum Abschluss die Erweiterung hinzu.
+handoff-ago-now = gerade eben
+handoff-ago-minutes =
+    { $count ->
+        [one] vor { $count } Minute
+       *[other] vor { $count } Minuten
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] vor { $count } Stunde
+       *[other] vor { $count } Stunden
+    }
+handoff-ago-days =
+    { $count ->
+        [one] vor { $count } Tag
+       *[other] vor { $count } Tagen
+    }

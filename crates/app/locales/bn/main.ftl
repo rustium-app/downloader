@@ -466,7 +466,7 @@ dash-progress-all-finished = সব সম্পূর্ণ হয়েছে
 dash-nothing-left = ডাউনলোডের কিছু বাকি নেই
 dash-progress-nothing-running = কিছু চলছে না
 # "it" is the glass ball.
-dash-progress-start-hint = এটি ভরাতে একটি ডাউনলোড শুরু করুন
+dash-progress-start-hint = ডাউনলোড শুরু করুন
 
 ## Dashboard card: live speed.
 
@@ -496,7 +496,7 @@ dash-results-title = ফলাফল
 # Under the number of finished downloads.
 dash-results-finished = সম্পূর্ণ
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = হয়নি বা আটকে আছে
+dash-results-failed = সমস্যায়
 dash-results-none-finished = এখনও কিছু সম্পূর্ণ হয়নি
 dash-results-none-stuck = কিছুই আটকে নেই
 # { $count } downloads failed or are stuck.
@@ -510,7 +510,7 @@ dash-results-need-look =
 
 dash-left-title = ডাউনলোড হয়েছে ও বাকি
 # Under the amount on disk.
-dash-left-downloaded = ডাউনলোড হয়েছে
+dash-left-downloaded = নামানো
 # Under the amount still to come.
 dash-left-to-go = বাকি
 # { $time } is how long is left, such as "4 min 10 s".
@@ -563,7 +563,7 @@ tile-week-note =
        *[other] { $count } দিনে
     }
 tile-average = গড় স্পিড
-tile-average-note = আজ, ডাউনলোড চলার সময়
+tile-average-note = আজ, চলার সময়
 tile-peak = সর্বোচ্চ স্পিড
 tile-peak-note = আজকের সবচেয়ে দ্রুত
 tile-time-left = বাকি সময়
@@ -582,18 +582,18 @@ tile-left-running-waiting =
         [one] { $running }টি চলছে
        *[other] { $running }টি চলছে
     }, { $waiting ->
-        [one] { $waiting }টি অপেক্ষায়
-       *[other] { $waiting }টি অপেক্ষায়
+        [one] { $waiting }টি সারিতে
+       *[other] { $waiting }টি সারিতে
     }
 # Time saved by downloading each file over several connections at once.
-tile-saved = সর্বোচ্চ সময় সাশ্রয়
+tile-saved = সাশ্রয়
 tile-saved-note = ফাইল ভাগ করে
 tile-connections = কানেকশন
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = প্রতিটি { $speed }
 tile-connections-none = কোনোটি খোলা নেই
 tile-peers = টরেন্ট পিয়ার
-tile-peers-none = কোনো টরেন্ট চলছে না
+tile-peers-none = টরেন্ট চলছে না
 # { $count } torrents the peers are in.
 tile-peers-note =
     { $count ->
@@ -603,13 +603,13 @@ tile-peers-note =
 tile-uploaded = আজ আপলোড
 tile-uploaded-note = টরেন্ট পিয়ারদের কাছে
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = আপলোড রেশিও
-tile-ratio-note = পাওয়ার তুলনায় পাঠানো
+tile-ratio = ফেরত দেওয়া
+tile-ratio-note = প্রতি 1 ডাউনলোডে
 # The number is a time of day, such as "14:00".
-tile-busiest = সবচেয়ে ব্যস্ত ঘণ্টা
+tile-busiest = ব্যস্ততম ঘণ্টা
 # Under "None" when nothing was downloaded.
 tile-busiest-none = 24 ঘণ্টায়
-tile-added = আজ যোগ হয়েছে
+tile-added = আজ নতুন
 # { $count } downloads in the whole list.
 tile-added-note =
     { $count ->
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = ভয়েস মডেলের { $file }-এর স�
 ask-model-file-fingerprint = ভয়েস মডেলের { $file } তার ফিঙ্গারপ্রিন্টের সাথে মেলেনি
 ask-model-missing-file = ভয়েস মডেলে একটি ফাইল ছিল না
 ask-model-place-failed = ভয়েস মডেল ঠিক জায়গায় রাখা যায়নি: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = সংযুক্ত
+handoff-state-add = এক্সটেনশন যোগ করুন
+handoff-state-repair = ঠিক করা দরকার
+handoff-detail-cant-reach = { $browser } Rustium Downloader-এ পৌঁছাতে পারছে না: { $why }।
+handoff-detail-version = এক্সটেনশন { $version }, শেষ যোগাযোগ { $ago }।
+handoff-detail-heard = শেষ যোগাযোগ { $ago }।
+handoff-detail-still-added = শেষ যোগাযোগ { $ago }। এক্সটেনশনটি কি এখনও { $browser }-এ যোগ করা আছে?
+handoff-detail-ready = Rustium Downloader { $browser }-এর জন্য তৈরি। শেষ করতে এক্সটেনশন যোগ করুন।
+handoff-ago-now = এইমাত্র
+handoff-ago-minutes =
+    { $count ->
+        [one] { $count } মিনিট আগে
+       *[other] { $count } মিনিট আগে
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] { $count } ঘণ্টা আগে
+       *[other] { $count } ঘণ্টা আগে
+    }
+handoff-ago-days =
+    { $count ->
+        [one] { $count } দিন আগে
+       *[other] { $count } দিন আগে
+    }

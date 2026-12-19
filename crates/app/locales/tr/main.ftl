@@ -466,7 +466,7 @@ dash-progress-all-finished = Her şey tamamlandı
 dash-nothing-left = İndirilecek bir şey kalmadı
 dash-progress-nothing-running = Devam eden indirme yok
 # "it" is the glass ball.
-dash-progress-start-hint = Doldurmak için bir indirme başlatın
+dash-progress-start-hint = Bir indirme başlatın
 
 ## Dashboard card: live speed.
 
@@ -496,7 +496,7 @@ dash-results-title = Sonuçlar
 # Under the number of finished downloads.
 dash-results-finished = Tamamlanan
 # Under the number of downloads that failed or stopped getting data.
-dash-results-failed = Başarısız veya takılan
+dash-results-failed = Sorunlu
 dash-results-none-finished = Henüz tamamlanan yok
 dash-results-none-stuck = Takılan indirme yok
 # { $count } downloads failed or are stuck.
@@ -569,7 +569,7 @@ tile-peak-note = Bugünün en hızlısı
 tile-time-left = Kalan süre
 # Stands in for the number when there is none.
 tile-none = Yok
-tile-left-idle = Devam eden indirme yok
+tile-left-idle = Çalışan indirme yok
 # { $count } downloads are running.
 tile-left-running =
     { $count ->
@@ -579,15 +579,15 @@ tile-left-running =
 # { $running } downloads are running and { $waiting } wait their turn.
 tile-left-running-waiting =
     { $running ->
-        [one] { $running } devam ediyor
-       *[other] { $running } devam ediyor
+        [one] { $running } aktif
+       *[other] { $running } aktif
     }, { $waiting ->
         [one] { $waiting } bekliyor
        *[other] { $waiting } bekliyor
     }
 # Time saved by downloading each file over several connections at once.
-tile-saved = En fazla tasarruf
-tile-saved-note = Dosyaları bölerek
+tile-saved = Kazanılan süre
+tile-saved-note = Bölerek, en fazla
 tile-connections = Bağlantılar
 # { $speed } is the average speed of one connection, such as "1.2 MB/s".
 tile-connections-each = Her biri { $speed }
@@ -600,10 +600,10 @@ tile-peers-note =
         [one] { $count } torrentte
        *[other] { $count } torrentte
     }
-tile-uploaded = Bugün yüklenen
-tile-uploaded-note = Torrent eşlerine
+tile-uploaded = Yükleme
+tile-uploaded-note = Bugün, eşlere
 # Uploaded against downloaded, such as "0.25".
-tile-ratio = Oran
+tile-ratio = Geri verilen
 tile-ratio-note = İndirilen her 1 için
 # The number is a time of day, such as "14:00".
 tile-busiest = En yoğun saat
@@ -1768,3 +1768,31 @@ ask-model-wrong-size = Ses modelindeki { $file } dosyasının boyutu yanlış
 ask-model-file-fingerprint = Ses modelindeki { $file } dosyası parmak iziyle eşleşmedi
 ask-model-missing-file = Ses modelinde bir dosya eksikti
 ask-model-place-failed = Ses modeli yerine konamadı: { $error }
+
+## A browser's link to the app (Settings > Browser). { $browser } is a browser's name, such as
+## Chrome.
+
+handoff-state-connected = Bağlı
+handoff-state-add = Uzantıyı ekleyin
+handoff-state-repair = Onarılmalı
+handoff-detail-cant-reach = { $browser }, Rustium Downloader'a ulaşamıyor: { $why }.
+handoff-detail-version = Uzantı { $version }, son bağlantı: { $ago }.
+handoff-detail-heard = Son bağlantı: { $ago }.
+handoff-detail-still-added = Son bağlantı: { $ago }. Uzantı, { $browser } tarayıcısında hâlâ ekli mi?
+handoff-detail-ready = Rustium Downloader, { $browser } için hazır. Bitirmek için uzantıyı ekleyin.
+handoff-ago-now = az önce
+handoff-ago-minutes =
+    { $count ->
+        [one] { $count } dakika önce
+       *[other] { $count } dakika önce
+    }
+handoff-ago-hours =
+    { $count ->
+        [one] { $count } saat önce
+       *[other] { $count } saat önce
+    }
+handoff-ago-days =
+    { $count ->
+        [one] { $count } gün önce
+       *[other] { $count } gün önce
+    }
