@@ -1013,6 +1013,15 @@ settings-help-tour-tip = முதன்மைச் சாளரத்தை �
 # Button above a guide.
 settings-help-back = எல்லா வழிகாட்டிகளும்
 settings-help-back-tip = வழிகாட்டிகளின் பட்டியலுக்குத் திரும்பு
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = ஏதோ தவறாகிவிட்டதா?
+settings-help-report-note = சமீபத்தில் ஆப் என்ன செய்தது என்பதன் அறிக்கையை நகலெடுத்து, மின்னஞ்சலிலோ மெசேஜிலோ ஒட்டுங்கள். அதில் தளங்களும் வேகங்களும் மட்டுமே இருக்கும்; முழு லிங்க்குகள், கோப்புப் பெயர்கள், கோப்புறைகள் ஒருபோதும் இருக்காது.
+# Button.
+settings-help-report-button = அறிக்கையை நகலெடு
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = நகலெடுக்கப்பட்டது
+# Tooltip of the button.
+settings-help-report-tip = அறிக்கையை கிளிப்போர்டில் வைக்கும். தானாக எதுவும் அனுப்பப்படாது.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

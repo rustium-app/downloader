@@ -981,6 +981,15 @@ settings-help-tour-tip = Une visite d'une minute de la fenêtre principale  { $k
 # Button above a guide.
 settings-help-back = Tous les guides
 settings-help-back-tip = Retour à la liste des guides
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = Un problème ?
+settings-help-report-note = Copiez un rapport de ce que l'application a fait récemment et collez-le dans un e-mail ou un message. Il contient des sites et des vitesses, jamais de liens complets, de noms de fichiers ni de dossiers.
+# Button.
+settings-help-report-button = Copier un rapport
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = Copié
+# Tooltip of the button.
+settings-help-report-tip = Place le rapport dans le presse-papiers. Rien n'est envoyé tout seul.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

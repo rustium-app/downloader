@@ -1011,6 +1011,15 @@ settings-help-tour-tip = मुख्य विंडो की एक मिन
 # Button above a guide.
 settings-help-back = सभी गाइड
 settings-help-back-tip = गाइड की सूची पर वापस जाएं
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = कुछ गड़बड़ हुई?
+settings-help-report-note = ऐप ने हाल में क्या किया, उसकी रिपोर्ट कॉपी करें और ईमेल या मैसेज में चिपकाएं। इसमें साइटें और स्पीड होती हैं, पूरे लिंक, फ़ाइलों के नाम या फ़ोल्डर कभी नहीं।
+# Button.
+settings-help-report-button = रिपोर्ट कॉपी करें
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = कॉपी हो गया
+# Tooltip of the button.
+settings-help-report-tip = रिपोर्ट क्लिपबोर्ड पर रखता है। अपने आप कुछ नहीं भेजा जाता।
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

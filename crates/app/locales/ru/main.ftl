@@ -1075,6 +1075,15 @@ settings-help-tour-tip = Минутная прогулка по главному
 # Button above a guide.
 settings-help-back = Все руководства
 settings-help-back-tip = Назад к списку руководств
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = Что-то пошло не так?
+settings-help-report-note = Скопируйте отчёт о том, что приложение делало в последнее время, и вставьте его в письмо или сообщение. В нём есть сайты и скорости, но никогда нет полных ссылок, имён файлов и папок.
+# Button.
+settings-help-report-button = Копировать отчёт
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = Скопировано
+# Tooltip of the button.
+settings-help-report-tip = Помещает отчёт в буфер обмена. Сам по себе он никуда не отправляется.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's
