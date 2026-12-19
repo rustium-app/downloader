@@ -44,6 +44,12 @@ allow = [
     "Zlib",
 ]
 confidence-threshold = 0.8
+# libbz2-rs-sys (bzip2 licence, BSD-style and permissive) comes in only at build
+# time, through sherpa-onnx-sys unpacking its prebuilt libraries; it is not in
+# the shipped app. Allowed for that one crate only.
+exceptions = [
+    { allow = ["bzip2-1.0.6"], crate = "libbz2-rs-sys" },
+]
 
 [bans]
 # GPUI's tree has several versions of some crates; listed, not refused.
