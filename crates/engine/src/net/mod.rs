@@ -115,6 +115,11 @@ impl NetworkTable {
         table
     }
 
+    /// Adapters found by the last scan.
+    pub(crate) fn detected(&self) -> usize {
+        self.nets.len()
+    }
+
     fn bump(&mut self) -> u64 {
         self.next_epoch += 1;
         self.next_epoch

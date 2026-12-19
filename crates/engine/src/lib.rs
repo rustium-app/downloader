@@ -10,6 +10,8 @@ mod details;
 mod download;
 mod engine;
 mod limit;
+// The local log behind "Copy a report" (sites only, no paths, never sent by the app).
+pub mod log;
 mod net;
 // Settings the app changes while running (settings branch).
 mod prefs;
@@ -49,6 +51,16 @@ macro_rules! debug {
     };
 }
 pub(crate) use debug;
+
+/// An event worth keeping in the local log (and on stderr with RUSTIUM_DEBUG).
+macro_rules! note {
+    ($($arg:tt)*) => {{
+        let text = format!($($arg)*);
+        $crate::debug!("{text}");
+        $crate::log::line(&text);
+    }};
+}
+pub(crate) use note;
 
 /// Locks a mutex, recovering the data if a panicking thread poisoned it.
 pub(crate) fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {

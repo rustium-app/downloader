@@ -336,16 +336,56 @@ pub fn update(cx: &mut App, change: impl FnOnce(&mut Prefs)) {
     if store.prefs == before {
         return;
     }
-    if let Err(err) = store.prefs.save(&store.data_dir) {
-        eprintln!("rustium-downloader: settings could not be saved: {err}");
-    }
+    save_in_background(store.prefs.clone(), store.data_dir.clone());
     store.prefs.apply(&store.engine);
     remember_sharing(&store.prefs);
     let general_changed = store.prefs.general.start_with_computer != before.general.start_with_computer;
     if general_changed {
-        super::system::set_start_with_computer(store.prefs.general.start_with_computer);
+        // A registry write (Windows) or a login item (Mac): off the window's thread too.
+        let on = store.prefs.general.start_with_computer;
+        std::thread::spawn(move || super::system::set_start_with_computer(on));
     }
     cx.refresh_windows();
+}
+
+/// Settings waiting to be written, and whether a write is under way.
+static PENDING: std::sync::Mutex<(Option<(Prefs, PathBuf)>, bool)> = std::sync::Mutex::new((None, false));
+static SAVED: std::sync::Condvar = std::sync::Condvar::new();
+
+/// Writes the settings on a thread of its own, so a slow or busy drive (a portable copy on
+/// a USB stick) never holds up the window. Changes in quick succession (typing a name) end
+/// in one write of the newest.
+fn save_in_background(prefs: Prefs, dir: PathBuf) {
+    let mut p = PENDING.lock().unwrap_or_else(|e| e.into_inner());
+    p.0 = Some((prefs, dir));
+    if p.1 {
+        return;
+    }
+    p.1 = true;
+    drop(p);
+    std::thread::spawn(|| loop {
+        let job = {
+            let mut p = PENDING.lock().unwrap_or_else(|e| e.into_inner());
+            match p.0.take() {
+                Some(job) => job,
+                None => {
+                    p.1 = false;
+                    SAVED.notify_all();
+                    return;
+                }
+            }
+        };
+        if let Err(err) = job.0.save(&job.1) {
+            eprintln!("rustium-downloader: settings could not be saved: {err}");
+            rustium_engine::log::line(&format!("settings could not be saved: {err}"));
+        }
+    });
+}
+
+/// Waits (up to 2 s) for settings still being written, before the app quits.
+pub fn flush_saves() {
+    let p = PENDING.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = SAVED.wait_timeout_while(p, std::time::Duration::from_secs(2), |p| p.1 || p.0.is_some());
 }
 
 #[cfg(test)]

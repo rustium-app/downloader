@@ -16,7 +16,13 @@ fn web_download_counts_bytes_per_connection() {
     let engine = Engine::with_networks(dirs.config(4), vec![network("lo", "127.0.0.1")]).unwrap();
 
     let id = engine.add(&server.url("/files/flow.bin")).unwrap();
-    wait_for(&engine, id, 60, |s| s.downloaded >= 3 * MB as u64 && s.connections >= 4);
+    // Connections are added while they make it faster: wait until four run and each has
+    // brought data.
+    wait_for(&engine, id, 60, |s| {
+        s.downloaded >= 3 * MB as u64
+            && s.connections >= 4
+            && engine.details(id).is_some_and(|d| d.connections.iter().filter(|c| c.open && c.bytes > 0).count() >= 4)
+    });
     let d = engine.details(id).unwrap();
     let open: Vec<_> = d.connections.iter().filter(|c| c.open).collect();
     assert_eq!(open.len(), 4, "one entry per open connection: {:?}", d.connections);

@@ -542,6 +542,7 @@ pub fn confirm(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rusti
     }
     let mut added = 0;
     for request in requests {
+        let _busy = crate::watchdog::doing("adding a video download");
         match app.engine.add_video(request) {
             Ok(_) => added += 1,
             Err(e) => window.push_notification(Notification::warning(e.to_string()).title("A video could not be added"), cx),

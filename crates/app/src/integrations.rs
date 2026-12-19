@@ -388,11 +388,17 @@ fn shell_row(cx: &mut App) -> AnyElement {
                 .label("Repair")
                 .tooltip(format!("Add the {place} {label} again"))
                 .on_click(|_, window, cx| {
-                    let note = match repair_shell() {
-                        Ok(()) => Notification::success("Right-click a video or song to stream it.").title("Added"),
-                        Err(err) => Notification::error(err),
-                    };
-                    window.push_notification(note, cx);
+                    // About a hundred registry writes and a shell refresh: off the window's thread.
+                    window
+                        .spawn(cx, async move |cx| {
+                            let done = cx.background_executor().spawn(async { repair_shell() }).await;
+                            let note = match done {
+                                Ok(()) => Notification::success("Right-click a video or song to stream it.").title("Added"),
+                                Err(err) => Notification::error(err),
+                            };
+                            let _ = cx.update(|window, cx| window.push_notification(note, cx));
+                        })
+                        .detach();
                 }),
         )
         .into_any_element()

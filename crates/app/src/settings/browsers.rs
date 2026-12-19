@@ -83,7 +83,7 @@ pub fn repair(browser: Browser) -> Result<String, String> {
 }
 
 fn installed(browser: Browser) -> bool {
-    candidates(browser).iter().any(|p| p.exists())
+    candidates(browser).iter().any(|p| crate::disk_check::exists(p))
 }
 
 #[cfg(windows)]

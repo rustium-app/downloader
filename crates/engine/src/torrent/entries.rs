@@ -54,28 +54,38 @@ impl Shared {
         name: String,
         file: Option<(Vec<u8>, TorrentMeta)>,
     ) -> anyhow::Result<DownloadId> {
+        // Called on the app's window thread, and the window reads the list four times a
+        // second: the list is never held while the disk is used (the metainfo is saved with
+        // the list unlocked; the folder is made when the download starts).
+        let duplicate = |list: &crate::state::List| list.entries.iter().any(|e| e.info_hash.as_deref() == Some(hash.as_str()));
         let id = {
             let mut list = lock(&self.list);
-            if list.entries.iter().any(|e| e.info_hash.as_deref() == Some(hash.as_str())) {
+            if duplicate(&list) {
                 bail!("This torrent is already in the download list");
             }
             let id = DownloadId(list.next_id);
-            let path = self.live.folder_for(&name).join(&name);
-            let mut entry = Entry::new(id, url, name, path);
-            entry.source = Source::Torrent;
-            entry.info_hash = Some(hash);
-            entry.resumable = true;
-            if let Some((bytes, meta)) = file {
-                let saved = metainfo_path(&self.config.data_dir, id.0);
-                write_atomic(&saved, &bytes).context("Cannot save the torrent")?;
-                entry.metainfo = Some(saved);
-                entry.total = Some(meta.total);
-                entry.kind = naming::file_kind(&meta.largest);
-            }
             list.next_id += 1;
-            list.entries.push(entry);
             id
         };
+        let mut entry = Entry::new(id, url, name.clone(), self.live.folder_guess(&name).join(&name));
+        entry.source = Source::Torrent;
+        entry.resumable = true;
+        if let Some((bytes, meta)) = file {
+            let saved = metainfo_path(&self.config.data_dir, id.0);
+            write_atomic(&saved, &bytes).context("Cannot save the torrent")?;
+            entry.metainfo = Some(saved);
+            entry.total = Some(meta.total);
+            entry.kind = naming::file_kind(&meta.largest);
+        }
+        {
+            let mut list = lock(&self.list);
+            // The same torrent added twice at once: the first one stays.
+            if duplicate(&list) {
+                bail!("This torrent is already in the download list");
+            }
+            entry.info_hash = Some(hash);
+            list.entries.push(entry);
+        }
         self.pump();
         self.request_save();
         Ok(id)
@@ -103,38 +113,60 @@ impl Shared {
     }
 
     /// Records the metainfo and, the first time, picks a final file or folder name no other
-    /// file or download uses. Returns the target path.
-    pub(crate) fn settle_torrent(
-        &self,
+    /// file or download uses. Returns the target path. The disk is checked with the list
+    /// unlocked (see `settle` for web downloads).
+    pub(crate) async fn settle_torrent(
+        self: &Arc<Self>,
         id: DownloadId,
         gen: u64,
         meta: &TorrentMeta,
         metainfo: &Path,
     ) -> Option<PathBuf> {
-        let path = {
-            let mut list = lock(&self.list);
-            let idx = list.entries.iter().position(|e| e.id == id && e.gen == gen)?;
-            if !list.entries[idx].name_decided {
-                let name = naming::sanitize(&meta.name);
-                let reserved: Vec<PathBuf> = list
-                    .entries
-                    .iter()
-                    .filter(|e| e.id != id && e.name_decided && e.state != DownloadState::Completed)
-                    .map(|e| e.path.clone())
-                    .collect();
+        for attempt in 0..3 {
+            let wanted = {
+                let list = lock(&self.list);
+                let e = list.entries.iter().find(|e| e.id == id && e.gen == gen)?;
+                (!e.name_decided).then(|| {
+                    let reserved: Vec<PathBuf> = list
+                        .entries
+                        .iter()
+                        .filter(|e| e.id != id && e.name_decided && e.state != DownloadState::Completed)
+                        .map(|e| e.path.clone())
+                        .collect();
+                    (naming::sanitize(&meta.name), reserved)
+                })
+            };
+            let Some((name, reserved)) = wanted else { break };
+            let (me, multi) = (self.clone(), meta.multi);
+            let path = tokio::task::spawn_blocking(move || {
                 let free = |p: &Path| naming::free_on_disk(p) && !reserved.iter().any(|r| r == p);
-                let dir = &self.live.folder_for(&name);
-                let path = if meta.multi {
-                    naming::unique_folder(dir, &name, free)
+                let dir = me.live.folder_for(&name);
+                if multi {
+                    naming::unique_folder(&dir, &name, free)
                 } else {
-                    naming::unique_path(dir, &name, free)
-                };
-                let e = &mut list.entries[idx];
-                e.file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(name);
+                    naming::unique_path(&dir, &name, free)
+                }
+            })
+            .await
+            .ok()?;
+            let mut list = lock(&self.list);
+            let taken = list.entries.iter().any(|e| {
+                e.id != id && e.name_decided && e.state != DownloadState::Completed && e.path == path
+            });
+            if taken && attempt < 2 {
+                continue;
+            }
+            let e = list.entries.iter_mut().find(|e| e.id == id && e.gen == gen)?;
+            if !e.name_decided {
+                e.file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 e.path = path;
                 e.name_decided = true;
             }
-            let e = &mut list.entries[idx];
+            break;
+        }
+        let path = {
+            let mut list = lock(&self.list);
+            let e = list.entries.iter_mut().find(|e| e.id == id && e.gen == gen)?;
             e.kind = naming::file_kind(&meta.largest);
             e.total = Some(meta.total);
             e.metainfo = Some(metainfo.to_path_buf());

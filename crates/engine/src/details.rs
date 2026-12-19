@@ -8,12 +8,30 @@ use crate::torrent::{self, TorrentMeta};
 use crate::types::{
     chunk_map, ChunkCell, DownloadDetails, DownloadId, DownloadState, Source, TorrentFile,
 };
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use url::Url;
 
 /// A connection that has received nothing for this long shows its slice as stalled.
 const STALLED_AFTER: Duration = Duration::from_secs(5);
+/// How long a fact read from disk is shown before it is read again.
+const FACTS_FRESH: Duration = Duration::from_secs(5);
+
+/// What details panels need from disk (a paused download's sidecar, a torrent's metainfo),
+/// read on the engine's own threads and kept a few seconds. The app asks for details four
+/// times a second from its window thread, and a slow or sleeping drive must never hold that
+/// up: the panel shows the facts a tick later instead.
+#[derive(Default)]
+pub(crate) struct DiskFacts {
+    ranges: HashMap<PathBuf, (Instant, Option<Ranges>)>,
+    metas: HashMap<PathBuf, (Instant, Option<TorrentMeta>)>,
+    reading: HashSet<PathBuf>,
+}
+
+/// Completed byte ranges, as a sidecar keeps them.
+type Ranges = Vec<(u64, u64)>;
 
 /// What has to be read from disk once the list lock is released.
 enum Pending {
@@ -25,7 +43,39 @@ enum Pending {
 }
 
 impl Shared {
-    pub(crate) fn details(&self, id: DownloadId) -> Option<DownloadDetails> {
+    /// The completed ranges in a paused download's sidecar, as last read (None: not read yet).
+    fn sidecar_ranges(self: &Arc<Self>, path: PathBuf) -> Option<Vec<(u64, u64)>> {
+        let mut f = lock(&self.disk_facts);
+        let hit = f.ranges.get(&path).cloned();
+        if hit.as_ref().is_none_or(|(at, _)| at.elapsed() > FACTS_FRESH) && f.reading.insert(path.clone()) {
+            let me = self.clone();
+            self.rt.spawn_blocking(move || {
+                let read = sidecar::load(&path).map(|s| s.done);
+                let mut f = lock(&me.disk_facts);
+                f.reading.remove(&path);
+                f.ranges.insert(path, (Instant::now(), read));
+            });
+        }
+        hit.and_then(|(_, r)| r)
+    }
+
+    /// A saved torrent's metainfo, as last read (None: not read yet, or unreadable).
+    fn saved_meta(self: &Arc<Self>, path: PathBuf) -> Option<TorrentMeta> {
+        let mut f = lock(&self.disk_facts);
+        let hit = f.metas.get(&path).cloned();
+        if hit.as_ref().is_none_or(|(at, _)| at.elapsed() > FACTS_FRESH) && f.reading.insert(path.clone()) {
+            let me = self.clone();
+            self.rt.spawn_blocking(move || {
+                let read = std::fs::read(&path).ok().and_then(|b| torrent::parse_torrent(&b).ok());
+                let mut f = lock(&me.disk_facts);
+                f.reading.remove(&path);
+                f.metas.insert(path, (Instant::now(), read));
+            });
+        }
+        hit.and_then(|(_, m)| m)
+    }
+
+    pub(crate) fn details(self: &Arc<Self>, id: DownloadId) -> Option<DownloadDetails> {
         let mut d = DownloadDetails::default();
         let mut meta: Option<TorrentMeta> = None;
         let mut file_progress: Vec<u64> = Vec::new();
@@ -100,13 +150,11 @@ impl Shared {
 
         match pending {
             Pending::Sidecar { path, total } => {
-                if let Some(sc) = sidecar::load(&path) {
-                    d.map = chunk_map(total, &sc.done, &[], &[]);
+                if let Some(done) = self.sidecar_ranges(path) {
+                    d.map = chunk_map(total, &done, &[], &[]);
                 }
             }
-            Pending::Metainfo(path) => {
-                meta = std::fs::read(&path).ok().and_then(|b| torrent::parse_torrent(&b).ok());
-            }
+            Pending::Metainfo(path) => meta = self.saved_meta(path),
             Pending::None => {}
         }
 
