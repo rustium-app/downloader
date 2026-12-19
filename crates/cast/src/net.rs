@@ -1,7 +1,8 @@
 //! LAN interface discovery: private IPv4 addresses on physical adapters.
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// A usable LAN interface address.
@@ -87,37 +88,80 @@ pub(crate) fn scan_lan_interfaces() -> Vec<LanIf> {
     out
 }
 
-/// Short-lived cache so UI calls such as `items()` stay cheap.
+/// Short-lived cache so UI calls such as `items()` stay cheap. Listing adapters can take
+/// seconds on a laptop with VPN, Hyper-V or WSL adapters, or while the network changes, so
+/// the window's thread never waits for it once a list is known: an old list is returned at
+/// once and a fresh one is made in the background. Only the very first list is waited for,
+/// and then for FIRST_WAIT at most.
 pub(crate) struct LanCache {
-    inner: Mutex<Option<(Instant, Vec<LanIf>)>>,
+    inner: Arc<Mutex<Option<Known>>>,
+    refreshing: Arc<AtomicBool>,
 }
 
+/// A list of adapters and when it was made.
+type Known = (Instant, Vec<LanIf>);
+
 const LAN_TTL: Duration = Duration::from_secs(5);
+const FIRST_WAIT: Duration = Duration::from_millis(1000);
 
 impl LanCache {
     pub fn new() -> Self {
-        Self {
-            inner: Mutex::new(None),
-        }
+        Self { inner: Arc::new(Mutex::new(None)), refreshing: Arc::new(AtomicBool::new(false)) }
     }
 
     pub fn get(&self) -> Vec<LanIf> {
-        {
-            let g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-            if let Some((at, list)) = g.as_ref() {
-                if at.elapsed() < LAN_TTL {
-                    return list.clone();
+        let known = self.inner.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        match known {
+            Some((at, list)) => {
+                if at.elapsed() >= LAN_TTL {
+                    self.refresh_in_background();
                 }
+                list
+            }
+            None => {
+                let (tx, rx) = std::sync::mpsc::channel();
+                self.refresh_in_background_then(Some(tx));
+                rx.recv_timeout(FIRST_WAIT).unwrap_or_default()
             }
         }
-        self.refresh()
     }
 
+    /// Scans now, on the caller's thread (for the server's own threads).
     pub fn refresh(&self) -> Vec<LanIf> {
         let list = scan_lan_interfaces();
-        let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        *g = Some((Instant::now(), list.clone()));
+        *self.inner.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), list.clone()));
         list
+    }
+
+    fn refresh_in_background(&self) {
+        self.refresh_in_background_then(None);
+    }
+
+    fn refresh_in_background_then(&self, done: Option<std::sync::mpsc::Sender<Vec<LanIf>>>) {
+        if self.refreshing.swap(true, Ordering::SeqCst) {
+            // A scan is already running; a first caller still gets an answer when it ends.
+            if let Some(tx) = done {
+                let (inner, flag) = (self.inner.clone(), self.refreshing.clone());
+                std::thread::spawn(move || {
+                    let start = Instant::now();
+                    while flag.load(Ordering::SeqCst) && start.elapsed() < FIRST_WAIT {
+                        std::thread::sleep(Duration::from_millis(20));
+                    }
+                    let list = inner.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                    let _ = tx.send(list.map(|(_, l)| l).unwrap_or_default());
+                });
+            }
+            return;
+        }
+        let (inner, flag) = (self.inner.clone(), self.refreshing.clone());
+        std::thread::spawn(move || {
+            let list = scan_lan_interfaces();
+            *inner.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), list.clone()));
+            flag.store(false, Ordering::SeqCst);
+            if let Some(tx) = done {
+                let _ = tx.send(list);
+            }
+        });
     }
 }
 

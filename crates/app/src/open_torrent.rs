@@ -39,6 +39,7 @@ pub fn add(app: &mut RustiumApp, paths: &[PathBuf], window: &mut Window, cx: &mu
             skipped += 1;
             continue;
         }
+        let _busy = crate::watchdog::doing("adding a torrent file");
         match app.engine.add_torrent_file(path) {
             Ok(_) => started += 1,
             Err(err) => {

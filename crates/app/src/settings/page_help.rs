@@ -24,6 +24,12 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
         .label("Take the tour")
         .tooltip(format!("A one-minute walk around the main window  {}", shortcuts::key(Id::Tour)))
         .on_click(cx.listener(|this, _, _, cx| this.with_main(cx, |app, _, cx| tour::start(app, cx))));
+    // [steady] What the app did lately, for the user to paste wherever they choose.
+    let report_button = Button::new("copy-report")
+        .small()
+        .label(if crate::report::just_copied() { "Copied" } else { "Copy a report" })
+        .tooltip("Puts the report on the clipboard. Nothing is sent by itself.")
+        .on_click(cx.listener(|_, _, _, cx| crate::report::copy(cx)));
     let mut grid = div().grid().grid_cols(2).gap(px(10.));
     for (ix, page) in pages.iter().enumerate() {
         grid = grid.child(tile(ix, page, cx));
@@ -35,6 +41,17 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
             "The guided tour",
             Some("Points out each part of the main window, one at a time".into()),
             tour_button,
+            cx,
+        )))
+        .child(card(None, cx).child(row(
+            true,
+            "Something went wrong?",
+            Some(
+                "Copy a report of what the app did lately and paste it into an email or a message. \
+                 It has sites and speeds, never full links, file names or folders."
+                    .into(),
+            ),
+            report_button,
             cx,
         )))
         .child(grid)

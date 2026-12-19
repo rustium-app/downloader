@@ -21,7 +21,8 @@ pub const MAX_PHOTOS: usize = 20;
 
 /// A download that can be streamed: finished, playable in a browser, still on disk.
 pub fn can_stream(d: &DownloadSnapshot) -> bool {
-    d.state == DownloadState::Completed && streamable(d.kind) && d.path.exists()
+    // Asked on every draw: answered from memory, checked on the disk in the background.
+    d.state == DownloadState::Completed && streamable(d.kind) && crate::disk_check::exists(&d.path)
 }
 
 /// What picking `id` does to the current selection. A video or song stands
