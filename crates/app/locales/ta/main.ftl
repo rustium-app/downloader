@@ -232,7 +232,7 @@ toolbar-tv-sharing = உங்கள் வைஃபையில் ஸ்ட்
 toolbar-tv-choose = டிவி அல்லது ஃபோனில் பார்க்க வேண்டியதைத் தேர்ந்தெடு
 toolbar-stream = ஸ்ட்ரீம்
 toolbar-help = உதவி
-toolbar-theme = தோற்றம்
+toolbar-theme = தீம்
 
 ## Sidebar.
 
