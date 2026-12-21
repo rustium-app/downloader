@@ -412,8 +412,6 @@ tour-welcome-title = Welcome to Rustium Downloader
 tour-welcome = Here's a quick look around. It takes about a minute, and you can replay it any time from the ? button.
 tour-add-title = Add a download
 tour-add = Paste a web link or a magnet link here, or open a .torrent file from it. Ctrl+N and Ctrl+O are the shortcuts, and you can drop .torrent files onto the window.
-tour-paste-title = Paste and go
-tour-paste = Copied a link somewhere else? Press Paste, or Ctrl+V anywhere in the app, and it starts right away.
 tour-pause-title = Pause or resume everything
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = Amber pauses every download. Green picks them all up again from where they stopped.

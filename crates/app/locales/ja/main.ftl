@@ -412,8 +412,6 @@ tour-welcome-title = Rustium Downloader へようこそ
 tour-welcome = 主な機能を簡単にご紹介します。1分ほどで終わります。? ボタンからいつでも見直せます。
 tour-add-title = ダウンロードを追加
 tour-add = ここに Web リンクや Magnet リンクを貼り付けるか、ここから .torrent ファイルを開きます。ショートカットは Ctrl+N と Ctrl+O です。.torrent ファイルをウィンドウにドロップすることもできます。
-tour-paste-title = 貼り付けてすぐ開始
-tour-paste = ほかの場所でリンクをコピーしましたか？「貼り付け」を押すか、アプリ内のどこかで Ctrl+V を押すと、すぐにダウンロードが始まります。
 tour-pause-title = すべて一時停止または再開
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = 黄色のボタンはすべてのダウンロードを一時停止します。緑のボタンは、止まったところからすべて再開します。

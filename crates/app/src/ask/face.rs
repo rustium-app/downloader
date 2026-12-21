@@ -2,7 +2,9 @@
 //! thin rings of neon light (rustium-site static/js/panels.js, P.orb), drawn
 //! with GPUI paths. Its moods are slow changes to the same drawing: idle
 //! turns gently, listening breathes with the voice, thinking turns faster
-//! with a light running round it, done brightens once and settles.
+//! with a light running round it, done brightens once and settles. It is lit
+//! from inside: a soft light at its heart, a neon glow round it and a lit rim,
+//! brightest at the top left, whose colours drift slowly round the ramp.
 
 use std::cell::Cell;
 use std::f32::consts::{PI, TAU};
@@ -18,6 +20,10 @@ use crate::plot::{at, draw, in_view, pen};
 const RINGS: usize = 30;
 /// Points around each ring.
 const STEPS: usize = 44;
+/// Pieces of the lit rim, each in its own colour.
+const RIM: usize = 40;
+/// Where the light comes from: the top left.
+const LIGHT: f32 = -0.75 * PI;
 
 /// What the face is doing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -49,7 +55,7 @@ pub struct Look {
 }
 
 impl Look {
-    /// A still frame, for the toolbar.
+    /// The frame an orb starts from.
     pub fn still() -> Look {
         Look { t: 4.2, glow: 1.0, swell: 1.0, size: 1.0, sweep: 0.0, warm: 0.0 }
     }
@@ -116,11 +122,14 @@ pub struct Face {
     since: Instant,
     last: Option<Instant>,
     look: Look,
+    /// The longest step the clock takes between two frames, in seconds, so
+    /// the orb never jumps after a pause.
+    longest: f32,
 }
 
 impl Default for Face {
     fn default() -> Self {
-        Face { cue: None, since: Instant::now(), last: None, look: Look::still() }
+        Face { cue: None, since: Instant::now(), last: None, look: Look::still(), longest: 0.1 }
     }
 }
 
@@ -132,18 +141,18 @@ impl Face {
         }
         self.cue = Some(cue);
         let now = Instant::now();
-        let dt = self.last.map_or(0.0, |l| now.duration_since(l).as_secs_f32()).min(0.1);
+        let dt = self.last.map_or(0.0, |l| now.duration_since(l).as_secs_f32()).min(self.longest);
         self.last = Some(now);
         let held = self.since.elapsed().as_secs_f32();
         let level = cue.level.clamp(0.0, 1.0);
         // Where each mood wants the look to be.
         let (speed, glow, swell, size, sweep, warm) = match cue.mood {
-            Mood::Idle => (0.45, 1.0, 1.0, 1.0, 0.0, 0.0),
+            Mood::Idle => (0.6, 1.0, 1.0, 1.0, 0.0, 0.0),
             Mood::Listening => (0.7, 1.18 + 0.35 * level, 1.4 + 2.2 * level, 1.02 + 0.05 * level, 0.0, 0.0),
             Mood::Thinking => (1.5, 1.15, 1.2, 0.98, 1.0, 0.0),
             // One soft brightening that fades, the rings drawn in close.
-            Mood::Done => (0.45, 1.0 + 0.55 * (-2.2 * held).exp(), 0.55, 1.0, 0.0, 0.0),
-            Mood::Unsure => (0.45, 0.9, 0.8, 0.99, 0.0, (-1.5 * held).exp()),
+            Mood::Done => (0.6, 1.0 + 0.55 * (-2.2 * held).exp(), 0.55, 1.0, 0.0, 0.0),
+            Mood::Unsure => (0.6, 0.9, 0.8, 0.99, 0.0, (-1.5 * held).exp()),
         };
         // Ease towards it: quick enough to follow a voice, never a jump.
         let ease = 1.0 - (-dt * 7.0).exp();
@@ -166,11 +175,25 @@ impl Face {
 pub struct OrbView {
     face: Face,
     cue: Rc<Cell<Cue>>,
+    /// Asks for every frame (the open bar), or none of its own (the title bar).
+    frames: bool,
 }
 
 impl OrbView {
+    /// An orb that draws every frame, for the open bar.
     pub fn new(cue: Rc<Cell<Cue>>) -> OrbView {
-        OrbView { face: Face::default(), cue }
+        OrbView { face: Face::default(), cue, frames: true }
+    }
+
+    /// The title bar's orb: it asks for no frames of its own and moves on
+    /// with the time whenever the window draws. Asking for frames would draw
+    /// the whole window again each time (a notified view's parents are drawn
+    /// again too), several times the window's idle cost. The window already
+    /// draws four times a second at rest, as it reads the download list, and
+    /// the orb turns so slowly that a quarter second's step is under a pixel
+    /// at this size, so it still turns steadily, at no cost.
+    pub fn riding(cue: Rc<Cell<Cue>>) -> OrbView {
+        OrbView { face: Face { longest: 0.5, ..Face::default() }, cue, frames: false }
     }
 }
 
@@ -178,7 +201,7 @@ impl Render for OrbView {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let cue = self.cue.get();
         let look = self.face.frame(cue);
-        div().size_full().child(orb(look, cue.well, true))
+        div().size_full().child(orb(look, cue.well, self.frames))
     }
 }
 
@@ -207,8 +230,8 @@ fn color(rgb: [f32; 3], alpha: f32) -> Hsla {
 fn ring(i: usize, look: &Look, center: (f32, f32), r: f32) -> Vec<(f32, f32)> {
     let t = look.t;
     let fi = i as f32;
-    let tilt = fi / RINGS as f32 * PI + t * 0.12;
-    let lean = 0.5 * (fi * 1.7 + t * 0.2).sin();
+    let tilt = fi / RINGS as f32 * PI + t * 0.2;
+    let lean = 0.5 * (fi * 1.7 + t * 0.26).sin();
     (0..=STEPS)
         .map(|k| {
             let a = k as f32 / STEPS as f32 * TAU;
@@ -265,10 +288,16 @@ pub fn paint(bounds: Bounds<Pixels>, look: Look, well: bool, window: &mut Window
             }],
         );
     };
-    let [_, _, _, _, violet] = palette::download_ramp();
+    let [_, aqua, _, _, violet] = palette::download_ramp();
     let pink = palette::spark_pink();
-    haze(violet, 0.22 * look.glow.min(1.6), r * 1.5, 0.0, 0.0, window);
-    haze(pink, 0.12 * look.glow.min(1.6), r * 0.9, -r * 0.4, r * 0.3, window);
+    let glow = look.glow.min(1.6);
+    // Neon round the ball: violet all round, aqua where the light falls,
+    // pink low on the other side.
+    haze(violet, 0.4 * glow, r * 1.7, 0.0, 0.0, window);
+    haze(aqua, 0.2 * glow, r * 1.0, -r * 0.35, -r * 0.35, window);
+    haze(pink, 0.16 * glow, r * 0.9, r * 0.3, r * 0.4, window);
+    // The light inside: a soft white-aqua heart the rings wind round.
+    haze(aqua.blend(white().opacity(0.55)), 0.48 * glow, r * 0.65, -r * 0.08, -r * 0.1, window);
 
     let pink_rgb = rgb_of(pink);
     let amber_rgb = rgb_of(palette::spark_amber());
@@ -292,6 +321,26 @@ pub fn paint(bounds: Bounds<Pixels>, look: Look, well: bool, window: &mut Window
             draw(smooth(&points, 0.8 * 4.5), color(rgb, alpha * 0.14 * 1.4), window);
         }
         draw(smooth(&points, 0.8), color(core, alpha), window);
+    }
+    rim(center, r * 1.05, t, glow, window);
+}
+
+/// The lit edge: a thin neon line round the ball with a faint halo, each
+/// piece in its own colour from the ramp, drifting slowly round; brightest
+/// where the light falls (top left), dim on the far side.
+fn rim(center: (f32, f32), r: f32, t: f32, glow: f32, window: &mut Window) {
+    for s in 0..RIM {
+        let (a0, a1) = (s as f32 / RIM as f32 * TAU, (s + 1) as f32 / RIM as f32 * TAU);
+        let lit = 0.2 + 0.8 * (0.5 + 0.5 * ((a0 + a1) / 2.0 - LIGHT).cos()).powi(2);
+        let rgb = ramp((s as f32 / RIM as f32 + t * 0.015) % 1.0);
+        let arc: Vec<(f32, f32)> = (0..=3)
+            .map(|k| {
+                let a = a0 + (a1 - a0) * k as f32 / 3.0;
+                (center.0 + a.cos() * r, center.1 + a.sin() * r)
+            })
+            .collect();
+        draw(smooth(&arc, (r * 0.3).clamp(1.6, 4.0)), color(rgb, 0.14 * lit * glow), window);
+        draw(smooth(&arc, (r * 0.09).clamp(0.6, 1.2)), color(mix(rgb, [1.0; 3], 0.3), 0.72 * lit * glow), window);
     }
 }
 

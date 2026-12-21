@@ -417,8 +417,6 @@ tour-welcome-title = Rustium Downloader में आपका स्वाग�
 tour-welcome = आइए, एक झलक देखें। इसमें करीब एक मिनट लगता है, और आप इसे ? बटन से कभी भी दोबारा देख सकते हैं।
 tour-add-title = डाउनलोड जोड़ें
 tour-add = यहां वेब लिंक या Magnet लिंक चिपकाएं, या यहीं से .torrent फ़ाइल खोलें। इसके शॉर्टकट Ctrl+N और Ctrl+O हैं, और आप .torrent फ़ाइलें खींचकर विंडो पर भी छोड़ सकते हैं।
-tour-paste-title = चिपकाएं और शुरू
-tour-paste = कहीं और लिंक कॉपी किया है? "चिपकाएं" दबाएं, या ऐप में कहीं भी Ctrl+V दबाएं, और डाउनलोड तुरंत शुरू हो जाएगा।
 tour-pause-title = सब कुछ रोकें या फिर से शुरू करें
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = पीला बटन हर डाउनलोड रोक देता है। हरा बटन सबको वहीं से फिर शुरू कर देता है, जहां वे रुके थे।

@@ -172,6 +172,43 @@ pub fn wordmark(height: f32, cx: &App) -> Div {
         .child(div().absolute().left(px(650. * unit)).top(px(20. * unit)).size(px(40. * unit)).bg(pink))
 }
 
+/// "Rustium Downloader" in one face, `height` pixels tall: the wordmark, then
+/// "Downloader" in Rustium Block Bold, the face the wordmark is drawn from.
+/// The wordmark's capitals are 200 of its 280 units and the font's 0.7 em,
+/// so this size gives both words the same letters; the wordmark keeps 30
+/// units past its last letter, so the gap tops that up to the font's own
+/// space (0.28 em). Not a button: in the title bar it moves the window.
+pub fn title(height: f32, cx: &App) -> Div {
+    let (size, gap) = title_metrics(height);
+    // Lines the baselines up: the wordmark's is 240 of its 280 units down;
+    // the text's sits half the leading below its ascent (0.8 em, descent 0.24).
+    let baseline = (height - 1.04 * size) / 2. + 0.8 * size;
+    h_flex()
+        .min_w_0()
+        .items_start()
+        .child(wordmark(height, cx))
+        .child(
+            div()
+                .min_w_0()
+                .truncate()
+                .ml(px(gap))
+                .mt(px(height * 240. / 280. - baseline))
+                .h(px(height))
+                .line_height(px(height))
+                .text_size(px(size))
+                .font_family(crate::palette::FIGURES_FONT)
+                .font_weight(FontWeight::BOLD)
+                .child("Downloader"),
+        )
+}
+
+/// The size "Downloader" is set at beside a wordmark `height` tall, and the
+/// room before it.
+pub fn title_metrics(height: f32) -> (f32, f32) {
+    let size = height * (200. / 280.) / 0.7;
+    (size, (560. - 210.) / 2000. * size)
+}
+
 /// The Downloader's own mark: the block R from gold to burgundy with a rose
 /// foot, on its dark tile, `size` px across (24 in the title bar). The
 /// pictures are copies of the brand kit's
