@@ -745,6 +745,15 @@ settings-help-tour-button = Xem hướng dẫn nhanh
 settings-help-tour-tip = Dạo một phút quanh cửa sổ chính  { $key }
 settings-help-back = Tất cả hướng dẫn
 settings-help-back-tip = Quay lại danh sách hướng dẫn
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = Có gì trục trặc?
+settings-help-report-note = Sao chép báo cáo về những gì ứng dụng đã làm gần đây rồi dán vào email hoặc tin nhắn. Báo cáo có trang web và tốc độ, không bao giờ có liên kết đầy đủ, tên tệp hay thư mục.
+# Button.
+settings-help-report-button = Sao chép báo cáo
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = Đã sao chép
+# Tooltip of the button.
+settings-help-report-tip = Đưa báo cáo vào bộ nhớ tạm. Không có gì tự gửi đi.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

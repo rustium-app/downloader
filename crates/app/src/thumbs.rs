@@ -172,9 +172,19 @@ enum Known {
 
 struct Job {
     id: u64,
-    stamp: Stamp,
     path: PathBuf,
     kind: FileKind,
+}
+
+/// Off the window's thread: the file's version, the cache's answer for it, and a new
+/// thumbnail only when the cache has none.
+fn find_or_make(dir: &Path, job: &Job) -> Made {
+    let Some(stamp) = Stamp::of(&job.path) else { return Made::TryLater };
+    match lookup(dir, job.id, stamp) {
+        Cached::Image(path) => Made::Image(path),
+        Cached::NoPreview => Made::NoPreview,
+        Cached::Unknown => make(dir, job.id, stamp, &job.path, job.kind),
+    }
 }
 
 /// The thumbnails of this session, kept app-wide.
@@ -194,8 +204,8 @@ pub fn init(data_dir: &Path, cx: &mut App) {
 }
 
 /// The thumbnail to show for a row, once it is ready. The first time a
-/// finished file is seen this looks in the cache, and queues one to be made
-/// if there is none yet.
+/// finished file is seen this queues a look in the cache, and a new
+/// thumbnail if there is none yet, both off the window's thread.
 pub fn for_row(d: &DownloadSnapshot, cx: &mut App) -> Option<PathBuf> {
     // A picture from where the download came from (a video's thumbnail) works for every
     // format on every system, so it is used whenever there is one, except while the
@@ -219,26 +229,12 @@ pub fn for_row(d: &DownloadSnapshot, cx: &mut App) -> Option<PathBuf> {
             };
         }
     }
-    let Some(stamp) = Stamp::of(&source) else {
-        thumbs.known.insert(id, (source, Known::Missing));
-        return None;
-    };
-    match lookup(&thumbs.dir, id, stamp) {
-        Cached::Image(path) => {
-            thumbs.known.insert(id, (source, Known::Ready(path.clone())));
-            Some(path)
-        }
-        Cached::NoPreview => {
-            thumbs.known.insert(id, (source, Known::Missing));
-            None
-        }
-        Cached::Unknown => {
-            thumbs.known.insert(id, (source.clone(), Known::Waiting));
-            thumbs.queue.push_back(Job { id, stamp, path: source, kind });
-            pump(cx);
-            None
-        }
-    }
+    // First sight: the file and the cache are looked at off the window's thread (a file
+    // on a sleeping or network drive must not hold up drawing the list).
+    thumbs.known.insert(id, (source.clone(), Known::Waiting));
+    thumbs.queue.push_back(Job { id, path: source, kind });
+    pump(cx);
+    None
 }
 
 /// Starts the next queued thumbnail unless one is already being made.
@@ -254,7 +250,7 @@ fn pump(cx: &mut App) {
         let (id, source) = (job.id, job.path.clone());
         let made = cx
             .background_executor()
-            .spawn(async move { make(&dir, job.id, job.stamp, &job.path, job.kind) })
+            .spawn(async move { find_or_make(&dir, &job) })
             .await;
         cx.update(|cx| {
             let thumbs = cx.global_mut::<Thumbs>();

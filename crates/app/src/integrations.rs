@@ -386,11 +386,17 @@ fn shell_row(cx: &mut App) -> AnyElement {
                 .label(t!("integrations-repair"))
                 .tooltip(repair_tip)
                 .on_click(|_, window, cx| {
-                    let note = match repair_shell() {
-                        Ok(()) => Notification::success(t!("integrations-shell-added")).title(t!("integrations-shell-added-title")),
-                        Err(err) => Notification::error(err),
-                    };
-                    window.push_notification(note, cx);
+                    // About a hundred registry writes and a shell refresh: off the window's thread.
+                    window
+                        .spawn(cx, async move |cx| {
+                            let done = cx.background_executor().spawn(async { repair_shell() }).await;
+                            let note = match done {
+                                Ok(()) => Notification::success(t!("integrations-shell-added")).title(t!("integrations-shell-added-title")),
+                                Err(err) => Notification::error(err),
+                            };
+                            let _ = cx.update(|window, cx| window.push_notification(note, cx));
+                        })
+                        .detach();
                 }),
         )
         .into_any_element()

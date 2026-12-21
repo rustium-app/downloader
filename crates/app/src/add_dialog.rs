@@ -18,7 +18,10 @@ pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumA
 /// Opens the dialog with `link` in the field, or else a link from the clipboard.
 pub fn open_with(app: &mut RustiumApp, link: Option<&str>, window: &mut Window, cx: &mut Context<RustiumApp>) {
     // Prefill with a link from the clipboard, the way IDM does.
-    let clip = cx.read_from_clipboard().and_then(|item| item.text()).unwrap_or_default();
+    let clip = {
+        let _busy = crate::watchdog::doing("reading the clipboard");
+        cx.read_from_clipboard().and_then(|item| item.text()).unwrap_or_default()
+    };
     let clip = link.map(str::to_string).unwrap_or(clip).trim().to_string();
     let prefill = if crate::app::is_link(&clip) {
         clip

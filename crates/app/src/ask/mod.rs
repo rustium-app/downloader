@@ -308,6 +308,7 @@ fn start_talking(app: &mut RustiumApp, how: Talk, cx: &mut Context<RustiumApp>) 
     }
     app.ask.talk = Some(how);
     app.ask.reply = None;
+    let _busy = crate::watchdog::doing("starting the microphone");
     app.ask.speech.update(cx, |speech, cx| speech.start(cx));
     cx.notify();
 }

@@ -32,6 +32,7 @@ pub fn ensure_server(app: &mut RustiumApp) -> anyhow::Result<CastServer> {
     config.uuid_file = Some(crate::data_dir().join("cast-uuid.txt"));
     // Settings > TV and phone: the name TVs see and the port (settings branch).
     crate::settings::prefs::fill_cast(&mut config);
+    let _busy = crate::watchdog::doing("starting TV and phone sharing");
     let server = CastServer::start(config)?;
     app.cast = Some(server.clone());
     Ok(server)

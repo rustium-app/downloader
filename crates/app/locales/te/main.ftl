@@ -1012,6 +1012,15 @@ settings-help-tour-tip = ప్రధాన విండోలో ఒక ని�
 # Button above a guide.
 settings-help-back = అన్ని గైడ్‌లు
 settings-help-back-tip = గైడ్‌ల జాబితాకు వెనుకకు
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = ఏదైనా సమస్య వచ్చిందా?
+settings-help-report-note = ఈ మధ్య యాప్ ఏమి చేసిందో దాని నివేదికను కాపీ చేసి, ఈమెయిల్ లేదా మెసేజ్‌లో అతికించండి. అందులో సైట్‌లు, వేగాలు మాత్రమే ఉంటాయి; పూర్తి లింక్‌లు, ఫైల్ పేర్లు, ఫోల్డర్‌లు ఎప్పుడూ ఉండవు.
+# Button.
+settings-help-report-button = నివేదికను కాపీ చేయి
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = కాపీ అయింది
+# Tooltip of the button.
+settings-help-report-tip = నివేదికను క్లిప్‌బోర్డ్‌లో ఉంచుతుంది. దానంతట అదే ఏదీ పంపబడదు.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

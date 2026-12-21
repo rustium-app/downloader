@@ -259,6 +259,7 @@ impl RustiumApp {
         if url.is_empty() {
             return false;
         }
+        let _busy = crate::watchdog::doing("adding a download"); // [steady]
         match self.engine.add(url) {
             Ok(_) => {
                 self.downloads = self.engine.snapshot();
@@ -310,6 +311,7 @@ impl RustiumApp {
     /// Stop sharing on the home network and tell TVs Rustium is gone.
     pub fn stop_sharing(&mut self, cx: &mut Context<Self>) {
         if let Some(cast) = self.cast.take() {
+            let _busy = crate::watchdog::doing("stopping TV and phone sharing"); // [steady]
             cast.shutdown();
         }
         cx.notify();
@@ -339,6 +341,7 @@ impl RustiumApp {
     }
 
     pub(crate) fn refresh(&mut self, cx: &mut Context<Self>) {
+        let _busy = crate::watchdog::doing("reading the download list"); // [steady]
         self.downloads = self.engine.snapshot();
         self.networks = self.engine.networks();
         self.dash.sample(&self.downloads, self.engine.total_speed_bps(), self.engine.total_upload_bps());
@@ -352,7 +355,10 @@ impl RustiumApp {
     }
 
     fn on_paste_link(&mut self, _: &PasteLink, window: &mut Window, cx: &mut Context<Self>) {
-        let text = cx.read_from_clipboard().and_then(|item| item.text()).unwrap_or_default();
+        let text = {
+            let _busy = crate::watchdog::doing("reading the clipboard"); // [steady]
+            cx.read_from_clipboard().and_then(|item| item.text()).unwrap_or_default()
+        };
         let links: Vec<&str> = text
             .split_whitespace()
             .filter(|w| is_link(w))

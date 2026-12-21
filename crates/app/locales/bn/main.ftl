@@ -1011,6 +1011,15 @@ settings-help-tour-tip = মূল উইন্ডোতে এক মিনি�
 # Button above a guide.
 settings-help-back = সব গাইড
 settings-help-back-tip = গাইডের তালিকায় ফিরে যান
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = কিছু গোলমাল হয়েছে?
+settings-help-report-note = অ্যাপটি সম্প্রতি কী করেছে তার একটি রিপোর্ট কপি করুন, তারপর ইমেল বা মেসেজে পেস্ট করুন। এতে সাইট আর স্পিড থাকে, পুরো লিঙ্ক, ফাইলের নাম বা ফোল্ডার কখনও নয়।
+# Button.
+settings-help-report-button = রিপোর্ট কপি করুন
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = কপি হয়েছে
+# Tooltip of the button.
+settings-help-report-tip = রিপোর্টটি ক্লিপবোর্ডে রাখে। নিজে থেকে কিছুই পাঠানো হয় না।
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

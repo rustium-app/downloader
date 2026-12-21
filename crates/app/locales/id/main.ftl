@@ -980,6 +980,15 @@ settings-help-tour-tip = Tur satu menit keliling jendela utama  { $key }
 # Button above a guide.
 settings-help-back = Semua panduan
 settings-help-back-tip = Kembali ke daftar panduan
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = Ada masalah?
+settings-help-report-note = Salin laporan tentang apa yang dilakukan aplikasi akhir-akhir ini, lalu tempel ke email atau pesan. Isinya situs dan kecepatan, tidak pernah link lengkap, nama file, atau folder.
+# Button.
+settings-help-report-button = Salin laporan
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = Disalin
+# Tooltip of the button.
+settings-help-report-tip = Menaruh laporan di papan klip. Tidak ada yang terkirim dengan sendirinya.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

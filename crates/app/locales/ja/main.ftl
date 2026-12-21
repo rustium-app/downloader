@@ -982,6 +982,15 @@ settings-help-tour-tip = メインウィンドウを1分で案内  { $key }
 # Button above a guide.
 settings-help-back = すべてのガイド
 settings-help-back-tip = ガイドの一覧に戻る
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = 問題が起きましたか？
+settings-help-report-note = アプリの最近の動作レポートをコピーして、メールやメッセージに貼り付けてください。サイト名と速度だけが含まれ、完全なリンク、ファイル名、フォルダーは含まれません。
+# Button.
+settings-help-report-button = レポートをコピー
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = コピーしました
+# Tooltip of the button.
+settings-help-report-tip = レポートをクリップボードに入れます。自動で送信されることはありません。
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

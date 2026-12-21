@@ -980,6 +980,15 @@ settings-help-tour-tip = A one-minute walk around the main window  { $key }
 # Button above a guide.
 settings-help-back = All guides
 settings-help-back-tip = Back to the list of guides
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = Something went wrong?
+settings-help-report-note = Copy a report of what the app did lately and paste it into an email or a message. It has sites and speeds, never full links, file names or folders.
+# Button.
+settings-help-report-button = Copy a report
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = Copied
+# Tooltip of the button.
+settings-help-report-tip = Puts the report on the clipboard. Nothing is sent by itself.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

@@ -1011,6 +1011,15 @@ settings-help-tour-tip = Ana pencerede bir dakikalık tur  { $key }
 # Button above a guide.
 settings-help-back = Tüm kılavuzlar
 settings-help-back-tip = Kılavuz listesine dön
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = Bir sorun mu var?
+settings-help-report-note = Uygulamanın son zamanlarda ne yaptığını gösteren bir rapor kopyalayın ve e-postaya ya da mesaja yapıştırın. Raporda siteler ve hızlar olur; tam linkler, dosya adları ya da klasörler asla olmaz.
+# Button.
+settings-help-report-button = Raporu kopyala
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = Kopyalandı
+# Tooltip of the button.
+settings-help-report-tip = Raporu panoya koyar. Kendiliğinden hiçbir şey gönderilmez.
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

@@ -40,6 +40,10 @@ mod thumbs;
 mod toolbar;
 mod tour;
 mod tv;
+// [steady] Local log, "Copy a report", and the watch on the window's thread.
+mod disk_check;
+mod report;
+mod watchdog;
 // Platform branch: automatic updates, and safe (software) drawing for graphics that crash.
 mod drawing;
 mod offscreen;
@@ -167,6 +171,9 @@ fn main() {
     let updater = rustium_engine::update::Updater::new(&config.data_dir, env!("CARGO_PKG_VERSION"));
     let data_dir = config.data_dir.clone();
     let _ = DATA_DIR.set(data_dir.clone());
+    // [steady] The local log behind "Copy a report" (a few MB at most, never sent).
+    rustium_engine::log::open(&data_dir.join("logs"));
+    rustium_engine::log::line(&format!("app {} started", env!("CARGO_PKG_VERSION")));
     // Settings branch: saved settings set the engine's start values.
     let prefs = settings::prefs::Prefs::load(&data_dir);
     prefs.fill_config(&mut config);
@@ -187,6 +194,7 @@ fn main() {
     integrations::on_open_urls(&application); // [integrations] Mac: Finder and magnet links
     application.run(move |cx| {
             gpui_kit::init(cx);
+            watchdog::start(cx); // [steady]
             register_fonts(cx);
             thumbs::init(&data_dir, cx);
             theme::install(None, cx);
@@ -199,6 +207,7 @@ fn main() {
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() || settings::only_settings_left(cx) {
                     drawing::clean_exit();
+                    settings::prefs::flush_saves(); // [steady] settings are written in the background
                     cx.quit();
                 }
             })

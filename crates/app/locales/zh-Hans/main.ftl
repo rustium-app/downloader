@@ -982,6 +982,15 @@ settings-help-tour-tip = 花一分钟了解主窗口  { $key }
 # Button above a guide.
 settings-help-back = 所有指南
 settings-help-back-tip = 返回指南列表
+# Settings > Help: a card for when something goes wrong.
+settings-help-report = 遇到问题了？
+settings-help-report-note = 复制一份应用近期运行情况的报告，粘贴到邮件或消息里。报告只含网站和速度，绝不含完整链接、文件名或文件夹。
+# Button.
+settings-help-report-button = 复制报告
+# The button's label for a moment after it is pressed.
+settings-help-report-copied = 已复制
+# Tooltip of the button.
+settings-help-report-tip = 把报告放到剪贴板。不会自动发送任何内容。
 
 ## The guides in Settings > Help and tour: a title, one line under it, then numbered steps.
 ## Write keys the English way (Ctrl+V, Ctrl+Shift+P): the app turns them into your language's

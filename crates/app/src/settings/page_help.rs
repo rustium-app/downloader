@@ -24,6 +24,12 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
         .label(t!("settings-help-tour-button"))
         .tooltip(t!("settings-help-tour-tip", key = shortcuts::key(Id::Tour)))
         .on_click(cx.listener(|this, _, _, cx| this.with_main(cx, |app, _, cx| tour::start(app, cx))));
+    // [steady] What the app did lately, for the user to paste wherever they choose.
+    let report_button = Button::new("copy-report")
+        .small()
+        .label(if crate::report::just_copied() { t!("settings-help-report-copied") } else { t!("settings-help-report-button") })
+        .tooltip(t!("settings-help-report-tip"))
+        .on_click(cx.listener(|_, _, _, cx| crate::report::copy(cx)));
     let mut grid = div().grid().grid_cols(2).gap(px(10.));
     for (ix, page) in pages.iter().enumerate() {
         grid = grid.child(tile(ix, page, cx));
@@ -35,6 +41,13 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
             t!("settings-help-tour"),
             Some(t!("settings-help-tour-note").into()),
             tour_button,
+            cx,
+        )))
+        .child(card(None, cx).child(row(
+            true,
+            t!("settings-help-report"),
+            Some(t!("settings-help-report-note").into()),
+            report_button,
             cx,
         )))
         .child(grid)

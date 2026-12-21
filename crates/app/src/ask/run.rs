@@ -125,7 +125,10 @@ pub fn run(app: &mut RustiumApp, intent: Intent, window: &mut Window, cx: &mut C
             })
         }
         Intent::DownloadCopied => {
-            let text = cx.read_from_clipboard().and_then(|item| item.text()).unwrap_or_default();
+            let text = {
+                let _busy = crate::watchdog::doing("reading the clipboard");
+                cx.read_from_clipboard().and_then(|item| item.text()).unwrap_or_default()
+            };
             let links: Vec<String> = text.split_whitespace().filter(|w| is_link(w)).map(str::to_string).collect();
             if links.is_empty() {
                 return refused(t!("ask-no-link"));

@@ -88,8 +88,15 @@ impl Live {
         *lock(&self.folders) = folders;
     }
 
+    /// The folder a file with this name goes to, without touching the disk (for a first
+    /// guess on the caller's thread; `folder_for` makes it when the download starts).
+    pub(crate) fn folder_guess(&self, file_name: &str) -> PathBuf {
+        lock(&self.folders).for_kind(crate::download::naming::file_kind(file_name)).to_path_buf()
+    }
+
     /// The folder for a file with this name, created if it is missing (a
-    /// folder that cannot be made falls back to the main one).
+    /// folder that cannot be made falls back to the main one). Touches the disk: never call
+    /// it on the app's window thread or while holding the download list.
     pub(crate) fn folder_for(&self, file_name: &str) -> PathBuf {
         let folders = lock(&self.folders);
         let dir = folders.for_kind(crate::download::naming::file_kind(file_name)).to_path_buf();
