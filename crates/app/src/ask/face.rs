@@ -4,7 +4,7 @@
 //! turns gently, listening breathes with the voice, thinking turns faster
 //! with a light running round it, done brightens once and settles. It is lit
 //! from inside: a soft light at its heart, a neon glow round it and a lit rim,
-//! brightest at the top left, whose colours drift slowly round the ramp.
+//! brightest at the top left, its colour drifting slowly.
 
 use std::cell::Cell;
 use std::f32::consts::{PI, TAU};
@@ -20,8 +20,6 @@ use crate::plot::{at, draw, in_view, pen};
 const RINGS: usize = 30;
 /// Points around each ring.
 const STEPS: usize = 44;
-/// Pieces of the lit rim, each in its own colour.
-const RIM: usize = 40;
 /// Where the light comes from: the top left.
 const LIGHT: f32 = -0.75 * PI;
 
@@ -293,11 +291,11 @@ pub fn paint(bounds: Bounds<Pixels>, look: Look, well: bool, window: &mut Window
     let glow = look.glow.min(1.6);
     // Neon round the ball: violet all round, aqua where the light falls,
     // pink low on the other side.
-    haze(violet, 0.4 * glow, r * 1.7, 0.0, 0.0, window);
-    haze(aqua, 0.2 * glow, r * 1.0, -r * 0.35, -r * 0.35, window);
-    haze(pink, 0.16 * glow, r * 0.9, r * 0.3, r * 0.4, window);
+    haze(violet, 0.55 * glow, r * 2.0, 0.0, 0.0, window);
+    haze(aqua, 0.3 * glow, r * 1.15, -r * 0.4, -r * 0.4, window);
+    haze(pink, 0.2 * glow, r * 1.0, r * 0.35, r * 0.45, window);
     // The light inside: a soft white-aqua heart the rings wind round.
-    haze(aqua.blend(white().opacity(0.55)), 0.48 * glow, r * 0.65, -r * 0.08, -r * 0.1, window);
+    haze(aqua.blend(white().opacity(0.55)), 0.62 * glow, r * 0.8, -r * 0.08, -r * 0.1, window);
 
     let pink_rgb = rgb_of(pink);
     let amber_rgb = rgb_of(palette::spark_amber());
@@ -325,23 +323,34 @@ pub fn paint(bounds: Bounds<Pixels>, look: Look, well: bool, window: &mut Window
     rim(center, r * 1.05, t, glow, window);
 }
 
-/// The lit edge: a thin neon line round the ball with a faint halo, each
-/// piece in its own colour from the ramp, drifting slowly round; brightest
-/// where the light falls (top left), dim on the far side.
+/// The lit edge, as if the light inside catches the rim: a thin violet line
+/// all round; a brighter one where the light falls (top left), fading out to
+/// each side, its colour drifting slowly between aqua and sky; and a faint
+/// pink back-light opposite. Each is one unbroken line with a soft halo.
 fn rim(center: (f32, f32), r: f32, t: f32, glow: f32, window: &mut Window) {
-    for s in 0..RIM {
-        let (a0, a1) = (s as f32 / RIM as f32 * TAU, (s + 1) as f32 / RIM as f32 * TAU);
-        let lit = 0.2 + 0.8 * (0.5 + 0.5 * ((a0 + a1) / 2.0 - LIGHT).cos()).powi(2);
-        let rgb = ramp((s as f32 / RIM as f32 + t * 0.015) % 1.0);
-        let arc: Vec<(f32, f32)> = (0..=3)
+    let arc = |from: f32, to: f32| -> Vec<(f32, f32)> {
+        let n = ((to - from) / TAU * 64.0).ceil().max(4.0) as usize;
+        (0..=n)
             .map(|k| {
-                let a = a0 + (a1 - a0) * k as f32 / 3.0;
+                let a = from + (to - from) * k as f32 / n as f32;
                 (center.0 + a.cos() * r, center.1 + a.sin() * r)
             })
-            .collect();
-        draw(smooth(&arc, (r * 0.3).clamp(1.6, 4.0)), color(rgb, 0.14 * lit * glow), window);
-        draw(smooth(&arc, (r * 0.09).clamp(0.6, 1.2)), color(mix(rgb, [1.0; 3], 0.3), 0.72 * lit * glow), window);
+            .collect()
+    };
+    let (thin, halo) = ((r * 0.08).clamp(0.6, 1.2), (r * 0.28).clamp(1.6, 4.0));
+    let violet = rgb_of(palette::download_ramp()[4]);
+    let ring = arc(0.0, TAU);
+    draw(smooth(&ring, halo), color(violet, 0.12 * glow), window);
+    draw(smooth(&ring, thin), color(violet, 0.5 * glow), window);
+    // Three arcs, each narrower and brighter, fade the light out to the sides.
+    let lit = mix(ramp(0.15 + 0.35 * (0.5 - 0.5 * (t * 0.04).cos())), [1.0; 3], 0.35);
+    for (span, a) in [(1.3, 0.22), (0.85, 0.28), (0.45, 0.34)] {
+        let piece = arc(LIGHT - span, LIGHT + span);
+        draw(smooth(&piece, halo), color(lit, a * 0.4 * glow), window);
+        draw(smooth(&piece, thin), color(lit, a * glow), window);
     }
+    let back = arc(LIGHT + PI - 0.6, LIGHT + PI + 0.6);
+    draw(smooth(&back, thin), color(rgb_of(palette::spark_pink()), 0.3 * glow), window);
 }
 
 /// The orb as an element filling its box.
