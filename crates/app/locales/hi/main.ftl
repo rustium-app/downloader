@@ -947,13 +947,53 @@ settings-browser-card = हर ब्राउज़र में एक्स�
 settings-browser-connected = कनेक्ट है
 settings-browser-not-connected = कनेक्ट नहीं है
 settings-browser-not-installed = इस कंप्यूटर पर नहीं है
-# Button.
-settings-browser-repair = ठीक करें
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = { $browser } और Rustium का जुड़ाव फिर से सेट करें
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = काम नहीं कर रहा
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } अब Rustium Downloader तक नहीं पहुँच पा रहा है।
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = जल्द आ रहा है
+settings-browser-firefox-note = Firefox सिर्फ़ वही ऐड-ऑन जोड़ता है जिन्हें Mozilla ने जांचा हो। हमारा ऐड-ऑन रास्ते में है।
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = कनेक्ट करें
+settings-browser-connect-tip = { $browser } सेट करें और एक्सटेंशन जोड़ें
+settings-browser-reinstall = फिर से इंस्टॉल करें
+settings-browser-reinstall-tip = { $browser } को फिर से सेट करें और एक्सटेंशन दोबारा जोड़ें
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Chromium पर बना कोई दूसरा ब्राउज़र
+settings-browser-other-note = एक्सटेंशन खुद जोड़ें। यह ज़्यादातर ऐसे ब्राउज़र में काम करता है।
+settings-browser-get-file = एक्सटेंशन फ़ाइल पाएं
+settings-browser-get-file-tip = एक्सटेंशन सेव करें और देखें कि इसे कैसे जोड़ें
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = फ़ाइलों पर राइट-क्लिक
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = फिर से जोड़ें
 settings-browser-privacy = एक्सटेंशन लिंक सीधे इसी कंप्यूटर पर ऐप को देता है। यह कोई नेटवर्क पोर्ट नहीं खोलता और कहीं और कुछ नहीं भेजता।
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = { $browser } एक्सटेंशन अभी इस बिल्ड में शामिल नहीं है।
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = { $browser } में एक्सटेंशन जोड़ें
+ext-steps-title-other = अपने ब्राउज़र में एक्सटेंशन जोड़ें
+ext-steps-open = { $browser } में { $page } खोलें।
+ext-steps-open-other = अपने ब्राउज़र का एक्सटेंशन पेज खोलें। ज़्यादातर ब्राउज़र में यह { $page } होता है।
+ext-steps-open-button = पेज खोलें
+ext-steps-open-tip = { $browser } में { $page } खोलें
+ext-steps-developer = "डेवलपर मोड" चालू करें।
+ext-steps-load = "पैक नहीं किया गया एक्सटेंशन लोड करें" चुनें, फिर यह फ़ोल्डर चुनें:
+ext-steps-show-folder = फ़ोल्डर दिखाएं
+ext-steps-show-folder-tip = एक्सटेंशन वाला फ़ोल्डर खोलें
+ext-steps-done = फिर यहां वापस आएं: एक्सटेंशन जुड़ते ही { $browser } के आगे "कनेक्ट है" दिखेगा।
+ext-steps-done-other = फिर अपने ब्राउज़र में एक्सटेंशन के बटन पर क्लिक करें: Rustium Downloader तक पहुंचते ही उसमें "कनेक्ट है" दिखेगा।
+ext-steps-github = यही एक्सटेंशन GitHub पर हर रिलीज़ के साथ आता है, उसके SHA-256 चेकसम के साथ।
+ext-steps-github-button = रिलीज़ पेज
+ext-steps-github-tip = GitHub पर रिलीज़ पेज खोलें
+# { $error } is the computer's own reason, in English.
+ext-save-failed = एक्सटेंशन सेव नहीं हो सका: { $error }
+ext-open-failed = { $browser } नहीं खुल सका: { $error }
 
 ## Settings > Torrents
 
@@ -1063,9 +1103,9 @@ help-dashboard-step-1 = इसे साइडबार में सबसे �
 help-dashboard-step-2 = कुल प्रोग्रेस, पिछले कुछ मिनटों की स्पीड, और दिन या घंटे के हिसाब से आपने क्या डाउनलोड किया, यह सब देखें।
 help-extension-title = ब्राउज़र एक्सटेंशन
 help-extension-line = अपने ब्राउज़र में किसी भी लिंक पर राइट-क्लिक करें
-help-extension-step-1 = अपने ब्राउज़र के ऐड-ऑन स्टोर से Rustium Downloader जोड़ें।
+help-extension-step-1 = सेटिंग > ब्राउज़र में, अपने ब्राउज़र के आगे "कनेक्ट करें" दबाएं।
 help-extension-step-2 = किसी लिंक, तस्वीर या वीडियो पर राइट-क्लिक करें और "Rustium Downloader से डाउनलोड करें" चुनें।
-help-extension-step-3 = अगर कोई ब्राउज़र कनेक्ट होना बंद कर दे, तो सेटिंग > ब्राउज़र में "ठीक करें" दबाएं।
+help-extension-step-3 = अगर कोई ब्राउज़र काम करना बंद कर दे, तो वहीं "फिर से इंस्टॉल करें" दबाएं।
 help-video-title = साइटों से वीडियो
 help-video-line = YouTube, Instagram, Facebook, TikTok और X
 help-video-step-1 = पेज का लिंक कॉपी करें और उसे Rustium में चिपकाएं।

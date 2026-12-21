@@ -29,7 +29,7 @@ What it adds:
 - Right-click a page or selected text and choose "Download all links with Rustium Downloader" to pick links by type: videos, music, pictures, documents, programs, archives and torrents.
 - Downloads you start in the browser go to Rustium Downloader on their own. Hold Alt (Option on a Mac) while you click to keep one in the browser, or switch catching off for a site.
 - A small "Download video" button appears over videos that play.
-- The panel shows whether the app is connected. If it isn't, the app's Browsers screen repairs it in one click.
+- The panel shows whether the app is connected. If it isn't, Settings > Browser in the app connects it in one click (Connect, or Reinstall if something broke).
 
 You need the Rustium Downloader app, free from rustium.app/downloader. The extension talks to the app on your computer through the browser's own messaging. Nothing goes over the network, no port is opened, and nothing about you is collected.
 

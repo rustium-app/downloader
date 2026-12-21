@@ -3,9 +3,9 @@
 //! .torrent files and magnet links.
 //!
 //! Hooks for other branches:
-//! - Settings: `browsers_section(window, cx)` draws each browser's connection
-//!   with Repair (and the Explorer entry); `browser_status()` and
-//!   `repair_browser()` give the same as data.
+//! - Settings > Browser (`settings::browsers`) reads `browser_status()` and
+//!   calls `repair_browser()` and `repair_shell()`; `--browsers` and the
+//!   extension's Browsers button open that page.
 //! - Video: `open_video()` is where a page that plays a video arrives from
 //!   the extension's video button (marked VIDEO SLOT).
 
@@ -14,17 +14,14 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::notification::Notification;
-use gpui_kit::component::{ActiveTheme as _, Sizable as _, WindowExt as _, h_flex, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::component::WindowExt as _;
 use gpui_kit::*;
-use rustium_handoff::{Bind, Browser, BrowserStatus, Endpoint, Listener, Reply, Request, Setup, State};
+use rustium_handoff::{Bind, Browser, BrowserStatus, Endpoint, Listener, Reply, Request, Setup};
 use rustium_handoff::{endpoint, host, protocol, shell};
 
 use crate::app::RustiumApp;
-use crate::icons::{self, Glyph};
-use crate::{add_dialog, open_torrent, palette, share};
+use crate::{add_dialog, open_torrent, share};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -188,7 +185,7 @@ fn handle(app: &mut RustiumApp, request: Request, window: &mut Window, cx: &mut 
         Request::Torrent { paths } => {
             open_torrent::add(app, &paths, window, cx);
         }
-        Request::Browsers => open_browsers(window, cx),
+        Request::Browsers => crate::settings::open(app, Some(crate::settings::Section::Browser), window, cx),
     }
     if !offscreen() {
         window.activate_window();
@@ -270,179 +267,3 @@ pub fn repair_shell() -> Result<(), String> {
     shell::register(&exe).map(|_| ()).map_err(|e| t!("integrations-shell-failed", error = e.to_string()))
 }
 
-/// The Browsers list for Settings: each browser, its state, Repair.
-pub fn browsers_section(_window: &mut Window, cx: &mut App) -> AnyElement {
-    let list = browser_status();
-    let muted = cx.theme().muted_foreground;
-    v_flex()
-        .gap_3()
-        .child(div().text_sm().text_color(muted).child(t!("integrations-browsers-intro")))
-        .when(list.is_empty(), |this| this.child(div().text_sm().child(t!("integrations-no-browser"))))
-        .children(list.into_iter().map(|status| browser_row(status, cx)))
-        .child(shell_row(cx))
-        .into_any_element()
-}
-
-fn state_colour(state: State) -> Hsla {
-    match state {
-        State::Connected => palette::done(),
-        State::AddExtension => palette::spark_amber(),
-        State::NeedsRepair => palette::missing(),
-    }
-}
-
-fn row(cx: &App) -> Div {
-    let t = cx.theme();
-    h_flex().w_full().gap_3().px_3().py_2().rounded(t.radius).bg(t.muted)
-}
-
-fn browser_row(status: BrowserStatus, cx: &mut App) -> AnyElement {
-    let browser = status.browser;
-    let state = status.state();
-    let muted = cx.theme().muted_foreground;
-    let action = match state {
-        State::AddExtension => Button::new(SharedString::from(format!("get-{}", browser.id())))
-            .small()
-            .outline()
-            .label(t!("integrations-get-extension"))
-            .tooltip(t!("integrations-get-extension-tip", browser = browser.name()))
-            .on_click(move |_, _, cx| cx.open_url(browser.extension_page())),
-        _ => {
-            let button = Button::new(SharedString::from(format!("repair-{}", browser.id())))
-                .small()
-                .label(t!("integrations-repair"))
-                .tooltip(t!("integrations-repair-tip", browser = browser.name()))
-                .on_click(move |_, window, cx| repair_clicked(browser, window, cx));
-            if state == State::NeedsRepair { button.primary() } else { button.ghost() }
-        }
-    };
-    row(cx)
-        .child(icons::sized(Glyph::Globe, 16., cx))
-        .child(
-            v_flex()
-                .flex_1()
-                .min_w_0()
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .child(div().text_sm().child(browser.name()))
-                        .child(div().text_xs().text_color(state_colour(state)).child(state_label(status.state()))),
-                )
-                .child(div().text_xs().text_color(muted).truncate().child(state_detail(&status))),
-        )
-        .child(action)
-        .into_any_element()
-}
-
-fn repair_clicked(browser: Browser, window: &mut Window, cx: &mut App) {
-    let task = cx.background_executor().spawn(async move { repair_browser(browser) });
-    window
-        .spawn(cx, async move |cx| {
-            let result = task.await;
-            cx.update(|window, cx| {
-                let note = match result {
-                    Ok(()) => Notification::success(t!("integrations-repaired", browser = browser.name()))
-                        .title(t!("integrations-repaired-title")),
-                    Err(err) => Notification::error(err).title(t!("integrations-not-connected", browser = browser.name())),
-                };
-                window.push_notification(note, cx);
-            })
-            .ok();
-        })
-        .detach();
-}
-
-fn shell_row(cx: &mut App) -> AnyElement {
-    let ready = std::env::current_exe().is_ok_and(|exe| shell::stream_entry_ready(&exe));
-    let muted = cx.theme().muted_foreground;
-    let (entry, repair_tip) = if cfg!(target_os = "macos") {
-        (t!("integrations-shell-finder"), t!("integrations-shell-finder-repair-tip"))
-    } else {
-        (t!("integrations-shell-explorer"), t!("integrations-shell-explorer-repair-tip"))
-    };
-    row(cx)
-        .child(icons::sized(Glyph::Tv, 16., cx))
-        .child(
-            v_flex()
-                .flex_1()
-                .min_w_0()
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .child(div().text_sm().child(entry))
-                        .child(
-                            div()
-                                .text_xs()
-                                .text_color(if ready { palette::done() } else { palette::spark_amber() })
-                                .child(if ready { t!("integrations-shell-ready") } else { t!("integrations-shell-not-added") }),
-                        ),
-                )
-                .child(div().text_xs().text_color(muted).truncate().child(t!("integrations-shell-how", label = shell::STREAM_LABEL))),
-        )
-        .child(
-            Button::new("repair-shell")
-                .small()
-                .map(|b| if ready { b.ghost() } else { b.primary() })
-                .label(t!("integrations-repair"))
-                .tooltip(repair_tip)
-                .on_click(|_, window, cx| {
-                    // About a hundred registry writes and a shell refresh: off the window's thread.
-                    window
-                        .spawn(cx, async move |cx| {
-                            let done = cx.background_executor().spawn(async { repair_shell() }).await;
-                            let note = match done {
-                                Ok(()) => Notification::success(t!("integrations-shell-added")).title(t!("integrations-shell-added-title")),
-                                Err(err) => Notification::error(err),
-                            };
-                            let _ = cx.update(|window, cx| window.push_notification(note, cx));
-                        })
-                        .detach();
-                }),
-        )
-        .into_any_element()
-}
-
-/// The Browsers list in a dialog (from `--browsers`, or the extension's
-/// "Open browser settings").
-pub fn open_browsers(window: &mut Window, cx: &mut App) {
-    window.open_dialog(cx, |dialog, window, cx| dialog.title(t!("integrations-browsers-title")).w(px(560.)).child(browsers_section(window, cx)));
-}
-
-/// A browser's state in the language shown ("Connected", "Add the extension", "Needs repair").
-fn state_label(state: rustium_handoff::browsers::State) -> String {
-    use rustium_handoff::browsers::State;
-    match state {
-        State::Connected => t!("handoff-state-connected"),
-        State::AddExtension => t!("handoff-state-add"),
-        State::NeedsRepair => t!("handoff-state-repair"),
-    }
-}
-
-/// The plain sentence under a browser's state.
-fn state_detail(status: &rustium_handoff::browsers::BrowserStatus) -> String {
-    use rustium_handoff::browsers::State;
-    let browser = status.browser.name();
-    let ago = || status.last_seen.map(heard_ago).unwrap_or_default();
-    match (status.state(), &status.setup) {
-        (State::NeedsRepair, Err(why)) => t!("handoff-detail-cant-reach", browser = browser, why = why.as_str()),
-        (State::Connected, _) => match status.extension_version.as_deref().filter(|v| !v.is_empty()) {
-            Some(version) => t!("handoff-detail-version", version = version, ago = ago()),
-            None => t!("handoff-detail-heard", ago = ago()),
-        },
-        _ => match status.last_seen {
-            Some(_) => t!("handoff-detail-still-added", ago = ago(), browser = browser),
-            None => t!("handoff-detail-ready", browser = browser),
-        },
-    }
-}
-
-/// "just now", "3 minutes ago", "2 days ago".
-fn heard_ago(time: std::time::SystemTime) -> String {
-    let secs = time.elapsed().map(|d| d.as_secs()).unwrap_or(0);
-    match secs {
-        0..60 => t!("handoff-ago-now"),
-        60..3600 => t!("handoff-ago-minutes", count = secs / 60),
-        3600..86_400 => t!("handoff-ago-hours", count = secs / 3600),
-        _ => t!("handoff-ago-days", count = secs / 86_400),
-    }
-}

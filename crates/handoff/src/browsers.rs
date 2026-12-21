@@ -9,6 +9,8 @@
 
 use std::io;
 use std::path::{Path, PathBuf};
+#[cfg(any(windows, target_os = "macos"))]
+use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
@@ -79,6 +81,96 @@ impl Browser {
         }
     }
 
+    /// The browser's own page for its extensions, where Developer mode and
+    /// Load unpacked are.
+    pub fn extensions_url(self) -> &'static str {
+        match self {
+            Browser::Chrome | Browser::Chromium => "chrome://extensions",
+            Browser::Edge => "edge://extensions",
+            Browser::Brave => "brave://extensions",
+            Browser::Opera => "opera://extensions",
+            Browser::Vivaldi => "vivaldi://extensions",
+            Browser::Firefox => "about:addons",
+        }
+    }
+
+    /// The extension's page in this browser's add-on store, once its listing
+    /// is live. FILL IN at publishing: the Chrome Web Store page (it also
+    /// serves Chrome, Brave, Vivaldi and Opera), Edge Add-ons and Firefox
+    /// Add-ons, and add each store's extension id to `CHROMIUM_IDS`.
+    pub fn store_page(self) -> Option<&'static str> {
+        const CHROME_WEB_STORE: Option<&str> = None;
+        const EDGE_ADD_ONS: Option<&str> = None;
+        const FIREFOX_ADD_ONS: Option<&str> = None;
+        match self {
+            Browser::Edge => EDGE_ADD_ONS.or(CHROME_WEB_STORE),
+            Browser::Firefox => FIREFOX_ADD_ONS,
+            _ => CHROME_WEB_STORE,
+        }
+    }
+
+    /// Opens `url` in this browser: its own program, found where the browser
+    /// registered itself, so a page such as chrome://extensions opens there
+    /// and not in the computer's default browser.
+    pub fn open_in(self, url: &str) -> io::Result<()> {
+        #[cfg(windows)]
+        {
+            let exe = self.program().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "the browser's program wasn't found"))?;
+            Command::new(exe).arg(url).spawn().map(|_| ())
+        }
+        #[cfg(target_os = "macos")]
+        {
+            Command::new("/usr/bin/open").arg("-a").arg(self.mac_app()).arg(url).spawn().map(|_| ())
+        }
+        #[cfg(not(any(windows, target_os = "macos")))]
+        {
+            let _ = url;
+            Err(io::Error::new(io::ErrorKind::Unsupported, "not on this system"))
+        }
+    }
+
+    /// The browser's entries under StartMenuInternet: (hive, key path).
+    #[cfg(windows)]
+    fn start_menu_entries(self) -> Vec<(crate::reg::Hive, String)> {
+        use crate::reg::{self, Hive};
+        const KEY: &str = r"Software\Clients\StartMenuInternet";
+        const KEY32: &str = r"Software\WOW6432Node\Clients\StartMenuInternet";
+        [(Hive::User, KEY), (Hive::Machine, KEY), (Hive::Machine, KEY32)]
+            .into_iter()
+            .flat_map(|(hive, key)| reg::subkeys(hive, key).into_iter().map(move |name| (hive, format!(r"{key}\{name}"), name)))
+            .filter(|(_, _, name)| self.is_start_menu_name(name))
+            .map(|(hive, path, _)| (hive, path))
+            .collect()
+    }
+
+    #[cfg(windows)]
+    fn is_start_menu_name(self, name: &str) -> bool {
+        let n = name.to_lowercase();
+        match self {
+            Browser::Chrome => n.starts_with("google chrome"),
+            Browser::Edge => n.starts_with("microsoft edge"),
+            Browser::Brave => n.starts_with("brave"),
+            Browser::Opera => n.starts_with("opera"),
+            Browser::Vivaldi => n.starts_with("vivaldi"),
+            Browser::Chromium => n.starts_with("chromium"),
+            Browser::Firefox => n.starts_with("firefox"),
+        }
+    }
+
+    /// The browser's program, from its StartMenuInternet open command.
+    #[cfg(windows)]
+    fn program(self) -> Option<PathBuf> {
+        self.start_menu_entries().into_iter().find_map(|(hive, key)| {
+            let command = crate::reg::get(hive, &format!(r"{key}\shell\open\command"), None)?;
+            let exe = match command.trim().strip_prefix('"') {
+                Some(rest) => rest.split('"').next()?.to_string(),
+                None => command.split_whitespace().next()?.to_string(),
+            };
+            let exe = PathBuf::from(exe);
+            exe.exists().then_some(exe)
+        })
+    }
+
     /// The browser from the name of its program (the window that started the helper).
     pub fn from_exe(name: &str) -> Option<Browser> {
         let name = name.to_ascii_lowercase();
@@ -141,21 +233,7 @@ impl Browser {
     pub fn installed(self) -> bool {
         #[cfg(windows)]
         {
-            use crate::reg::{self, Hive};
-            const KEY: &str = r"Software\Clients\StartMenuInternet";
-            const KEY32: &str = r"Software\WOW6432Node\Clients\StartMenuInternet";
-            let names = [(Hive::User, KEY), (Hive::Machine, KEY), (Hive::Machine, KEY32)]
-                .into_iter()
-                .flat_map(|(hive, key)| reg::subkeys(hive, key));
-            names.map(|n| n.to_lowercase()).any(|n| match self {
-                Browser::Chrome => n.starts_with("google chrome"),
-                Browser::Edge => n.starts_with("microsoft edge"),
-                Browser::Brave => n.starts_with("brave"),
-                Browser::Opera => n.starts_with("opera"),
-                Browser::Vivaldi => n.starts_with("vivaldi"),
-                Browser::Chromium => n.starts_with("chromium"),
-                Browser::Firefox => n.starts_with("firefox"),
-            })
+            !self.start_menu_entries().is_empty()
         }
         #[cfg(target_os = "macos")]
         {

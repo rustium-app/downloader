@@ -919,13 +919,53 @@ settings-browser-card = 各ブラウザの拡張機能
 settings-browser-connected = 接続済み
 settings-browser-not-connected = 未接続
 settings-browser-not-installed = このパソコンにはありません
-# Button.
-settings-browser-repair = 修復
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = { $browser }と Rustium の連携をもう一度設定
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = 動作していません
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } から Rustium Downloader に接続できなくなりました。
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = 近日公開
+settings-browser-firefox-note = Firefox に追加できるのは、Mozilla が確認したアドオンだけです。こちらのアドオンは準備中です。
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = 接続
+settings-browser-connect-tip = { $browser }を設定して拡張機能を追加
+settings-browser-reinstall = 再インストール
+settings-browser-reinstall-tip = { $browser }をもう一度設定して拡張機能を追加し直す
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Chromium ベースのその他のブラウザ
+settings-browser-other-note = 拡張機能を手動で追加してください。ほとんどのブラウザで使えます。
+settings-browser-get-file = 拡張機能ファイルを入手
+settings-browser-get-file-tip = 拡張機能を保存して、追加方法を確認
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = ファイルの右クリックメニュー
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = もう一度追加
 settings-browser-privacy = 拡張機能は、リンクをこのパソコン上のアプリに直接渡します。ネットワークポートを開くことはなく、ほかの場所には何も送信しません。
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = { $browser }の拡張機能は、このビルドにはまだ含まれていません。
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = { $browser }に拡張機能を追加
+ext-steps-title-other = ブラウザに拡張機能を追加
+ext-steps-open = { $browser }で { $page } を開きます。
+ext-steps-open-other = ブラウザの拡張機能ページを開きます。ほとんどのブラウザでは { $page } です。
+ext-steps-open-button = ページを開く
+ext-steps-open-tip = { $browser }で { $page } を開く
+ext-steps-developer = 「デベロッパー モード」をオンにします。
+ext-steps-load = 「パッケージ化されていない拡張機能を読み込む」を選び、このフォルダーを選択します：
+ext-steps-show-folder = フォルダーを表示
+ext-steps-show-folder-tip = 拡張機能のフォルダーを開く
+ext-steps-done = 次にここへ戻ります。拡張機能が追加されると、{ $browser }に「接続済み」と表示されます。
+ext-steps-done-other = 次にブラウザで拡張機能のボタンをクリックします。Rustium Downloader に接続できると「接続済み」と表示されます。
+ext-steps-github = 同じ拡張機能は、GitHub の各リリースにも SHA-256 チェックサム付きで含まれています。
+ext-steps-github-button = リリースページ
+ext-steps-github-tip = GitHub のリリースページを開く
+# { $error } is the computer's own reason, in English.
+ext-save-failed = 拡張機能を保存できませんでした：{ $error }
+ext-open-failed = { $browser }を開けませんでした：{ $error }
 
 ## Settings > Torrents
 
@@ -1034,9 +1074,9 @@ help-dashboard-step-1 = サイドバーの一番上から開きます（Ctrl+0�
 help-dashboard-step-2 = 全体の進行状況、直近数分間の速度、日別や時間帯別のダウンロード量を確認できます。
 help-extension-title = ブラウザ拡張機能
 help-extension-line = ブラウザでリンクを右クリック
-help-extension-step-1 = ブラウザの拡張機能ストアから Rustium Downloader を追加します。
+help-extension-step-1 = 「設定 > ブラウザ」で、お使いのブラウザの横にある「接続」を押します。
 help-extension-step-2 = リンク、画像、動画を右クリックし、「Rustium Downloader でダウンロード」を選びます。
-help-extension-step-3 = ブラウザが接続できなくなったら、「設定 > ブラウザ」で「修復」を押します。
+help-extension-step-3 = ブラウザが動作しなくなったら、そこで「再インストール」を押します。
 help-video-title = サイトの動画
 help-video-line = YouTube、Instagram、Facebook、TikTok、X
 help-video-step-1 = ページのリンクをコピーし、Rustium に貼り付けます。

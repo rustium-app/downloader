@@ -917,13 +917,53 @@ settings-browser-card = Extension in each browser
 settings-browser-connected = Connected
 settings-browser-not-connected = Not connected
 settings-browser-not-installed = Not on this computer
-# Button.
-settings-browser-repair = Repair
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = Set up the link between { $browser } and Rustium again
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = Not working
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } can't reach Rustium Downloader any more.
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = Coming soon
+settings-browser-firefox-note = Firefox only adds add-ons that Mozilla has checked. Ours is on its way.
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = Connect
+settings-browser-connect-tip = Set { $browser } up and add the extension
+settings-browser-reinstall = Reinstall
+settings-browser-reinstall-tip = Set { $browser } up again and add the extension again
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Another browser built on Chromium
+settings-browser-other-note = Add the extension by hand. It works in most of them.
+settings-browser-get-file = Get the extension file
+settings-browser-get-file-tip = Save the extension and see how to add it
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = Right-click on files
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = Add again
 settings-browser-privacy = The extension hands links straight to the app on this computer. It opens no network port and sends nothing anywhere else.
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = The { $browser } extension is not part of this build yet.
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = Add the extension to { $browser }
+ext-steps-title-other = Add the extension to your browser
+ext-steps-open = In { $browser }, open { $page }.
+ext-steps-open-other = Open your browser's extensions page. In most browsers it is { $page }.
+ext-steps-open-button = Open the page
+ext-steps-open-tip = Open { $page } in { $browser }
+ext-steps-developer = Turn on Developer mode.
+ext-steps-load = Choose Load unpacked, then pick this folder:
+ext-steps-show-folder = Show the folder
+ext-steps-show-folder-tip = Open the folder with the extension
+ext-steps-done = Then come back here: { $browser } shows Connected once the extension is in.
+ext-steps-done-other = Then click the extension's button in your browser: it says Connected once it reaches Rustium Downloader.
+ext-steps-github = The same extension comes with every release on GitHub, with its SHA-256 check.
+ext-steps-github-button = Release page
+ext-steps-github-tip = Open the release page on GitHub
+# { $error } is the computer's own reason, in English.
+ext-save-failed = Couldn't save the extension: { $error }
+ext-open-failed = Couldn't open { $browser }: { $error }
 
 ## Settings > Torrents
 
@@ -1039,9 +1079,9 @@ help-dashboard-step-2 = See overall progress, speed over the last minutes, and w
 
 help-extension-title = The browser extension
 help-extension-line = Right-click any link in your browser
-help-extension-step-1 = Add Rustium Downloader to your browser from its add-on store.
+help-extension-step-1 = In Settings > Browser, press Connect beside your browser.
 help-extension-step-2 = Right-click a link, picture or video and choose Download with Rustium Downloader.
-help-extension-step-3 = If a browser stops connecting, press Repair in Settings > Browser.
+help-extension-step-3 = If a browser stops working, press Reinstall there.
 
 help-video-title = Videos from sites
 help-video-line = YouTube, Instagram, Facebook, TikTok and X

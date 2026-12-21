@@ -948,13 +948,53 @@ settings-browser-card = ప్రతి బ్రౌజర్‌లో ఎక్
 settings-browser-connected = కనెక్ట్ అయింది
 settings-browser-not-connected = కనెక్ట్ కాలేదు
 settings-browser-not-installed = ఈ కంప్యూటర్‌లో లేదు
-# Button.
-settings-browser-repair = సరిచేయి
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = { $browser }కు, Rustiumకు మధ్య కనెక్షన్‌ను మళ్లీ సెటప్ చేయి
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = పని చేయడం లేదు
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } ఇక Rustium Downloader‌ను చేరుకోలేకపోతోంది.
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = త్వరలో వస్తోంది
+settings-browser-firefox-note = Mozilla తనిఖీ చేసిన యాడ్-ఆన్‌లను మాత్రమే Firefox జోడిస్తుంది. మాది త్వరలో వస్తుంది.
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = కనెక్ట్ చేయి
+settings-browser-connect-tip = { $browser }ను సెటప్ చేసి ఎక్స్‌టెన్షన్‌ను జోడించు
+settings-browser-reinstall = మళ్లీ ఇన్‌స్టాల్ చేయి
+settings-browser-reinstall-tip = { $browser }ను మళ్లీ సెటప్ చేసి ఎక్స్‌టెన్షన్‌ను మళ్లీ జోడించు
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Chromium ఆధారిత మరో బ్రౌజర్
+settings-browser-other-note = ఎక్స్‌టెన్షన్‌ను మీరే జోడించండి. వాటిలో చాలావాటిలో ఇది పని చేస్తుంది.
+settings-browser-get-file = ఎక్స్‌టెన్షన్ ఫైల్‌ను పొందు
+settings-browser-get-file-tip = ఎక్స్‌టెన్షన్‌ను సేవ్ చేసి, దాన్ని ఎలా జోడించాలో చూడు
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = ఫైల్‌లపై కుడి-క్లిక్
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = మళ్లీ జోడించు
 settings-browser-privacy = ఎక్స్‌టెన్షన్ లింక్‌లను నేరుగా ఈ కంప్యూటర్‌లోని యాప్‌కు అందిస్తుంది. ఇది ఏ నెట్‌వర్క్ పోర్ట్‌నూ తెరవదు, మరెక్కడికీ ఏమీ పంపదు.
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = { $browser } ఎక్స్‌టెన్షన్ ఇంకా ఈ బిల్డ్‌లో భాగం కాదు.
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = { $browser }కు ఎక్స్‌టెన్షన్‌ను జోడించండి
+ext-steps-title-other = మీ బ్రౌజర్‌కు ఎక్స్‌టెన్షన్‌ను జోడించండి
+ext-steps-open = { $browser }లో { $page }ను తెరవండి.
+ext-steps-open-other = మీ బ్రౌజర్ ఎక్స్‌టెన్షన్‌ల పేజీని తెరవండి. చాలా బ్రౌజర్‌లలో అది { $page }.
+ext-steps-open-button = పేజీని తెరువు
+ext-steps-open-tip = { $browser }లో { $page }ను తెరువు
+ext-steps-developer = డెవలపర్ మోడ్‌ను ఆన్ చేయండి.
+ext-steps-load = “ప్యాక్ చేయబడని ఎక్స్‌టెన్షన్‌లను లోడ్ చేయండి” ఎంచుకుని, ఆపై ఈ ఫోల్డర్‌ను ఎంచుకోండి:
+ext-steps-show-folder = ఫోల్డర్‌ను చూపు
+ext-steps-show-folder-tip = ఎక్స్‌టెన్షన్ ఉన్న ఫోల్డర్‌ను తెరువు
+ext-steps-done = ఆ తర్వాత ఇక్కడికి తిరిగి రండి: ఎక్స్‌టెన్షన్ చేరగానే { $browser } పక్కన “కనెక్ట్ అయింది” అని కనిపిస్తుంది.
+ext-steps-done-other = ఆ తర్వాత మీ బ్రౌజర్‌లో ఎక్స్‌టెన్షన్ బటన్‌ను క్లిక్ చేయండి: Rustium Downloaderను చేరుకోగానే అది “కనెక్ట్ అయింది” అని చూపిస్తుంది.
+ext-steps-github = ఇదే ఎక్స్‌టెన్షన్ GitHubలోని ప్రతి రిలీజ్‌తో, దాని SHA-256 చెక్‌సమ్‌తో వస్తుంది.
+ext-steps-github-button = రిలీజ్ పేజీ
+ext-steps-github-tip = GitHubలో రిలీజ్ పేజీని తెరువు
+# { $error } is the computer's own reason, in English.
+ext-save-failed = ఎక్స్‌టెన్షన్‌ను సేవ్ చేయడం సాధ్యపడలేదు: { $error }
+ext-open-failed = { $browser }ను తెరవడం సాధ్యపడలేదు: { $error }
 
 ## Settings > Torrents
 
@@ -1064,9 +1104,9 @@ help-dashboard-step-1 = సైడ్‌బార్ పైభాగం నుం
 help-dashboard-step-2 = మొత్తం ప్రోగ్రెస్, గత కొన్ని నిమిషాల వేగం, రోజు లేదా గంట వారీగా మీరు డౌన్‌లోడ్ చేసినవి చూడండి.
 help-extension-title = బ్రౌజర్ ఎక్స్‌టెన్షన్
 help-extension-line = మీ బ్రౌజర్‌లో ఏ లింక్‌పైనైనా కుడి-క్లిక్ చేయండి
-help-extension-step-1 = మీ బ్రౌజర్ యాడ్-ఆన్ స్టోర్ నుండి Rustium Downloaderను జోడించండి.
+help-extension-step-1 = సెట్టింగ్‌లు > బ్రౌజర్‌లో, మీ బ్రౌజర్ పక్కన ఉన్న కనెక్ట్ చేయి నొక్కండి.
 help-extension-step-2 = లింక్, చిత్రం లేదా వీడియోపై కుడి-క్లిక్ చేసి, “Rustium Downloaderతో డౌన్‌లోడ్ చేయి” ఎంచుకోండి.
-help-extension-step-3 = బ్రౌజర్ కనెక్ట్ కావడం ఆగిపోతే, సెట్టింగ్‌లు > బ్రౌజర్‌లో సరిచేయి నొక్కండి.
+help-extension-step-3 = బ్రౌజర్ పని చేయడం ఆగిపోతే, అక్కడ మళ్లీ ఇన్‌స్టాల్ చేయి నొక్కండి.
 help-video-title = సైట్‌ల నుండి వీడియోలు
 help-video-line = YouTube, Instagram, Facebook, TikTok, X
 help-video-step-1 = పేజీ లింక్‌ను కాపీ చేసి Rustiumలో అతికించండి.

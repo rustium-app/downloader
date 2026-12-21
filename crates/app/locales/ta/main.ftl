@@ -949,13 +949,53 @@ settings-browser-card = ஒவ்வொரு உலாவியிலும் 
 settings-browser-connected = இணைக்கப்பட்டது
 settings-browser-not-connected = இணைக்கப்படவில்லை
 settings-browser-not-installed = இந்தக் கணினியில் இல்லை
-# Button.
-settings-browser-repair = சரிசெய்
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = { $browser }-க்கும் Rustium-க்கும் இடையேயான இணைப்பை மீண்டும் அமை
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = வேலை செய்யவில்லை
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } இனி Rustium Downloader-ஐ அணுக முடியவில்லை.
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = விரைவில்
+settings-browser-firefox-note = Mozilla சரிபார்த்த ஆட்-ஆன்களை மட்டுமே Firefox சேர்க்கும். எங்களுடையது விரைவில் வரும்.
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = இணை
+settings-browser-connect-tip = { $browser }-ஐ அமைத்து நீட்டிப்பைச் சேர்
+settings-browser-reinstall = மீண்டும் நிறுவு
+settings-browser-reinstall-tip = { $browser }-ஐ மீண்டும் அமைத்து நீட்டிப்பை மீண்டும் சேர்
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Chromium அடிப்படையிலான வேறு உலாவி
+settings-browser-other-note = நீட்டிப்பை நீங்களே சேருங்கள். பெரும்பாலானவற்றில் இது வேலை செய்யும்.
+settings-browser-get-file = நீட்டிப்புக் கோப்பைப் பெறு
+settings-browser-get-file-tip = நீட்டிப்பைச் சேமித்து, அதை எப்படிச் சேர்ப்பது எனப் பார்
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = கோப்புகளில் வலது கிளிக்
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = மீண்டும் சேர்
 settings-browser-privacy = நீட்டிப்பு, லிங்குகளை நேரடியாக இந்தக் கணினியில் உள்ள ஆப்ஸுக்குக் கொடுக்கும். அது எந்த நெட்வொர்க் போர்ட்டையும் திறக்காது, வேறெங்கும் எதையும் அனுப்பாது.
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = { $browser } நீட்டிப்பு இன்னும் இந்தப் பில்டில் சேர்க்கப்படவில்லை.
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = { $browser }-இல் நீட்டிப்பைச் சேருங்கள்
+ext-steps-title-other = உங்கள் உலாவியில் நீட்டிப்பைச் சேருங்கள்
+ext-steps-open = { $browser }-இல் { $page }-ஐத் திறங்கள்.
+ext-steps-open-other = உங்கள் உலாவியின் நீட்டிப்புகள் பக்கத்தைத் திறங்கள். பெரும்பாலான உலாவிகளில் அது { $page }.
+ext-steps-open-button = பக்கத்தைத் திற
+ext-steps-open-tip = { $browser }-இல் { $page }-ஐத் திற
+ext-steps-developer = டெவெலப்பர் பயன்முறையை இயக்குங்கள்.
+ext-steps-load = தொகுக்கப்படாத நீட்டிப்பை ஏற்று என்பதைத் தேர்ந்தெடுத்து, இந்தக் கோப்புறையைத் தேர்ந்தெடுங்கள்:
+ext-steps-show-folder = கோப்புறையைக் காட்டு
+ext-steps-show-folder-tip = நீட்டிப்பு உள்ள கோப்புறையைத் திற
+ext-steps-done = பிறகு இங்கே திரும்பி வாருங்கள்: நீட்டிப்பு சேர்ந்ததும் { $browser } இணைக்கப்பட்டது எனக் காட்டும்.
+ext-steps-done-other = பிறகு உங்கள் உலாவியில் நீட்டிப்பின் பட்டனைக் கிளிக் செய்யுங்கள்: Rustium Downloader-ஐ அடைந்ததும் அது இணைக்கப்பட்டது எனக் காட்டும்.
+ext-steps-github = இதே நீட்டிப்பு GitHub-இல் ஒவ்வொரு வெளியீட்டுடனும், அதன் SHA-256 சரிபார்ப்புடன் வருகிறது.
+ext-steps-github-button = வெளியீட்டுப் பக்கம்
+ext-steps-github-tip = GitHub-இல் வெளியீட்டுப் பக்கத்தைத் திற
+# { $error } is the computer's own reason, in English.
+ext-save-failed = நீட்டிப்பைச் சேமிக்க முடியவில்லை: { $error }
+ext-open-failed = { $browser }-ஐத் திறக்க முடியவில்லை: { $error }
 
 ## Settings > Torrents
 
@@ -1065,9 +1105,9 @@ help-dashboard-step-1 = பக்கப்பட்டியின் மேல�
 help-dashboard-step-2 = மொத்த முன்னேற்றம், கடந்த சில நிமிடங்களின் வேகம், நாள் வாரியாக அல்லது மணிநேர வாரியாக நீங்கள் பதிவிறக்கியவை ஆகியவற்றைப் பாருங்கள்.
 help-extension-title = உலாவி நீட்டிப்பு
 help-extension-line = உங்கள் உலாவியில் எந்த லிங்கையும் வலது கிளிக் செய்யுங்கள்
-help-extension-step-1 = உங்கள் உலாவியின் நீட்டிப்பு ஸ்டோரிலிருந்து Rustium Downloader-ஐச் சேருங்கள்.
+help-extension-step-1 = அமைப்புகள் > உலாவி என்பதில், உங்கள் உலாவிக்கு அருகில் உள்ள இணை என்பதை அழுத்துங்கள்.
 help-extension-step-2 = ஒரு லிங்க், படம் அல்லது வீடியோவை வலது கிளிக் செய்து, Rustium Downloader மூலம் பதிவிறக்கு என்பதைத் தேர்ந்தெடுங்கள்.
-help-extension-step-3 = ஓர் உலாவி இணைவது நின்றுவிட்டால், அமைப்புகள் > உலாவி என்பதில் சரிசெய் என்பதை அழுத்துங்கள்.
+help-extension-step-3 = ஓர் உலாவி வேலை செய்வது நின்றுவிட்டால், அங்கே மீண்டும் நிறுவு என்பதை அழுத்துங்கள்.
 help-video-title = தளங்களிலிருந்து வீடியோக்கள்
 help-video-line = YouTube, Instagram, Facebook, TikTok, X
 help-video-step-1 = பக்கத்தின் லிங்கை நகலெடுத்து Rustium-இல் ஒட்டுங்கள்.
