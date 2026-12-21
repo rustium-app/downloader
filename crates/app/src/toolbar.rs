@@ -1,11 +1,11 @@
 //! The title bar: the app's mark and name on the left; on the right Add link,
 //! the one filled button, then a row of flat buttons, each an icon with its
 //! word beside it: Pause all and Resume all, then Just ask, Search, Stream,
-//! Help, Theme and Settings. The buttons sit straight on the bar and only
-//! light up under the pointer, like a native toolbar. When the window is too
-//! narrow for every word, the words give way one by one, the least needed
-//! first, and those buttons show their icon alone (the tooltip still names
-//! them).
+//! Help and Theme (Settings is at the foot of the sidebar). The buttons sit
+//! straight on the bar and only light up under the pointer, like a native
+//! toolbar. When the window is too narrow for every word, the words give way
+//! one by one, the least needed first, and those buttons show their icon
+//! alone (the tooltip still names them).
 //!
 //! Everything but the buttons moves the window: the mark, the name, the
 //! strip above and below the buttons and every gap between them. Each button
@@ -133,7 +133,6 @@ pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
 enum Slot {
     Help,
     Theme,
-    Settings,
     Stream,
     Search,
     Ask,
@@ -142,8 +141,8 @@ enum Slot {
     Add,
 }
 
-const GIVE_WAY: [Slot; 9] =
-    [Slot::Help, Slot::Theme, Slot::Settings, Slot::Stream, Slot::Search, Slot::Ask, Slot::Resume, Slot::Pause, Slot::Add];
+const GIVE_WAY: [Slot; 8] =
+    [Slot::Help, Slot::Theme, Slot::Stream, Slot::Search, Slot::Ask, Slot::Resume, Slot::Pause, Slot::Add];
 
 impl Slot {
     /// The button's word, from the catalog: the shortcut's own name where it
@@ -157,7 +156,6 @@ impl Slot {
             Slot::Stream => t!("toolbar-stream"),
             Slot::Help => t!("toolbar-help"),
             Slot::Theme => t!("toolbar-theme"),
-            Slot::Settings => shortcuts::get(Id::Settings).text(),
             Slot::Add => shortcuts::get(Id::AddLink).text(),
         }
         .into()
@@ -175,7 +173,7 @@ impl Slot {
 }
 
 /// Which buttons show their word in this frame.
-struct Words([Option<SharedString>; 9]);
+struct Words([Option<SharedString>; 8]);
 
 impl Words {
     /// Every word that fits between the app's name and the caption buttons,
@@ -184,8 +182,8 @@ impl Words {
     /// While the search field is open it takes its full width, and words
     /// make room for it.
     fn fit(search_open: bool, window: &Window, cx: &App) -> Self {
-        let mut words: [Option<SharedString>; 9] = Default::default();
-        let mut widths = [0f32; 9];
+        let mut words: [Option<SharedString>; 8] = Default::default();
+        let mut widths = [0f32; 8];
         for slot in GIVE_WAY {
             let word = slot.word();
             widths[slot as usize] = measure(&word, WORD, FontWeight::MEDIUM, cx.theme().font_family.clone(), window);
@@ -198,7 +196,7 @@ impl Words {
         // Linux keeps the title bar's own buttons, about three of 36 px.
         let caption = premium::caption_width() + if cfg!(target_os = "linux") { 108. } else { 0. };
         let room = f32::from(window.viewport_size().width) - start - name - DRAG_ROOM - END_ROOM - caption;
-        let needed = |words: &[Option<SharedString>; 9]| {
+        let needed = |words: &[Option<SharedString>; 8]| {
             let buttons: f32 = GIVE_WAY
                 .iter()
                 .map(|&slot| {
@@ -213,7 +211,7 @@ impl Words {
                 })
                 .sum();
             // Spaces between the buttons, and the line between the groups.
-            buttons + SPACING * 7. + KEY_ROOM + 1. + HAIR_ROOM * 2.
+            buttons + SPACING * 6. + KEY_ROOM + 1. + HAIR_ROOM * 2.
         };
         for slot in GIVE_WAY {
             if needed(&words) <= room {
@@ -270,7 +268,7 @@ fn transfer(words: &Words, marks: &tour::Targets, cx: &mut Context<RustiumApp>) 
         ))
 }
 
-/// Just ask, Search, Stream, Help, Theme and Settings.
+/// Just ask, Search, Stream, Help and Theme.
 fn tools(app: &RustiumApp, window: &Window, words: &Words, marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
     let dark = cx.theme().is_dark();
     h_flex()
@@ -294,11 +292,6 @@ fn tools(app: &RustiumApp, window: &Window, words: &Words, marks: &tour::Targets
             button("theme", glyph(if dark { Glyph::Today } else { Glyph::Moon }, cx), words.get(Slot::Theme), Fill::Plain, cx)
                 .tooltip(shortcuts::labelled(if dark { t!("toolbar-light-appearance") } else { t!("toolbar-dark-appearance") }, Id::Theme))
                 .on_click(|_, _, cx| theme::toggle(cx)),
-        )
-        // The sliders open Settings.
-        .child(
-            tip(button("settings", glyph(Glyph::Control, cx), words.get(Slot::Settings), Fill::Plain, cx), Id::Settings)
-                .on_click(cx.listener(|this, _, window, cx| crate::settings::open(this, None, window, cx))),
         )
 }
 
