@@ -1,10 +1,11 @@
-//! The title bar: the app's mark and name, then Add link, the one filled
-//! button; on the right a row of flat buttons, each an icon with its word
-//! beside it: Pause all and Resume all, then Just ask, Search, Stream, Help,
-//! Theme and Settings. The buttons sit straight on the bar and only light up
-//! under the pointer, like a native toolbar. When the window is too narrow
-//! for every word, the words give way one by one, the least needed first,
-//! and those buttons show their icon alone (the tooltip still names them).
+//! The title bar: the app's mark and name on the left; on the right Add link,
+//! the one filled button, then a row of flat buttons, each an icon with its
+//! word beside it: Pause all and Resume all, then Just ask, Search, Stream,
+//! Help, Theme and Settings. The buttons sit straight on the bar and only
+//! light up under the pointer, like a native toolbar. When the window is too
+//! narrow for every word, the words give way one by one, the least needed
+//! first, and those buttons show their icon alone (the tooltip still names
+//! them).
 //!
 //! Everything but the buttons moves the window: the mark, the name, the
 //! strip above and below the buttons and every gap between them. Each button
@@ -54,12 +55,12 @@ const SPACING: f32 = 4.;
 const WORD: f32 = 12.5;
 /// Room on each side of the line between the two groups.
 const HAIR_ROOM: f32 = 5.;
-/// Room between the name and Add link.
-const ADD_ROOM: f32 = 14.;
+/// Extra room after Add link, before Pause all.
+const KEY_ROOM: f32 = 4.;
 /// Width of the search field while it is open.
 const SEARCH_WIDTH: f32 = 168.;
-/// Room always left free between Add link and the buttons on the right, a
-/// clear place to take hold of the window.
+/// Room always left free between the name and the buttons, a clear place to
+/// take hold of the window.
 const DRAG_ROOM: f32 = 40.;
 /// Room before the caption buttons (or the window's edge on macOS).
 const END_ROOM: f32 = 12.;
@@ -104,10 +105,7 @@ pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
                         .min_w_0()
                         .gap_2()
                         .child(icons::app_mark(MARK, window))
-                        .child(icons::title(WORDMARK, cx))
-                        .child(
-                            tour::mark(div().flex_shrink_0().ml(px(ADD_ROOM - 8.)).child(key_button(words.get(Slot::Add), cx)), Target::AddLink, &marks),
-                        ),
+                        .child(icons::title(WORDMARK, cx)),
                 )
                 .child(
                     h_flex()
@@ -195,7 +193,7 @@ impl Words {
         }
         let (size, gap) = icons::title_metrics(WORDMARK);
         let downloader = measure(&SharedString::from("Downloader"), size, FontWeight::BOLD, palette::FIGURES_FONT.into(), window);
-        let name = MARK + 8. + 1130. / 280. * WORDMARK + gap + downloader + ADD_ROOM;
+        let name = MARK + 8. + 1130. / 280. * WORDMARK + gap + downloader;
         let start = if cfg!(target_os = "macos") { 80. } else { 14. };
         // Linux keeps the title bar's own buttons, about three of 36 px.
         let caption = premium::caption_width() + if cfg!(target_os = "linux") { 108. } else { 0. };
@@ -214,8 +212,8 @@ impl Words {
                     }
                 })
                 .sum();
-            // Spaces between the right-hand buttons, and the line between the groups.
-            buttons + SPACING * 6. + 1. + HAIR_ROOM * 2.
+            // Spaces between the buttons, and the line between the groups.
+            buttons + SPACING * 7. + KEY_ROOM + 1. + HAIR_ROOM * 2.
         };
         for slot in GIVE_WAY {
             if needed(&words) <= room {
@@ -239,7 +237,7 @@ fn measure(text: &SharedString, size: f32, weight: FontWeight, family: SharedStr
     f32::from(window.text_system().shape_line(text.clone(), px(size), &[run], None).width)
 }
 
-/// Pause all and Resume all.
+/// Add link, then Pause all and Resume all.
 fn transfer(words: &Words, marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
     let t = cx.theme();
     let dark = t.is_dark();
@@ -248,6 +246,8 @@ fn transfer(words: &Words, marks: &tour::Targets, cx: &mut Context<RustiumApp>) 
     let deepen = |c: Hsla| if dark { c } else { c.blend(black().opacity(0.3)) };
     let (amber, green) = (deepen(palette::spark_amber()), deepen(palette::download_ramp()[0]));
     h_flex()
+        .gap(px(SPACING))
+        .child(tour::mark(div().flex_shrink_0().mr(px(KEY_ROOM)).child(key_button(words.get(Slot::Add), cx)), Target::AddLink, marks))
         .child(tour::mark(
             h_flex()
                 .gap(px(SPACING))
