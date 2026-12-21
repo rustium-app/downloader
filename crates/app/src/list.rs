@@ -125,14 +125,14 @@ fn empty_state(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEleme
                     )
                     .child(
                         Button::new("empty-add")
-                            .outline()
+                            .ghost()
                             .child(icons::with_label(Glyph::Plus, t!("list-add-link"), cx))
                             .tooltip_with_action(t!("list-add-link"), &crate::app::NewDownload, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(|this, _, window, cx| add_dialog::open(this, window, cx))),
                     )
                     .child(
                         Button::new("empty-torrent")
-                            .outline()
+                            .ghost()
                             .child(icons::with_label(Glyph::Magnet, t!("list-open-torrent"), cx))
                             .tooltip_with_action(t!("list-open-torrent-tip"), &crate::app::OpenTorrent, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(|_, _, window, cx| crate::open_torrent::pick(window, cx))),

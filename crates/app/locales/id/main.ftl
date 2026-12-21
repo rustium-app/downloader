@@ -230,6 +230,9 @@ toolbar-dark-appearance = Tampilan gelap
 toolbar-tv-stop-choosing = Berhenti memilih yang akan di-streaming
 toolbar-tv-sharing = Sedang streaming di Wi-Fi Anda. Klik untuk melihat alamatnya
 toolbar-tv-choose = Pilih yang akan ditonton di TV atau ponsel
+toolbar-stream = Streaming
+toolbar-help = Bantuan
+toolbar-theme = Tema
 
 ## Sidebar.
 

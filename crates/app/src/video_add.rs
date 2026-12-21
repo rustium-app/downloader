@@ -442,7 +442,7 @@ impl Render for VideoForm {
                 .child(
                     h_flex().gap_2().child(
                         Button::new("look-for-video")
-                            .outline()
+                            .ghost()
                             .small()
                             .child(icons::with_label(Glyph::Videos, t!("video-look-for"), cx))
                             .tooltip(t!("video-look-for-tip"))

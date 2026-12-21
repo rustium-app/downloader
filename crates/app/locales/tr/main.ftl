@@ -230,6 +230,9 @@ toolbar-dark-appearance = Koyu görünüm
 toolbar-tv-stop-choosing = Yayınlanacakları seçmeyi bırak
 toolbar-tv-sharing = Wi-Fi ağınızda yayında. Adres için tıklayın
 toolbar-tv-choose = TV'de veya telefonda ne izleneceğini seç
+toolbar-stream = Yayın
+toolbar-help = Yardım
+toolbar-theme = Tema
 
 ## Sidebar.
 

@@ -1,6 +1,6 @@
 //! Materials and effects that give Rustium its depth, kept in one place:
 //! the Windows 11 glass behind the window, the raised content layer, the
-//! title bar's glass pills and caption buttons and the downloading tile.
+//! title bar's caption buttons and the downloading tile.
 //! Motion is slow and linear, never bouncy.
 
 use std::sync::{Arc, OnceLock};
@@ -123,27 +123,6 @@ pub fn tabular() -> FontFeatures {
     FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
 }
 
-/// The liquid-glass material of the title bar's pills: a see-through fill
-/// that lets the window's glass show through, a hairline edge, a one-pixel
-/// highlight along the top as if lit from above, and a soft shadow below.
-/// In the dark theme the glass is smoked near-black, so the edge light reads.
-pub fn glass_pill(el: Div, cx: &App) -> Div {
-    let dark = cx.theme().is_dark();
-    let (top, bottom, edge, highlight, shade) = if dark {
-        let smoke = crate::palette::card();
-        (smoke.blend(white().opacity(0.05)).opacity(0.82), smoke.opacity(0.74), white().opacity(0.09), white().opacity(0.16), black().opacity(0.5))
-    } else {
-        (white().opacity(0.82), white().opacity(0.58), black().opacity(0.075), white().opacity(0.95), black().opacity(0.10))
-    };
-    el.bg(linear_gradient(180., linear_color_stop(top, 0.), linear_color_stop(bottom, 1.)))
-        .border_1()
-        .border_color(edge)
-        .shadow(vec![
-            BoxShadow { color: highlight, offset: point(px(0.), px(1.)), blur_radius: px(0.), spread_radius: px(0.), inset: true },
-            BoxShadow { color: shade, offset: point(px(0.), px(4.)), blur_radius: px(14.), spread_radius: px(-6.), inset: false },
-        ])
-}
-
 /// The window's caption buttons. Windows gets minimise, maximise (or
 /// restore) and close drawn as Windows 11 draws them. Elsewhere nothing is
 /// drawn here: macOS shows its native traffic lights (placed by
@@ -152,9 +131,16 @@ pub fn window_controls(window: &Window, cx: &App) -> AnyElement {
     caption::controls(window, cx)
 }
 
+/// How much of the bar's right end `window_controls` takes.
+pub fn caption_width() -> f32 {
+    caption::ALL
+}
+
 #[cfg(not(windows))]
 mod caption {
     use gpui_kit::*;
+
+    pub const ALL: f32 = 0.;
 
     pub fn controls(_: &Window, _: &App) -> AnyElement {
         Empty.into_any_element()
@@ -170,6 +156,8 @@ mod caption {
 
     /// Width of one caption button, as Windows 11 draws them.
     const WIDTH: f32 = 46.;
+    /// Minimise, maximise and close together.
+    pub const ALL: f32 = WIDTH * 3.;
     /// Size of the system's caption glyphs.
     const GLYPH: f32 = 10.;
     /// The red behind a hovered close button on Windows 11.

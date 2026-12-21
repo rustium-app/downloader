@@ -230,6 +230,9 @@ toolbar-dark-appearance = Apariencia oscura
 toolbar-tv-stop-choosing = Dejar de elegir qué transmitir
 toolbar-tv-sharing = Transmitiendo en tu Wi-Fi. Haz clic para ver la dirección
 toolbar-tv-choose = Elegir qué ver en una TV o un teléfono
+toolbar-stream = Transmitir
+toolbar-help = Ayuda
+toolbar-theme = Tema
 
 ## Sidebar.
 

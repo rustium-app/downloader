@@ -110,9 +110,13 @@ pub fn sized(glyph: Glyph, size: f32, cx: &App) -> Img {
     img(glyph.image(!cx.theme().is_dark())).size(px(size)).flex_shrink_0()
 }
 
-/// A small square button showing only the icon (ghost style).
+/// A small square button showing only the icon (ghost style). The icon is
+/// a child, not the button's own one-colour icon, so the button lays it out
+/// as words and gives it side padding; the button clips what does not fit,
+/// so that padding is taken off here, or a 26 px button left a 16 px icon
+/// only 10 px and cut its sides.
 pub fn icon_button(id: impl Into<ElementId>, glyph: Glyph, cx: &App) -> Button {
-    Button::new(id).ghost().small().w(px(26.)).h(px(26.)).child(sized(glyph, 16., cx))
+    Button::new(id).ghost().small().w(px(26.)).h(px(26.)).p_0().child(sized(glyph, 16., cx))
 }
 
 /// What goes inside a button that shows an icon and words.
@@ -166,4 +170,32 @@ pub fn wordmark(height: f32, cx: &App) -> Div {
                 .text_color(cx.theme().foreground),
         )
         .child(div().absolute().left(px(650. * unit)).top(px(20. * unit)).size(px(40. * unit)).bg(pink))
+}
+
+/// The Downloader's own mark: the block R from gold to burgundy with a rose
+/// foot, on its dark tile, `size` px across (24 in the title bar). The
+/// pictures are copies of the brand kit's
+/// icons/rustium-downloader/icon-<size>.png, one drawn for each common
+/// Windows scale (100% 24, 125% 30, 150% 36, 200% 48, 250% 60, 300% 72), so
+/// the mark takes the one nearest this screen's and is never stretched far.
+pub fn app_mark(size: f32, window: &Window) -> impl IntoElement {
+    const SIZES: [(u32, &[u8]); 6] = [
+        (24, include_bytes!("../assets/brand/downloader/icon-24.png")),
+        (30, include_bytes!("../assets/brand/downloader/icon-30.png")),
+        (36, include_bytes!("../assets/brand/downloader/icon-36.png")),
+        (48, include_bytes!("../assets/brand/downloader/icon-48.png")),
+        (60, include_bytes!("../assets/brand/downloader/icon-60.png")),
+        (72, include_bytes!("../assets/brand/downloader/icon-72.png")),
+    ];
+    static MARKS: OnceLock<Vec<Arc<Image>>> = OnceLock::new();
+    let marks = MARKS.get_or_init(|| {
+        SIZES.iter().map(|(_, bytes)| Arc::new(Image::from_bytes(ImageFormat::Png, bytes.to_vec()))).collect()
+    });
+    let pixels = size * window.scale_factor();
+    let nearest = SIZES
+        .iter()
+        .enumerate()
+        .min_by(|a, b| (a.1.0 as f32 - pixels).abs().total_cmp(&(b.1.0 as f32 - pixels).abs()))
+        .map_or(0, |(i, _)| i);
+    img(marks[nearest].clone()).size(px(size)).flex_shrink_0()
 }

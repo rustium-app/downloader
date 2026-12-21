@@ -230,6 +230,9 @@ toolbar-dark-appearance = నలుపు రూపం
 toolbar-tv-stop-choosing = స్ట్రీమ్ చేసేవి ఎంచుకోవడం ఆపు
 toolbar-tv-sharing = మీ Wi-Fiలో స్ట్రీమ్ అవుతోంది. చిరునామా కోసం క్లిక్ చేయండి
 toolbar-tv-choose = టీవీలో లేదా ఫోన్‌లో ఏం చూడాలో ఎంచుకోండి
+toolbar-stream = స్ట్రీమ్
+toolbar-help = సహాయం
+toolbar-theme = థీమ్
 
 ## Sidebar.
 

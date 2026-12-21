@@ -190,6 +190,9 @@ toolbar-dark-appearance = Giao diện tối
 toolbar-tv-stop-choosing = Thôi chọn nội dung để phát
 toolbar-tv-sharing = Đang phát trên Wi-Fi của bạn. Bấm để xem địa chỉ
 toolbar-tv-choose = Chọn nội dung để xem trên TV hoặc điện thoại
+toolbar-stream = Phát
+toolbar-help = Trợ giúp
+toolbar-theme = Giao diện
 
 ## Sidebar.
 

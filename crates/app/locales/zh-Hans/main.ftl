@@ -230,6 +230,9 @@ toolbar-dark-appearance = 深色外观
 toolbar-tv-stop-choosing = 停止选择投屏内容
 toolbar-tv-sharing = 正在你的 Wi-Fi 上共享。点击查看地址
 toolbar-tv-choose = 选择要在电视或手机上观看的内容
+toolbar-stream = 投屏
+toolbar-help = 帮助
+toolbar-theme = 主题
 
 ## Sidebar.
 

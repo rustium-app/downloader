@@ -230,6 +230,9 @@ toolbar-dark-appearance = இருண்ட தோற்றம்
 toolbar-tv-stop-choosing = தேர்ந்தெடுப்பதை நிறுத்து
 toolbar-tv-sharing = உங்கள் வைஃபையில் ஸ்ட்ரீம் ஆகிறது. முகவரிக்குக் கிளிக் செய்யுங்கள்
 toolbar-tv-choose = டிவி அல்லது ஃபோனில் பார்க்க வேண்டியதைத் தேர்ந்தெடு
+toolbar-stream = ஸ்ட்ரீம்
+toolbar-help = உதவி
+toolbar-theme = தோற்றம்
 
 ## Sidebar.
 
