@@ -16,6 +16,8 @@ qrcode = { version = "0.14", default-features = false }
 raw-window-handle = "0.6"
 # Browser extension helper, one copy at a time, Explorer and Finder entries.
 rustium-handoff = { path = "../handoff" }
+# Send links from a phone on the same Wi-Fi ("Your phone").
+rustium-phone-link = { path = "../phonelink" }
 rustium-cast = { path = "../cast" }
 rustium-engine = { path = "../engine" }
 
@@ -33,4 +35,6 @@ windows-sys = { version = "0.61", features = [
     "Win32_System_Com",
     "Win32_System_Registry",
     "Win32_UI_Shell",
+    # Test switch RUSTIUM_OFFSCREEN: moving the window off screen.
+    "Win32_UI_WindowsAndMessaging",
 ] }

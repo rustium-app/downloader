@@ -103,7 +103,7 @@ pub fn layer(el: Div, cx: &App) -> Div {
     if !glass() {
         return el.bg(t.background);
     }
-    let fill = t.background.opacity(if dark { 0.9 } else { 0.9 });
+    let fill = t.background.opacity(0.9);
     let edge = if dark { white().opacity(0.07) } else { black().opacity(0.08) };
     el.bg(fill)
         .rounded_tl(px(12.))

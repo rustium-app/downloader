@@ -20,6 +20,8 @@ mod open_torrent;
 // palette.rs imports from `gpui`; GPUI comes to this app through gpui-kit.
 extern crate gpui_kit as gpui;
 mod palette;
+// [integrations] Your phone: pair a phone so it can send links here.
+mod phone;
 mod premium;
 mod remove_dialog;
 mod row;
@@ -132,10 +134,11 @@ fn main() {
             .detach();
 
             let options = WindowOptions {
-                // [integrations] RUSTIUM_OFFSCREEN=1 (tests) opens it off screen, unfocused.
-                window_bounds: integrations::offscreen_bounds()
-                    .or_else(|| Some(WindowBounds::centered(None, size(px(1080.), px(700.)), cx))),
+                window_bounds: Some(WindowBounds::centered(None, size(px(1080.), px(700.)), cx)),
+                // [integrations] RUSTIUM_OFFSCREEN=1 (tests): opens hidden and unfocused,
+                // then integrations::attach moves it off screen before showing it.
                 focus: !integrations::offscreen(),
+                show: !integrations::open_hidden(),
                 window_min_size: Some(size(px(760.), px(480.))),
                 // Windows 11 glass behind the title bar and sidebar; opaque
                 // elsewhere (macOS included).

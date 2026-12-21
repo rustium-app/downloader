@@ -166,6 +166,7 @@ fn tools_pill(app: &RustiumApp, window: &Window, marks: &tour::Targets, cx: &mut
     pill(cx)
         .child(tour::mark(div().child(search(app, window, cx)), Target::Search, marks))
         .child(tour::mark(div().child(tv_tile(app, cx)), Target::Tv, marks))
+        .child(phone_tile(cx)) // [integrations]
         .child(tour::mark(
             div().child(
                 tip(tile("help", Glyph::Help, Fill::Plain, cx), "Take the tour", None)
@@ -340,6 +341,13 @@ fn app_mark(window: &Window) -> impl IntoElement {
         .min_by(|a, b| (a.1.0 as f32 - pixels).abs().total_cmp(&(b.1.0 as f32 - pixels).abs()))
         .map_or(0, |(i, _)| i);
     img(marks[nearest].clone()).size(px(MARK)).flex_shrink_0()
+}
+
+/// [integrations] The Phone tile: opens the Phone menu (pair a phone, the
+/// paired phones). It stays lit while the menu is open.
+fn phone_tile(cx: &App) -> impl IntoElement {
+    let fill = if crate::phone::menu_open() { Fill::Lit(palette::lavender()) } else { Fill::Plain };
+    crate::phone::button(tip(tile("phone", Glyph::Phone, fill, cx), "Your phone", Some(Box::new(crate::phone::OpenPhone))))
 }
 
 /// The TV tile: shares finished media on the home network. It stays lit

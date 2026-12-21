@@ -380,6 +380,9 @@ mod tests {
         let a = Endpoint::for_data_dir(Path::new("C:/Users/x/AppData/Roaming/Rustium/Downloader"));
         let b = Endpoint::for_data_dir(Path::new("D:/builds/testdata"));
         assert_ne!(a, b);
+        // Windows folders ignore case, so the pipe does too; Mac and Linux keep it.
+        #[cfg(windows)]
         assert_eq!(a, Endpoint::for_data_dir(Path::new("c:/users/X/appdata/roaming/rustium/downloader")));
+        assert_eq!(a, Endpoint::for_data_dir(Path::new("C:/Users/x/AppData/Roaming/Rustium/Downloader")));
     }
 }

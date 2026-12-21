@@ -111,6 +111,7 @@ fn swell(x: f32, phase: f32, level: f32) -> f32 {
 }
 
 /// The liquid's outline: its surface from left to right, then back along the glass.
+#[allow(clippy::type_complexity)]
 fn outline(level: f32, phase: f32) -> (Vec<(f32, f32)>, Vec<(f32, f32)>) {
     let wall = |x: f32| (1.0 - x * x).max(0.0).sqrt();
     let height = |x: f32| 1.0 - 2.0 * level + swell(x, phase, level);

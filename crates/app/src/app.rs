@@ -22,12 +22,14 @@ pub const CONTEXT: &str = "RustiumDownloader";
 /// The app's shortcuts as (Mac, Windows and Linux) pairs: ⌘ on a Mac, Ctrl elsewhere.
 /// Spelled out per system because `KeyBinding::new` cannot resolve "secondary-" and
 /// panics on it at start-up.
-pub const SHORTCUTS: [(&str, &str); 5] = [
+pub const SHORTCUTS: [(&str, &str); 6] = [
     ("cmd-v", "ctrl-v"),
     ("cmd-n", "ctrl-n"),
     ("cmd-o", "ctrl-o"),
     ("cmd-shift-l", "ctrl-shift-l"),
     ("cmd-f", "ctrl-f"),
+    // [integrations] Your phone.
+    ("cmd-shift-m", "ctrl-shift-m"),
 ];
 
 fn shortcut(ix: usize) -> &'static str {
@@ -42,6 +44,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new(shortcut(2), OpenTorrent, Some(CONTEXT)),
         KeyBinding::new(shortcut(3), ToggleTheme, Some(CONTEXT)),
         KeyBinding::new(shortcut(4), FocusSearch, Some(CONTEXT)),
+        KeyBinding::new(shortcut(5), crate::phone::OpenPhone, Some(CONTEXT)), // [integrations]
     ]);
 }
 

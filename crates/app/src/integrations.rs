@@ -117,26 +117,51 @@ fn installer_step(data_dir: &Path, register: bool) -> i32 {
     }
 }
 
+/// The app's data folder (the test folder in test copies).
+pub fn data_dir() -> Option<PathBuf> {
+    DATA_DIR.get().cloned()
+}
+
 /// Mac: Finder's Open With, .torrent files and magnet links arrive as URLs.
 pub fn on_open_urls(application: &Application) {
     application.on_open_urls(|urls| push(protocol::requests_from(&urls)));
 }
 
-/// Test switch: `RUSTIUM_OFFSCREEN=1` opens the window off screen and never
-/// brings it forward, so tests never cover the user's screen.
+/// Test switch: `RUSTIUM_OFFSCREEN=1` keeps the window off the screen and
+/// never brings it forward, so tests never cover the user's screen.
 pub fn offscreen() -> bool {
     std::env::var_os("RUSTIUM_OFFSCREEN").is_some()
 }
 
-pub fn offscreen_bounds() -> Option<WindowBounds> {
-    offscreen().then(|| {
-        WindowBounds::Windowed(Bounds { origin: point(px(-4000.), px(80.)), size: size(px(1080.), px(700.)) })
-    })
+/// With the test switch on Windows the window opens hidden: GPUI moves a
+/// window placed off every display back onto the screen, so `attach` moves
+/// it off screen itself and only then shows it, without focus.
+pub fn open_hidden() -> bool {
+    cfg!(windows) && offscreen()
+}
+
+#[cfg(windows)]
+fn park_offscreen(window: &Window) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos, ShowWindow,
+    };
+    let Ok(handle) = HasWindowHandle::window_handle(window) else { return };
+    let RawWindowHandle::Win32(win32) = handle.as_raw() else { return };
+    let hwnd = win32.hwnd.get() as _;
+    unsafe {
+        SetWindowPos(hwnd, std::ptr::null_mut(), -4000, 80, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+    }
 }
 
 /// Starts listening, sets browsers and Explorer up in the background, and
 /// handles requests as they arrive.
 pub fn attach(view: &Entity<RustiumApp>, handoff: Handoff, window: &mut Window, cx: &mut App) {
+    #[cfg(windows)]
+    if open_hidden() {
+        park_offscreen(window);
+    }
     push(handoff.pending);
     if let Some(listener) = handoff.listener {
         listener.serve(|request| {
@@ -159,6 +184,7 @@ pub fn attach(view: &Entity<RustiumApp>, handoff: Handoff, window: &mut Window, 
             });
         }
     }
+    crate::phone::attach(view, window, cx);
     view.update(cx, |_, cx| {
         cx.spawn_in(window, async move |this, cx| loop {
             cx.background_executor().timer(Duration::from_millis(150)).await;
@@ -408,4 +434,21 @@ fn shell_row(cx: &mut App) -> AnyElement {
 /// "Open browser settings").
 pub fn open_browsers(window: &mut Window, cx: &mut App) {
     window.open_dialog(cx, |dialog, window, cx| dialog.title("Browsers").w(px(560.)).child(browsers_section(window, cx)));
+    // Redraw now and then while it shows, so a browser that connects (or a
+    // finished Repair) shows up without reopening it.
+    window
+        .spawn(cx, async move |cx| loop {
+            cx.background_executor().timer(Duration::from_secs(2)).await;
+            let open = cx.update(|window, cx| {
+                let open = window.has_active_dialog(cx);
+                if open {
+                    window.refresh();
+                }
+                open
+            });
+            if !matches!(open, Ok(true)) {
+                break;
+            }
+        })
+        .detach();
 }
