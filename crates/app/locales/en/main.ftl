@@ -229,11 +229,8 @@ toolbar-dark-appearance = Dark appearance
 toolbar-tv-stop-choosing = Stop choosing what to stream
 toolbar-tv-sharing = Sharing on your Wi-Fi. Click for the address
 toolbar-tv-choose = Choose what to watch on a TV or phone
-# Words beside the title bar buttons that have no shortcut name of their own:
-# the TV button, the ? button (it starts the tour) and the light or dark button.
+# Word beside the title bar's TV button, which has no shortcut name of its own.
 toolbar-stream = Stream
-toolbar-help = Help
-toolbar-theme = Theme
 
 ## Sidebar.
 

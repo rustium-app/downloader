@@ -231,8 +231,6 @@ toolbar-tv-stop-choosing = स्ट्रीम के लिए चुनन�
 toolbar-tv-sharing = आपके वाई-फ़ाई पर स्ट्रीमिंग चालू है। पता देखने के लिए क्लिक करें
 toolbar-tv-choose = चुनें कि टीवी या फ़ोन पर क्या देखना है
 toolbar-stream = स्ट्रीम
-toolbar-help = मदद
-toolbar-theme = थीम
 
 ## Sidebar.
 

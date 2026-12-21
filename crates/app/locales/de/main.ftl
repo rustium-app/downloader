@@ -231,8 +231,6 @@ toolbar-tv-stop-choosing = Auswahl zum Streamen beenden
 toolbar-tv-sharing = Freigabe in deinem WLAN aktiv. Klicke für die Adresse
 toolbar-tv-choose = Auswählen, was du auf Fernseher oder Handy ansiehst
 toolbar-stream = Streamen
-toolbar-help = Hilfe
-toolbar-theme = Design
 
 ## Sidebar.
 

@@ -231,8 +231,6 @@ toolbar-tv-stop-choosing = Отменить выбор для трансляци
 toolbar-tv-sharing = Доступно в вашей сети Wi-Fi. Нажмите, чтобы увидеть адрес
 toolbar-tv-choose = Выбрать, что смотреть на телевизоре или телефоне
 toolbar-stream = Трансляция
-toolbar-help = Справка
-toolbar-theme = Тема
 
 ## Sidebar.
 

@@ -231,8 +231,6 @@ toolbar-tv-stop-choosing = ストリーミングするものの選択を終了
 toolbar-tv-sharing = Wi-Fi で共有中。クリックしてアドレスを表示
 toolbar-tv-choose = テレビやスマートフォンで見るものを選択
 toolbar-stream = ストリーミング
-toolbar-help = ヘルプ
-toolbar-theme = テーマ
 
 ## Sidebar.
 

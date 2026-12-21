@@ -231,8 +231,6 @@ toolbar-tv-stop-choosing = স্ট্রিম করার জন্য ব�
 toolbar-tv-sharing = আপনার ওয়াই-ফাইয়ে স্ট্রিম হচ্ছে। ঠিকানার জন্য ক্লিক করুন
 toolbar-tv-choose = টিভি বা ফোনে কী দেখবেন বেছে নিন
 toolbar-stream = স্ট্রিম
-toolbar-help = সাহায্য
-toolbar-theme = থিম
 
 ## Sidebar.
 

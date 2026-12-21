@@ -230,8 +230,6 @@ toolbar-tv-stop-choosing = Arrêter de choisir les fichiers à diffuser
 toolbar-tv-sharing = Diffusion sur votre Wi-Fi. Cliquez pour voir l'adresse
 toolbar-tv-choose = Choisir quoi regarder sur une TV ou un téléphone
 toolbar-stream = Diffuser
-toolbar-help = Aide
-toolbar-theme = Thème
 
 ## Sidebar.
 
