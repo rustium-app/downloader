@@ -946,13 +946,53 @@ settings-browser-card = Her tarayıcıdaki uzantı
 settings-browser-connected = Bağlı
 settings-browser-not-connected = Bağlı değil
 settings-browser-not-installed = Bu bilgisayarda yok
-# Button.
-settings-browser-repair = Onar
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = { $browser } ile Rustium arasındaki bağlantıyı yeniden kur
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = Çalışmıyor
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } artık Rustium Downloader'a ulaşamıyor.
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = Çok yakında
+settings-browser-firefox-note = Firefox yalnızca Mozilla'nın incelediği eklentileri ekler. Bizimki yolda.
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = Bağla
+settings-browser-connect-tip = { $browser } için kurulumu yap ve uzantıyı ekle
+settings-browser-reinstall = Yeniden kur
+settings-browser-reinstall-tip = { $browser } için kurulumu yenile ve uzantıyı yeniden ekle
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Chromium tabanlı başka bir tarayıcı
+settings-browser-other-note = Uzantıyı elle ekleyin. Çoğunda çalışır.
+settings-browser-get-file = Uzantı dosyasını al
+settings-browser-get-file-tip = Uzantıyı kaydet ve nasıl ekleneceğini gör
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = Dosyalarda sağ tık
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = Yeniden ekle
 settings-browser-privacy = Uzantı, linkleri doğrudan bu bilgisayardaki uygulamaya iletir. Hiçbir ağ bağlantı noktası açmaz ve başka hiçbir yere bir şey göndermez.
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = { $browser } uzantısı henüz bu sürümde yok.
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = Uzantıyı { $browser } tarayıcısına ekleyin
+ext-steps-title-other = Uzantıyı tarayıcınıza ekleyin
+ext-steps-open = { $browser } tarayıcısında { $page } adresini açın.
+ext-steps-open-other = Tarayıcınızın uzantılar sayfasını açın. Çoğu tarayıcıda bu sayfa { $page } adresindedir.
+ext-steps-open-button = Sayfayı aç
+ext-steps-open-tip = { $page } adresini { $browser } tarayıcısında aç
+ext-steps-developer = Geliştirici modunu açın.
+ext-steps-load = “Paketlenmemiş öğe yükle” seçeneğine tıklayın, ardından bu klasörü seçin:
+ext-steps-show-folder = Klasörü göster
+ext-steps-show-folder-tip = Uzantının bulunduğu klasörü aç
+ext-steps-done = Ardından buraya dönün: Uzantı eklenince { $browser } için Bağlı görünür.
+ext-steps-done-other = Ardından tarayıcınızda uzantının düğmesine tıklayın: Rustium Downloader'a ulaştığında Bağlı yazar.
+ext-steps-github = Aynı uzantı, SHA-256 kontrolüyle birlikte GitHub'daki her sürümde yer alır.
+ext-steps-github-button = Sürüm sayfası
+ext-steps-github-tip = GitHub'daki sürüm sayfasını aç
+# { $error } is the computer's own reason, in English.
+ext-save-failed = Uzantı kaydedilemedi: { $error }
+ext-open-failed = { $browser } açılamadı: { $error }
 
 ## Settings > Torrents
 
@@ -1062,9 +1102,9 @@ help-dashboard-step-1 = Kenar çubuğunun en üstünden açın (Ctrl+0).
 help-dashboard-step-2 = Genel ilerlemeyi, son dakikalardaki hızı ve günlere veya saatlere göre indirdiklerinizi görün.
 help-extension-title = Tarayıcı uzantısı
 help-extension-line = Tarayıcınızda herhangi bir linke sağ tıklayın
-help-extension-step-1 = Rustium Downloader'ı tarayıcınızın eklenti mağazasından ekleyin.
+help-extension-step-1 = Ayarlar > Tarayıcı bölümünde, tarayıcınızın yanındaki Bağla'ya basın.
 help-extension-step-2 = Bir linke, resme veya videoya sağ tıklayıp “Rustium Downloader ile indir” seçeneğine tıklayın.
-help-extension-step-3 = Bir tarayıcının bağlantısı kesilirse Ayarlar > Tarayıcı bölümünde Onar'a basın.
+help-extension-step-3 = Bir tarayıcı çalışmayı bırakırsa orada Yeniden kur'a basın.
 help-video-title = Sitelerden videolar
 help-video-line = YouTube, Instagram, Facebook, TikTok ve X
 help-video-step-1 = Sayfanın linkini kopyalayıp Rustium'a yapıştırın.

@@ -946,13 +946,53 @@ settings-browser-card = Extensão em cada navegador
 settings-browser-connected = Conectado
 settings-browser-not-connected = Não conectado
 settings-browser-not-installed = Não está neste computador
-# Button.
-settings-browser-repair = Reparar
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = Refazer a conexão entre o { $browser } e o Rustium
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = Não está funcionando
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = O { $browser } não consegue mais falar com o Rustium Downloader.
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = Em breve
+settings-browser-firefox-note = O Firefox só adiciona complementos que a Mozilla verificou. O nosso está a caminho.
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = Conectar
+settings-browser-connect-tip = Configurar o { $browser } e adicionar a extensão
+settings-browser-reinstall = Reinstalar
+settings-browser-reinstall-tip = Configurar o { $browser } de novo e adicionar a extensão de novo
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Outro navegador baseado no Chromium
+settings-browser-other-note = Adicione a extensão manualmente. Funciona na maioria deles.
+settings-browser-get-file = Obter o arquivo da extensão
+settings-browser-get-file-tip = Salvar a extensão e ver como adicioná-la
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = Botão direito em arquivos
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = Adicionar de novo
 settings-browser-privacy = A extensão passa os links direto para o app neste computador. Ela não abre nenhuma porta de rede e não envia nada para nenhum outro lugar.
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = A extensão para o { $browser } ainda não faz parte desta versão.
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = Adicionar a extensão ao { $browser }
+ext-steps-title-other = Adicionar a extensão ao seu navegador
+ext-steps-open = No { $browser }, abra { $page }.
+ext-steps-open-other = Abra a página de extensões do seu navegador. Na maioria dos navegadores, é { $page }.
+ext-steps-open-button = Abrir a página
+ext-steps-open-tip = Abrir { $page } no { $browser }
+ext-steps-developer = Ative o Modo do desenvolvedor.
+ext-steps-load = Escolha Carregar sem compactação e depois selecione esta pasta:
+ext-steps-show-folder = Mostrar a pasta
+ext-steps-show-folder-tip = Abrir a pasta com a extensão
+ext-steps-done = Depois volte aqui: o { $browser } mostra Conectado assim que a extensão estiver instalada.
+ext-steps-done-other = Depois clique no botão da extensão no seu navegador: ele mostra Conectado assim que alcançar o Rustium Downloader.
+ext-steps-github = A mesma extensão vem com cada versão no GitHub, com a soma SHA-256 dela.
+ext-steps-github-button = Página da versão
+ext-steps-github-tip = Abrir a página da versão no GitHub
+# { $error } is the computer's own reason, in English.
+ext-save-failed = Não foi possível salvar a extensão: { $error }
+ext-open-failed = Não foi possível abrir o { $browser }: { $error }
 
 ## Settings > Torrents
 
@@ -1062,9 +1102,9 @@ help-dashboard-step-1 = Abra pelo topo da barra lateral (Ctrl+0).
 help-dashboard-step-2 = Veja o progresso geral, a velocidade nos últimos minutos e o que você baixou por dia ou por hora.
 help-extension-title = A extensão do navegador
 help-extension-line = Clique com o botão direito em qualquer link no navegador
-help-extension-step-1 = Adicione o Rustium Downloader ao seu navegador pela loja de extensões dele.
+help-extension-step-1 = Em Configurações > Navegador, clique em Conectar ao lado do seu navegador.
 help-extension-step-2 = Clique com o botão direito em um link, imagem ou vídeo e escolha Baixar com o Rustium Downloader.
-help-extension-step-3 = Se um navegador parar de se conectar, clique em Reparar em Configurações > Navegador.
+help-extension-step-3 = Se um navegador parar de funcionar, clique em Reinstalar ali.
 help-video-title = Vídeos de sites
 help-video-line = YouTube, Instagram, Facebook, TikTok e X
 help-video-step-1 = Copie o link da página e cole no Rustium.

@@ -2,9 +2,10 @@
 //! peers, DHT, sharing back) and TV and phone (the name and port of home
 //! sharing, and what sharing on Wi-Fi means).
 
-use gpui_kit::component::button::Button;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::Input;
-use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _, h_flex};
+use gpui_kit::component::notification::Notification;
+use gpui_kit::component::{ActiveTheme as _, Sizable as _, WindowExt as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
@@ -16,54 +17,119 @@ use super::{Section, SettingsWindow};
 use crate::icons::{self, Glyph};
 use crate::palette;
 
-pub fn browser(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWindow>) -> AnyElement {
-    let list = browsers::status();
+pub fn browser(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWindow>) -> AnyElement {
+    let rows = browsers::rows();
     let mut browsers_card = card(Some(t!("settings-browser-card")), cx);
-    for (ix, status) in list.iter().enumerate() {
-        let (text, color) = match status.link {
+    for (ix, item) in rows.iter().enumerate() {
+        let browser = item.browser;
+        let muted = cx.theme().muted_foreground;
+        let (text, color) = match item.link {
             Link::Connected => (t!("settings-browser-connected"), palette::done()),
-            Link::NotConnected => (t!("settings-browser-not-connected"), palette::spark_amber()),
-            Link::NotInstalled => (t!("settings-browser-not-installed"), cx.theme().muted_foreground),
+            Link::Connect => (t!("settings-browser-not-connected"), palette::spark_amber()),
+            Link::Reinstall => (t!("settings-browser-broken"), palette::missing()),
+            Link::NotInstalled => (t!("settings-browser-not-installed"), muted),
+            Link::Soon => (t!("settings-browser-soon"), muted),
         };
-        let browser = status.browser;
-        let installed = status.link != Link::NotInstalled;
+        let state = h_flex()
+            .gap(px(6.))
+            .text_size(px(12.))
+            .text_color(muted)
+            .child(div().size(px(6.)).rounded_full().bg(color))
+            .child(text);
+        let action = match item.link {
+            Link::Connect => Some(
+                Button::new(("connect", ix))
+                    .xsmall()
+                    .primary()
+                    .label(t!("settings-browser-connect"))
+                    .tooltip(t!("settings-browser-connect-tip", browser = browser.name()))
+                    .on_click(move |_, window, cx| browsers::connect(browser, window, cx)),
+            ),
+            Link::Reinstall => Some(
+                Button::new(("reinstall", ix))
+                    .xsmall()
+                    .outline()
+                    .label(t!("settings-browser-reinstall"))
+                    .tooltip(t!("settings-browser-reinstall-tip", browser = browser.name()))
+                    .on_click(move |_, window, cx| browsers::connect(browser, window, cx)),
+            ),
+            Link::Connected | Link::NotInstalled | Link::Soon => None,
+        };
         browsers_card = browsers_card.child(row(
             ix == 0,
             h_flex().gap(px(8.)).child(icons::sized(Glyph::Globe, 15., cx)).child(browser.name()),
-            None,
-            h_flex()
-                .gap(px(10.))
-                .child(
-                    h_flex()
-                        .gap(px(6.))
-                        .text_size(px(12.))
-                        .text_color(cx.theme().muted_foreground)
-                        .child(div().size(px(6.)).rounded_full().bg(color))
-                        .child(text),
-                )
-                .child(
-                    Button::new(("repair", ix))
-                        .xsmall()
-                        .outline()
-                        .label(t!("settings-browser-repair"))
-                        .disabled(!installed)
-                        .tooltip(t!("settings-browser-repair-tip", browser = browser.name()))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.repair_note = Some(match browsers::repair(browser) {
-                                Ok(note) | Err(note) => note,
-                            });
-                            cx.notify();
-                        })),
-                ),
+            browsers::detail(item).map(Into::into),
+            h_flex().gap(px(10.)).child(state).children(action),
             cx,
         ));
     }
+    browsers_card = browsers_card.child(row(
+        false,
+        h_flex().gap(px(8.)).child(icons::sized(Glyph::Globe, 15., cx)).child(t!("settings-browser-other")),
+        Some(t!("settings-browser-other-note").into()),
+        Button::new("get-extension-file")
+            .xsmall()
+            .outline()
+            .label(t!("settings-browser-get-file"))
+            .tooltip(t!("settings-browser-get-file-tip"))
+            .on_click(|_, window, cx| browsers::get_file(window, cx)),
+        cx,
+    ));
     v_flex_page()
         .child(heading(Section::Browser.title(), t!("settings-browser-line"), cx))
         .child(browsers_card)
-        .when_some(this.repair_note.clone(), |page, note| page.child(card(None, cx).child(text_row(true, note, cx))))
+        .child(card(Some(t!("settings-browser-files-card")), cx).child(files_row(cx)))
         .child(card(None, cx).child(text_row(true, t!("settings-browser-privacy"), cx)))
         .into_any_element()
+}
+
+/// The right-click entry on video and audio files (Explorer or Finder), and
+/// Add again when it is missing.
+fn files_row(cx: &App) -> Div {
+    let ready = std::env::current_exe().is_ok_and(|exe| rustium_handoff::shell::stream_entry_ready(&exe));
+    let (entry, tip) = if cfg!(target_os = "macos") {
+        (t!("integrations-shell-finder"), t!("integrations-shell-finder-repair-tip"))
+    } else {
+        (t!("integrations-shell-explorer"), t!("integrations-shell-explorer-repair-tip"))
+    };
+    let (text, color) = if ready {
+        (t!("integrations-shell-ready"), palette::done())
+    } else {
+        (t!("integrations-shell-not-added"), palette::spark_amber())
+    };
+    let state = h_flex()
+        .gap(px(6.))
+        .text_size(px(12.))
+        .text_color(cx.theme().muted_foreground)
+        .child(div().size(px(6.)).rounded_full().bg(color))
+        .child(text);
+    let add = (!ready).then(|| {
+        Button::new("add-shell-entry")
+            .xsmall()
+            .primary()
+            .label(t!("settings-browser-add-again"))
+            .tooltip(tip)
+            .on_click(|_, window, cx| {
+                // About a hundred registry writes and a shell refresh: off the window's thread.
+                window
+                    .spawn(cx, async move |cx| {
+                        let done = cx.background_executor().spawn(async { crate::integrations::repair_shell() }).await;
+                        let note = match done {
+                            Ok(()) => Notification::success(t!("integrations-shell-added")).title(t!("integrations-shell-added-title")),
+                            Err(err) => Notification::error(err),
+                        };
+                        let _ = cx.update(|window, cx| window.push_notification(note, cx));
+                    })
+                    .detach();
+            })
+    });
+    row(
+        true,
+        h_flex().gap(px(8.)).child(icons::sized(Glyph::Tv, 15., cx)).child(entry),
+        Some(t!("integrations-shell-how", label = rustium_handoff::shell::STREAM_LABEL).into()),
+        h_flex().gap(px(10.)).child(state).children(add),
+        cx,
+    )
 }
 
 pub fn torrents(_: &mut SettingsWindow, _: &mut Window, cx: &mut Context<SettingsWindow>) -> AnyElement {

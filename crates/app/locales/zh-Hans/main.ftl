@@ -918,13 +918,53 @@ settings-browser-card = 各浏览器中的扩展
 settings-browser-connected = 已连接
 settings-browser-not-connected = 未连接
 settings-browser-not-installed = 此电脑上未安装
-# Button.
-settings-browser-repair = 修复
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = 重新建立 { $browser } 与 Rustium 之间的连接
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = 无法使用
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } 无法再连接到 Rustium Downloader。
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = 即将推出
+settings-browser-firefox-note = Firefox 只能添加经过 Mozilla 审核的附加组件。我们的附加组件正在准备中。
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = 连接
+settings-browser-connect-tip = 设置 { $browser } 并添加扩展
+settings-browser-reinstall = 重新安装
+settings-browser-reinstall-tip = 重新设置 { $browser } 并再次添加扩展
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = 其他基于 Chromium 的浏览器
+settings-browser-other-note = 手动添加扩展。大多数此类浏览器都适用。
+settings-browser-get-file = 获取扩展文件
+settings-browser-get-file-tip = 保存扩展并查看如何添加
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = 文件右键菜单
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = 重新添加
 settings-browser-privacy = 扩展会把链接直接交给此电脑上的应用。它不会打开任何网络端口，也不会向其他任何地方发送数据。
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = 此版本尚未包含 { $browser } 扩展。
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = 将扩展添加到 { $browser }
+ext-steps-title-other = 将扩展添加到你的浏览器
+ext-steps-open = 在 { $browser } 中打开 { $page }。
+ext-steps-open-other = 打开浏览器的扩展页面。在大多数浏览器中，它是 { $page }。
+ext-steps-open-button = 打开页面
+ext-steps-open-tip = 在 { $browser } 中打开 { $page }
+ext-steps-developer = 打开“开发者模式”。
+ext-steps-load = 选择“加载未打包的扩展程序”，然后选择此文件夹：
+ext-steps-show-folder = 显示文件夹
+ext-steps-show-folder-tip = 打开扩展所在的文件夹
+ext-steps-done = 然后回到这里：扩展添加好后，{ $browser } 会显示“已连接”。
+ext-steps-done-other = 然后在浏览器中点击扩展的按钮：连接到 Rustium Downloader 后，它会显示“已连接”。
+ext-steps-github = GitHub 上的每个版本都附带同一扩展及其 SHA-256 校验值。
+ext-steps-github-button = 发布页面
+ext-steps-github-tip = 在 GitHub 上打开发布页面
+# { $error } is the computer's own reason, in English.
+ext-save-failed = 无法保存扩展：{ $error }
+ext-open-failed = 无法打开 { $browser }：{ $error }
 
 ## Settings > Torrents
 
@@ -1033,9 +1073,9 @@ help-dashboard-step-1 = 从侧边栏顶部打开（Ctrl+0）。
 help-dashboard-step-2 = 查看总体进度、最近几分钟的速度，以及按天或按小时统计的下载量。
 help-extension-title = 浏览器扩展
 help-extension-line = 在浏览器中右键单击任意链接
-help-extension-step-1 = 从浏览器的扩展商店将 Rustium Downloader 添加到浏览器。
+help-extension-step-1 = 在“设置 > 浏览器”中，点击你的浏览器旁边的“连接”。
 help-extension-step-2 = 右键单击链接、图片或视频，然后选择“使用 Rustium Downloader 下载”。
-help-extension-step-3 = 如果某个浏览器无法连接，请在“设置 > 浏览器”中点击“修复”。
+help-extension-step-3 = 如果某个浏览器无法正常使用，请在那里点击“重新安装”。
 help-video-title = 来自网站的视频
 help-video-line = YouTube、Instagram、Facebook、TikTok 和 X
 help-video-step-1 = 复制页面链接并粘贴到 Rustium 中。

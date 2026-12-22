@@ -916,13 +916,53 @@ settings-browser-card = Ekstensi di tiap browser
 settings-browser-connected = Terhubung
 settings-browser-not-connected = Tidak terhubung
 settings-browser-not-installed = Tidak ada di komputer ini
-# Button.
-settings-browser-repair = Perbaiki
-# Tooltip of Repair. { $browser } is a browser's name, such as "Google Chrome".
-settings-browser-repair-tip = Atur ulang koneksi antara { $browser } dan Rustium
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = Tidak berfungsi
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } tidak bisa lagi terhubung ke Rustium Downloader.
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = Segera hadir
+settings-browser-firefox-note = Firefox hanya menambahkan add-on yang sudah diperiksa Mozilla. Add-on kami sedang dalam perjalanan.
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = Hubungkan
+settings-browser-connect-tip = Siapkan { $browser } dan tambahkan ekstensi
+settings-browser-reinstall = Pasang ulang
+settings-browser-reinstall-tip = Siapkan ulang { $browser } dan tambahkan ekstensi lagi
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Browser lain berbasis Chromium
+settings-browser-other-note = Tambahkan ekstensi secara manual. Cara ini berfungsi di sebagian besar browser itu.
+settings-browser-get-file = Dapatkan file ekstensi
+settings-browser-get-file-tip = Simpan ekstensi dan lihat cara menambahkannya
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = Klik kanan pada file
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = Tambahkan lagi
 settings-browser-privacy = Ekstensi meneruskan link langsung ke aplikasi di komputer ini. Ekstensi tidak membuka port jaringan dan tidak mengirim apa pun ke tempat lain.
-# What Repair says while the extension is not built in. { $browser } is a browser's name.
-browsers-repair-missing = Ekstensi { $browser } belum termasuk dalam versi ini.
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = Tambahkan ekstensi ke { $browser }
+ext-steps-title-other = Tambahkan ekstensi ke browser Anda
+ext-steps-open = Di { $browser }, buka { $page }.
+ext-steps-open-other = Buka halaman ekstensi browser Anda. Di sebagian besar browser, alamatnya { $page }.
+ext-steps-open-button = Buka halaman
+ext-steps-open-tip = Buka { $page } di { $browser }
+ext-steps-developer = Aktifkan Mode developer.
+ext-steps-load = Klik “Muat yang belum dibuka”, lalu pilih folder ini:
+ext-steps-show-folder = Tampilkan folder
+ext-steps-show-folder-tip = Buka folder berisi ekstensi
+ext-steps-done = Lalu kembali ke sini: { $browser } akan menampilkan Terhubung setelah ekstensinya terpasang.
+ext-steps-done-other = Lalu klik tombol ekstensi di browser Anda: ekstensi akan menampilkan Terhubung setelah tersambung ke Rustium Downloader.
+ext-steps-github = Ekstensi yang sama disertakan di setiap rilis di GitHub, beserta checksum SHA-256-nya.
+ext-steps-github-button = Halaman rilis
+ext-steps-github-tip = Buka halaman rilis di GitHub
+# { $error } is the computer's own reason, in English.
+ext-save-failed = Tidak dapat menyimpan ekstensi: { $error }
+ext-open-failed = Tidak dapat membuka { $browser }: { $error }
 
 ## Settings > Torrents
 
@@ -1031,9 +1071,9 @@ help-dashboard-step-1 = Buka dari bagian atas bilah samping (Ctrl+0).
 help-dashboard-step-2 = Lihat progres keseluruhan, kecepatan beberapa menit terakhir, dan apa yang Anda unduh per hari atau per jam.
 help-extension-title = Ekstensi browser
 help-extension-line = Klik kanan link mana pun di browser Anda
-help-extension-step-1 = Tambahkan Rustium Downloader ke browser Anda dari toko ekstensinya.
+help-extension-step-1 = Di Pengaturan > Browser, tekan Hubungkan di samping browser Anda.
 help-extension-step-2 = Klik kanan link, gambar, atau video, lalu pilih “Unduh dengan Rustium Downloader”.
-help-extension-step-3 = Jika browser berhenti terhubung, tekan Perbaiki di Pengaturan > Browser.
+help-extension-step-3 = Jika browser berhenti berfungsi, tekan Pasang ulang di sana.
 help-video-title = Video dari situs
 help-video-line = YouTube, Instagram, Facebook, TikTok, dan X
 help-video-step-1 = Salin link halamannya dan tempel ke Rustium.

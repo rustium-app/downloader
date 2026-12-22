@@ -697,10 +697,53 @@ settings-browser-card = Tiện ích trong từng trình duyệt
 settings-browser-connected = Đã kết nối
 settings-browser-not-connected = Chưa kết nối
 settings-browser-not-installed = Không có trên máy tính này
-settings-browser-repair = Sửa
-settings-browser-repair-tip = Thiết lập lại kết nối giữa { $browser } và Rustium
+# The extension worked in this browser before and something broke since.
+settings-browser-broken = Không hoạt động
+# Under "Not working". { $browser } is a browser's name.
+settings-browser-broken-note = { $browser } không còn kết nối được với Rustium Downloader.
+# Firefox, until Mozilla has signed the add-on.
+settings-browser-soon = Sắp ra mắt
+settings-browser-firefox-note = Firefox chỉ thêm tiện ích bổ sung đã được Mozilla kiểm tra. Tiện ích của chúng tôi sắp có.
+# Buttons. { $browser } is a browser's name, such as "Google Chrome".
+settings-browser-connect = Kết nối
+settings-browser-connect-tip = Thiết lập { $browser } và thêm tiện ích
+settings-browser-reinstall = Cài đặt lại
+settings-browser-reinstall-tip = Thiết lập lại { $browser } và thêm lại tiện ích
+# The row for browsers that are not listed, such as Arc or Yandex.
+settings-browser-other = Trình duyệt khác dựa trên Chromium
+settings-browser-other-note = Hãy tự thêm tiện ích. Cách này dùng được trên hầu hết các trình duyệt đó.
+settings-browser-get-file = Tải tệp tiện ích
+settings-browser-get-file-tip = Lưu tiện ích và xem cách thêm
+# Card title for the right-click entry on video and audio files.
+settings-browser-files-card = Chuột phải vào tệp
+# Button beside the right-click entry when it is missing.
+settings-browser-add-again = Thêm lại
 settings-browser-privacy = Tiện ích chuyển liên kết thẳng tới ứng dụng trên máy tính này. Tiện ích không mở cổng mạng nào và không gửi gì đi nơi khác.
-browsers-repair-missing = Tiện ích cho { $browser } chưa có trong bản dựng này.
+
+## Adding the extension by hand (Connect before the stores list it, and Get the extension file).
+## "Developer mode" and "Load unpacked" are the words the browsers themselves show: use the
+## browser's own words in your language if it has them. { $page } is an address such as
+## chrome://extensions and stays as it is.
+
+# { $browser } is a browser's name, such as "Microsoft Edge".
+ext-steps-title = Thêm tiện ích vào { $browser }
+ext-steps-title-other = Thêm tiện ích vào trình duyệt của bạn
+ext-steps-open = Trong { $browser }, hãy mở { $page }.
+ext-steps-open-other = Mở trang tiện ích của trình duyệt. Trên hầu hết trình duyệt, đó là { $page }.
+ext-steps-open-button = Mở trang
+ext-steps-open-tip = Mở { $page } trong { $browser }
+ext-steps-developer = Bật Chế độ dành cho nhà phát triển.
+ext-steps-load = Chọn “Tải tiện ích đã giải nén”, rồi chọn thư mục này:
+ext-steps-show-folder = Hiện thư mục
+ext-steps-show-folder-tip = Mở thư mục chứa tiện ích
+ext-steps-done = Sau đó quay lại đây: { $browser } sẽ hiện Đã kết nối khi tiện ích đã được thêm.
+ext-steps-done-other = Sau đó bấm nút của tiện ích trong trình duyệt: tiện ích sẽ báo Đã kết nối khi liên lạc được với Rustium Downloader.
+ext-steps-github = Mỗi bản phát hành trên GitHub đều kèm đúng tiện ích này, cùng mã kiểm tra SHA-256.
+ext-steps-github-button = Trang phát hành
+ext-steps-github-tip = Mở trang phát hành trên GitHub
+# { $error } is the computer's own reason, in English.
+ext-save-failed = Không lưu được tiện ích: { $error }
+ext-open-failed = Không mở được { $browser }: { $error }
 
 ## Settings > Torrents
 
@@ -803,9 +846,9 @@ help-dashboard-step-2 = Xem tiến độ chung, tốc độ trong vài phút qua
 
 help-extension-title = Tiện ích trình duyệt
 help-extension-line = Bấm chuột phải vào liên kết bất kỳ trong trình duyệt
-help-extension-step-1 = Thêm Rustium Downloader vào trình duyệt từ cửa hàng tiện ích của trình duyệt đó.
+help-extension-step-1 = Trong Cài đặt > Trình duyệt, hãy bấm Kết nối bên cạnh trình duyệt của bạn.
 help-extension-step-2 = Bấm chuột phải vào liên kết, hình ảnh hoặc video và chọn “Tải xuống bằng Rustium Downloader”.
-help-extension-step-3 = Nếu một trình duyệt không kết nối được nữa, hãy bấm Sửa trong Cài đặt > Trình duyệt.
+help-extension-step-3 = Nếu một trình duyệt ngừng hoạt động, hãy bấm Cài đặt lại ở đó.
 
 help-video-title = Video từ các trang
 help-video-line = YouTube, Instagram, Facebook, TikTok và X

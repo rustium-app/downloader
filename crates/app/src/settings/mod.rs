@@ -147,8 +147,6 @@ pub struct SettingsWindow {
     /// Help and tour: the help page open, if any.
     pub help_page: Option<usize>,
     pub check: Check,
-    /// The last Repair answer, shown under the browser list.
-    pub repair_note: Option<String>,
     /// About: the third-party list is open.
     pub notices_open: bool,
     material_dark: Option<bool>,
@@ -177,6 +175,7 @@ pub fn open(app: &mut RustiumApp, section: Option<Section>, window: &mut Window,
             return;
         }
     }
+    let hidden = crate::offscreen::on() || crate::integrations::offscreen();
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::centered(None, size(px(920.), px(640.)), cx)),
         window_min_size: Some(size(px(760.), px(520.))),
@@ -186,6 +185,9 @@ pub fn open(app: &mut RustiumApp, section: Option<Section>, window: &mut Window,
             WindowBackgroundAppearance::Opaque
         },
         titlebar: Some(toolbar::titlebar_options()),
+        // Test switches: like the main window, open hidden and unfocused, then off the screen.
+        show: !hidden,
+        focus: !hidden,
         ..TitleBar::window_options()
     };
     let section = section.unwrap_or(Section::General);
@@ -193,6 +195,9 @@ pub fn open(app: &mut RustiumApp, section: Option<Section>, window: &mut Window,
         window.set_window_title(&t!("settings-window-title"));
         let view = cx.new(|cx| SettingsWindow::new(section, main, main_window, window, cx));
         view.read(cx).focus.clone().focus(window, cx);
+        if hidden {
+            crate::offscreen::show(window);
+        }
         view
     });
     cx.spawn(async move |_, cx| {
@@ -299,7 +304,6 @@ impl SettingsWindow {
             share_name,
             help_page: None,
             check: Check::Idle,
-            repair_note: None,
             notices_open: false,
             material_dark: None,
             focus: cx.focus_handle(),
