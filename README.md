@@ -1,5 +1,3 @@
-<!-- Kit notes, invisible on GitHub. Keep the TV lines only after the TV test on a real TV.
-     Keep the two "not signed yet" lines only while the files are unsigned. Add the winget line once winget has accepted it. -->
 <p align="center">
   <img src=".github/assets/hero.png" alt="Rustium Downloader: a film playing on a TV, the dashboard on a laptop" width="800">
 </p>
@@ -21,8 +19,6 @@ For Windows 11 (64-bit) and Mac: [the latest release](https://github.com/rustium
 
 - Windows may say "Windows protected your PC", because this release is not signed yet: choose More info, then Run anyway.
 - On a Mac, open it once from System Settings > Privacy & Security > Open Anyway, because it is not signed through Apple yet.
-
-<!-- After winget accepts it:  `winget install Rustium.Downloader` -->
 
 ## Build it yourself
 

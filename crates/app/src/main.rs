@@ -101,23 +101,6 @@ pub fn data_dir() -> std::path::PathBuf {
         .unwrap_or_else(|| EngineConfig::default().data_dir)
 }
 
-/// Rustium was this app's working name. The first time Rustium Downloader
-/// runs, it moves Rustium's data folder (download list, torrent details,
-/// settings) to its own place, so nothing is lost.
-fn move_old_data(new_dir: &std::path::Path) {
-    let Some(roaming) = new_dir.parent().and_then(|p| p.parent()) else { return };
-    let old = roaming.join("Rustium");
-    if !old.is_dir() || new_dir.exists() {
-        return;
-    }
-    if let Some(parent) = new_dir.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    if let Err(err) = std::fs::rename(&old, new_dir) {
-        eprintln!("rustium-downloader: could not move {} to {}: {err}", old.display(), new_dir.display());
-    }
-}
-
 /// Rustium's own block font ("Rustium Block", `palette::FIGURES_FONT`),
 /// drawn from the logo's R. The files in assets/fonts are unchanged copies
 /// of `rustium-block-*.ttf` from the brand kit's fonts folder, which owns
@@ -148,7 +131,7 @@ fn main() {
     // Test runs keep their own download list and files apart from the real ones.
     if let Some(dir) = std::env::var_os("RUSTIUM_DATA_DIR") {
         config.data_dir = dir.into();
-    } else if let Some(dir) = portable.clone() {
+    } else if let Some(dir) = portable {
         config.data_dir = dir;
     }
     if let Some(dir) = std::env::var_os("RUSTIUM_DOWNLOAD_DIR") {
@@ -160,9 +143,6 @@ fn main() {
         integrations::Early::Exit(code) => std::process::exit(code),
         integrations::Early::Run(handoff) => handoff,
     };
-    if portable.is_none() {
-        move_old_data(&config.data_dir);
-    }
     // Platform branch: an update downloaded last time installs now, before any window opens;
     // the installer (or the new copy) then starts the app again.
     if rustium_engine::update::apply_pending(&config.data_dir, env!("CARGO_PKG_VERSION")) {

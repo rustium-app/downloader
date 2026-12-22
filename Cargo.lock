@@ -7410,6 +7410,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustium-cast"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "http-body-util",
+ "httpdate",
+ "hyper",
+ "hyper-util",
+ "if-addrs",
+ "log",
+ "mime_guess",
+ "percent-encoding",
+ "quick-xml",
+ "socket2",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "rustium-downloader"
 version = "0.1.0"
 dependencies = [
@@ -7425,6 +7445,8 @@ dependencies = [
  "raw-window-handle",
  "reqwest",
  "resvg",
+ "rustium-cast",
+ "rustium-engine",
  "rustium-handoff",
  "rustium-phone-link",
  "rustls",
@@ -7434,10 +7456,42 @@ dependencies = [
  "sherpa-onnx",
  "strsim",
  "sys-locale",
- "rustium-cast",
- "rustium-engine",
  "tar",
  "unic-langid",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustium-engine"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "bytes",
+ "dirs 6.0.0",
+ "futures-util",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-rustls",
+ "hyper-util",
+ "libc",
+ "librqbit",
+ "librqbit-core",
+ "librqbit-sha1-wrapper",
+ "percent-encoding",
+ "reqwest",
+ "ring",
+ "rustls",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
+ "tokio-util",
+ "tower-service",
+ "url",
+ "webpki-roots 1.0.12",
  "windows-sys 0.61.2",
 ]
 
@@ -8362,60 +8416,6 @@ dependencies = [
  "serde",
  "slotmap",
  "smallvec",
-]
-
-[[package]]
-name = "rustium-cast"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bytes",
- "http-body-util",
- "httpdate",
- "hyper",
- "hyper-util",
- "if-addrs",
- "log",
- "mime_guess",
- "percent-encoding",
- "quick-xml",
- "socket2",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "rustium-engine"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "bytes",
- "dirs 6.0.0",
- "futures-util",
- "http",
- "http-body-util",
- "hyper",
- "hyper-rustls",
- "hyper-util",
- "libc",
- "librqbit",
- "librqbit-core",
- "librqbit-sha1-wrapper",
- "percent-encoding",
- "reqwest",
- "ring",
- "rustls",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tokio",
- "tokio-util",
- "tower-service",
- "url",
- "webpki-roots 1.0.12",
- "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -1,5 +1,6 @@
 target/
 target-*/
 *.part
-*.rustium
+*.part.rustium
 dist/
+__pycache__/

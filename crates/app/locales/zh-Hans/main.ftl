@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
