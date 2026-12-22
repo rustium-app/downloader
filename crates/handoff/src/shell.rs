@@ -61,23 +61,16 @@ mod imp {
         Commands { stream: format!("{exe} --stream \"%1\""), open: format!("{exe} \"%1\""), icon: format!("{exe},0") }
     }
 
-    /// Keys under SystemFileAssociations that carry the Stream entry: video
-    /// and audio as a whole, plus each media extension Windows doesn't count
-    /// as either (so no file shows the entry twice).
+    /// Keys under SystemFileAssociations that carry the Stream entry: one per
+    /// media extension. The "video" and "audio" groups are not used: on
+    /// Windows 11 the video group's entries didn't show on .mp4 or .mkv files
+    /// (tested 19 Dec), and using both would show some files the entry twice.
+    /// The second list holds keys to remove (left by earlier copies).
     fn stream_keys() -> (Vec<String>, Vec<String>) {
-        let mut on = vec!["video".to_string(), "audio".to_string()];
-        let mut off = Vec::new();
-        for ext in media_extensions() {
-            let perceived = reg::get(Hive::Classes, &format!(".{ext}"), Some("PerceivedType")).unwrap_or_default();
-            let key = format!(".{ext}");
-            if matches!(perceived.to_ascii_lowercase().as_str(), "video" | "audio") {
-                off.push(key);
-            } else {
-                on.push(key);
-            }
-        }
-        let path = |k: &String| format!(r"{CLASSES}\SystemFileAssociations\{k}\shell\{VERB}");
-        (on.iter().map(path).collect(), off.iter().map(path).collect())
+        let path = |k: &str| format!(r"{CLASSES}\SystemFileAssociations\{k}\shell\{VERB}");
+        let on = media_extensions().map(|ext| path(&format!(".{ext}"))).collect();
+        let off = ["video", "audio"].into_iter().map(path).collect();
+        (on, off)
     }
 
     pub fn register(exe: &Path) -> io::Result<bool> {
@@ -178,7 +171,7 @@ mod imp {
 
     pub fn stream_entry_ready(exe: &Path) -> bool {
         let want = commands(exe).stream;
-        let key = format!(r"{CLASSES}\SystemFileAssociations\video\shell\{VERB}\command");
+        let key = format!(r"{CLASSES}\SystemFileAssociations\.mp4\shell\{VERB}\command");
         reg::get(Hive::User, &key, None).is_some_and(|c| c.eq_ignore_ascii_case(&want))
     }
 

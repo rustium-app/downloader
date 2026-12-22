@@ -7,9 +7,13 @@
   const api = globalThis.browser ?? globalThis.chrome;
   const TOP = window === window.top;
 
-  // The Downloader mark (the logo file's drawing, at small size).
-  const MARK =
-    '<svg viewBox="0 0 410 560" width="10" height="14" aria-hidden="true"><defs><linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="-34.5" y1="168.32" x2="444.5" y2="391.68"><stop offset="0" stop-color="#FCD567"/><stop offset="0.315" stop-color="#E58A32"/><stop offset="0.63" stop-color="#C0493A"/><stop offset="0.84" stop-color="#AA2E49"/></linearGradient><linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="269.78" y1="451.92" x2="390.22" y2="508.08"><stop offset="0" stop-color="#E94E81"/><stop offset="1" stop-color="#FEA9B0"/></linearGradient></defs><path d="M330 30L330 80L380 80L380 330L330 330L330 430L230 430L230 380L130 380L130 530L30 530L30 30ZM130 130L130 280L280 280L280 130Z" fill="url(#g1)" fill-rule="evenodd"/><path d="M280 530L280 430L380 430L380 530Z" fill="url(#g2)"/></svg>';
+  // The Downloader mark (the logo file's drawing, at small size). Each copy
+  // gets its own gradient ids: a hidden copy's gradients would blank the rest.
+  let marks = 0;
+  const MARK = () => {
+    const n = ++marks;
+    return `<svg viewBox="0 0 410 560" width="10" height="14" aria-hidden="true"><defs><linearGradient id="rg${n}a" gradientUnits="userSpaceOnUse" x1="-34.5" y1="168.32" x2="444.5" y2="391.68"><stop offset="0" stop-color="#FCD567"/><stop offset="0.315" stop-color="#E58A32"/><stop offset="0.63" stop-color="#C0493A"/><stop offset="0.84" stop-color="#AA2E49"/></linearGradient><linearGradient id="rg${n}b" gradientUnits="userSpaceOnUse" x1="269.78" y1="451.92" x2="390.22" y2="508.08"><stop offset="0" stop-color="#E94E81"/><stop offset="1" stop-color="#FEA9B0"/></linearGradient></defs><path d="M330 30L330 80L380 80L380 330L330 330L330 430L230 430L230 380L130 380L130 530L30 530L30 30ZM130 130L130 280L280 280L280 130Z" fill="url(#rg${n}a)" fill-rule="evenodd"/><path d="M280 530L280 430L380 430L380 530Z" fill="url(#rg${n}b)"/></svg>`;
+  };
 
   const CSS = `
     :host { all: initial; }
@@ -56,7 +60,7 @@
     const box = document.createElement("div");
     box.className = `toast ${kind}`;
     box.setAttribute("role", "status");
-    box.innerHTML = `${MARK}<p></p><button title="Close">\u2715</button>`;
+    box.innerHTML = `${MARK()}<p></p><button title="Close">\u2715</button>`;
     box.querySelector("p").textContent = text;
     box.querySelector("button").addEventListener("click", () => box.remove());
     where.appendChild(box);
@@ -106,7 +110,7 @@
     b.className = "video";
     b.setAttribute("role", "button");
     b.title = "Download this video with Rustium Downloader";
-    b.innerHTML = `${MARK}<span>Download video</span>`;
+    b.innerHTML = `${MARK()}<span>Download video</span>`;
     const stop = (e) => {
       e.stopPropagation();
       e.preventDefault();

@@ -117,13 +117,18 @@ fn installer_step(data_dir: &Path, register: bool) -> i32 {
     }
 }
 
+/// The app's data folder (the test folder in test copies).
+pub fn data_dir() -> Option<PathBuf> {
+    DATA_DIR.get().cloned()
+}
+
 /// Mac: Finder's Open With, .torrent files and magnet links arrive as URLs.
 pub fn on_open_urls(application: &Application) {
     application.on_open_urls(|urls| push(protocol::requests_from(&urls)));
 }
 
-/// Test switch: `RUSTIUM_OFFSCREEN=1` opens the window off screen and never
-/// brings it forward, so tests never cover the user's screen.
+/// Test switch: `RUSTIUM_OFFSCREEN=1` keeps the window off the screen and
+/// never brings it forward, so tests never cover the user's screen.
 pub fn offscreen() -> bool {
     std::env::var_os("RUSTIUM_OFFSCREEN").is_some()
 }
@@ -153,6 +158,7 @@ pub fn attach(view: &Entity<RustiumApp>, handoff: Handoff, window: &mut Window, 
             });
         }
     }
+    crate::phone::attach(view, window, cx);
     view.update(cx, |_, cx| {
         cx.spawn_in(window, async move |this, cx| loop {
             cx.background_executor().timer(Duration::from_millis(150)).await;
@@ -406,6 +412,23 @@ fn shell_row(cx: &mut App) -> AnyElement {
 /// "Open browser settings").
 pub fn open_browsers(window: &mut Window, cx: &mut App) {
     window.open_dialog(cx, |dialog, window, cx| dialog.title(t!("integrations-browsers-title")).w(px(560.)).child(browsers_section(window, cx)));
+    // Redraw now and then while it shows, so a browser that connects (or a
+    // finished Repair) shows up without reopening it.
+    window
+        .spawn(cx, async move |cx| loop {
+            cx.background_executor().timer(Duration::from_secs(2)).await;
+            let open = cx.update(|window, cx| {
+                let open = window.has_active_dialog(cx);
+                if open {
+                    window.refresh();
+                }
+                open
+            });
+            if !matches!(open, Ok(true)) {
+                break;
+            }
+        })
+        .detach();
 }
 
 /// A browser's state in the language shown ("Connected", "Add the extension", "Needs repair").

@@ -135,6 +135,7 @@ shortcut-network-5 = Network 5 on or off
 shortcut-back = Close details, leave stream mode or the tour
 # Switches between the light and the dark look.
 shortcut-theme = Light or dark
+shortcut-phone = Your phone
 shortcut-settings = Settings
 shortcut-shortcuts = Keyboard shortcuts
 shortcut-tour = Take the tour

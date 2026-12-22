@@ -38,6 +38,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Browser extension helper, one copy at a time, Explorer and Finder entries.
 rustium-handoff = { path = "../handoff" }
+# Send links from a phone on the same Wi-Fi ("Your phone").
+rustium-phone-link = { path = "../phonelink" }
 rustium-cast = { path = "../cast" }
 rustium-engine = { path = "../engine", default-features = false }
 # Just ask: speech to text on this computer (Apache-2.0). Its build fetches

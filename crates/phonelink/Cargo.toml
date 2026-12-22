@@ -1,0 +1,20 @@
+[package]
+name = "rustium-phone-link"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Send links from a phone to Rustium Downloader on the same Wi-Fi, and watch the computer's downloads"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Paired phones' keys are kept only as SHA-256 hashes.
+sha2 = "0.10"
+# Random pairing keys (v4 UUIDs come from the system's random source).
+uuid = { version = "1", features = ["v4"] }
+# The computer's home network address for the pairing code.
+if-addrs = "0.14"
+
+[target.'cfg(windows)'.dependencies]
+# The computer's name as people wrote it ("Living-Room-PC", not "LIVING-ROOM-PC").
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_SystemInformation"] }

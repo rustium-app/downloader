@@ -7426,6 +7426,7 @@ dependencies = [
  "reqwest",
  "resvg",
  "rustium-handoff",
+ "rustium-phone-link",
  "rustls",
  "serde",
  "serde_json",
@@ -7446,6 +7447,18 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustium-phone-link"
+version = "0.1.0"
+dependencies = [
+ "if-addrs",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "uuid",
  "windows-sys 0.61.2",
 ]
 

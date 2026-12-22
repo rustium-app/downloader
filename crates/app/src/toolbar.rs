@@ -277,6 +277,8 @@ fn tools(app: &RustiumApp, window: &Window, words: &Words, marks: &tour::Targets
         )
         .child(tour::mark(div().child(search(app, window, words, cx)), Target::Search, marks))
         .child(tour::mark(div().child(stream(app, words, cx)), Target::Tv, marks))
+        // [integrations] Your phone: pair a phone, the paired phones.
+        .child(phone_tile(cx))
         .child(tour::mark(
             div().child(
                 tip(button("help", glyph(Glyph::Help, cx), None, Fill::Plain, cx), Id::Tour)
@@ -452,6 +454,14 @@ fn search(app: &RustiumApp, window: &Window, words: &Words, cx: &mut Context<Rus
             |el, t| el.w(px(BUTTON + (SEARCH_WIDTH - BUTTON) * t)),
         )
         .into_any_element()
+}
+
+/// [integrations] Your phone: opens the Phone menu (pair a phone, the
+/// paired phones). An icon alone, like Help and Theme; it stays lit while the
+/// menu is open.
+fn phone_tile(cx: &App) -> impl IntoElement {
+    let fill = if crate::phone::menu_open() { Fill::Lit(palette::lavender()) } else { Fill::Plain };
+    crate::phone::button(tip(button("phone", glyph(Glyph::Phone, cx), None, fill, cx), Id::Phone))
 }
 
 /// Stream: shares finished media on the home network. It stays lit while

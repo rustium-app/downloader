@@ -26,6 +26,8 @@ mod open_torrent;
 // palette.rs imports from `gpui`; GPUI comes to this app through gpui-kit.
 extern crate gpui_kit as gpui;
 mod palette;
+// [integrations] Your phone: pair a phone so it can send links here.
+mod phone;
 mod premium;
 mod remove_dialog;
 mod row;
