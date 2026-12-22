@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = టొరెంట్ వివరాలను పొందుతోంది
 row-video-details = వీడియో వివరాలను పొందుతోంది
+row-video-needs-sign-in = సైన్ ఇన్ అవసరం: డౌన్‌లోడ్‌ను జోడించులో సైన్ ఇన్ కింద మీ బ్రౌజర్‌ను ఎంచుకుని మళ్లీ ప్రయత్నించండి
 row-connecting = కనెక్ట్ అవుతోంది
 row-checking = డిస్క్‌లోని ఫైల్‌లను తనిఖీ చేస్తోంది
 row-finding-peers = పీర్‌ల కోసం వెతుకుతోంది
@@ -1412,6 +1413,7 @@ video-count =
        *[other] { $count } వీడియోలు
     }
 video-live = లైవ్ స్ట్రీమ్‌లను ఇంకా డౌన్‌లోడ్ చేయలేరు.
+video-needs-sign-in = ఈ వీడియో కోసం { $site } లో సైన్ ఇన్ అయి ఉండాలి. కింద సైన్ ఇన్‌లో మీరు దాన్ని వాడే బ్రౌజర్‌ను ఎంచుకుని మళ్లీ ప్రయత్నించండి.
 # Labels in front of each row of choices.
 video-quality = క్వాలిటీ
 video-sound-only = ఆడియో మాత్రమే

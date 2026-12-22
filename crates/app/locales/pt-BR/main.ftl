@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = Obtendo os detalhes do torrent
 row-video-details = Obtendo os detalhes do vídeo
+row-video-needs-sign-in = Precisa de login: escolha seu navegador em Login, em Adicionar download, e tente de novo
 row-connecting = Conectando
 row-checking = Verificando os arquivos no disco
 row-finding-peers = Procurando pares
@@ -1411,6 +1412,7 @@ video-count =
        *[other] { $count } vídeos
     }
 video-live = Ainda não é possível baixar transmissões ao vivo.
+video-needs-sign-in = { $site } pede que você faça login para este vídeo. Escolha abaixo, em Login, o navegador em que você o usa e tente de novo.
 # Labels in front of each row of choices.
 video-quality = Qualidade
 video-sound-only = Só áudio

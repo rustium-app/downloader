@@ -291,6 +291,7 @@ row-over-networks = { $count ->
 }
 row-torrent-details = Récupération des infos du torrent
 row-video-details = Récupération des infos de la vidéo
+row-video-needs-sign-in = Connexion requise : choisissez votre navigateur dans Connexion, sous Ajouter un téléchargement, puis réessayez
 row-connecting = Connexion en cours
 row-checking = Vérification des fichiers sur le disque
 row-finding-peers = Recherche de pairs
@@ -1380,6 +1381,7 @@ video-count = { $count ->
    *[other] { $count } vidéos
 }
 video-live = Les vidéos en direct ne peuvent pas encore être téléchargées.
+video-needs-sign-in = { $site } demande d'être connecté pour cette vidéo. Choisissez ci-dessous, dans Connexion, le navigateur où vous l'utilisez, puis réessayez.
 # Labels in front of each row of choices.
 video-quality = Qualité
 video-sound-only = Son uniquement

@@ -301,6 +301,7 @@ row-over-networks =
     }
 row-torrent-details = Получение данных торрента
 row-video-details = Получение данных видео
+row-video-needs-sign-in = Нужен вход: выберите браузер в разделе Вход окна Добавить загрузку и повторите
 row-connecting = Подключение
 row-checking = Проверка файлов на диске
 row-finding-peers = Поиск пиров
@@ -1495,6 +1496,7 @@ video-count =
        *[other] { $count } видео
     }
 video-live = Прямые эфиры пока нельзя скачать.
+video-needs-sign-in = Для этого видео { $site } требует вход. Выберите ниже, в разделе Вход, браузер, в котором вы им пользуетесь, и повторите.
 # Labels in front of each row of choices.
 video-quality = Качество
 video-sound-only = Только звук

@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = Obteniendo los detalles del torrent
 row-video-details = Obteniendo los detalles del video
+row-video-needs-sign-in = Requiere iniciar sesión: elige tu navegador en Inicio de sesión de Agregar descarga y vuelve a intentarlo
 row-connecting = Conectando
 row-checking = Verificando los archivos en el disco
 row-finding-peers = Buscando pares
@@ -1411,6 +1412,7 @@ video-count =
        *[other] { $count } videos
     }
 video-live = Las transmisiones en vivo aún no se pueden descargar.
+video-needs-sign-in = { $site } pide que inicies sesión para este video. Elige abajo, en Inicio de sesión, el navegador en el que lo usas y vuelve a intentarlo.
 # Labels in front of each row of choices.
 video-quality = Calidad
 video-sound-only = Solo audio

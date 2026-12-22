@@ -292,6 +292,7 @@ row-over-networks =
     }
 row-torrent-details = トレント情報を取得中
 row-video-details = 動画情報を取得中
+row-video-needs-sign-in = サインインが必要です: ダウンロードを追加のサインインでブラウザーを選んでから再試行してください
 row-connecting = 接続中
 row-checking = 保存済みのデータを確認中
 row-finding-peers = 共有中のユーザーを検索中
@@ -1372,6 +1373,7 @@ video-count =
        *[other] { $count }本の動画
     }
 video-live = ライブ配信はまだダウンロードできません。
+video-needs-sign-in = この動画には { $site } へのサインインが必要です。下のサインインで、そのサイトを使っているブラウザーを選んでから再試行してください。
 # Labels in front of each row of choices.
 video-quality = 画質
 video-sound-only = 音声のみ

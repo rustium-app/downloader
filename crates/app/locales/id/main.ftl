@@ -292,6 +292,7 @@ row-over-networks =
     }
 row-torrent-details = Mengambil detail torrent
 row-video-details = Mengambil detail video
+row-video-needs-sign-in = Perlu login: pilih browser Anda di Login pada Tambah unduhan, lalu coba lagi
 row-connecting = Menghubungkan
 row-checking = Memeriksa file yang tersimpan
 row-finding-peers = Mencari peer
@@ -1370,6 +1371,7 @@ video-count =
        *[other] { $count } video
     }
 video-live = Siaran langsung belum bisa diunduh.
+video-needs-sign-in = { $site } meminta Anda login untuk video ini. Pilih browser yang Anda pakai untuknya di Login di bawah, lalu coba lagi.
 # Labels in front of each row of choices.
 video-quality = Kualitas
 video-sound-only = Audio saja

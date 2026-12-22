@@ -292,6 +292,7 @@ row-over-networks =
     }
 row-torrent-details = 正在获取种子详情
 row-video-details = 正在获取视频详情
+row-video-needs-sign-in = 需要登录：请在“添加下载”的“登录”中选择你的浏览器，然后重试
 row-connecting = 正在连接
 row-checking = 正在检查磁盘上的文件
 row-finding-peers = 正在寻找共享用户
@@ -1372,6 +1373,7 @@ video-count =
        *[other] { $count }个视频
     }
 video-live = 暂时无法下载直播。
+video-needs-sign-in = { $site } 要求登录后才能获取此视频。请在下方“登录”中选择你访问该网站所用的浏览器，然后重试。
 # Labels in front of each row of choices.
 video-quality = 画质
 video-sound-only = 仅音频

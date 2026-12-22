@@ -102,7 +102,10 @@ fn max_height(v: &Value) -> Option<u32> {
 
 /// Friendlier names for yt-dlp's site keys.
 pub(crate) fn site_name(key: &str) -> String {
-    let base = key.trim_end_matches("Tab").trim_end_matches("Playlist").trim_end_matches("User");
+    let mut base = key;
+    for tail in ["Tab", "Playlist", "User", "Clips", "Broadcast", "Embed", "Video"] {
+        base = base.strip_suffix(tail).filter(|b| !b.is_empty()).unwrap_or(base);
+    }
     match base.to_ascii_lowercase().as_str() {
         "youtube" => "YouTube".into(),
         "twitter" => "X".into(),
@@ -114,6 +117,9 @@ pub(crate) fn site_name(key: &str) -> String {
         "soundcloud" => "SoundCloud".into(),
         "peertube" => "PeerTube".into(),
         "bilibili" => "Bilibili".into(),
+        "ninegag" => "9GAG".into(),
+        "archiveorg" => "Internet Archive".into(),
+        "linkedin" => "LinkedIn".into(),
         _ if base.is_empty() => key.to_string(),
         _ => base.to_string(),
     }
@@ -331,6 +337,10 @@ mod tests {
         assert_eq!(site_name("Twitter"), "X");
         assert_eq!(site_name("PeerTube"), "PeerTube");
         assert_eq!(site_name("Generic"), "Generic");
+        assert_eq!(site_name("TwitchClips"), "Twitch");
+        assert_eq!(site_name("TwitterBroadcast"), "X");
+        assert_eq!(site_name("RumbleEmbed"), "Rumble");
+        assert_eq!(site_name("NineGag"), "9GAG");
     }
 
     #[test]

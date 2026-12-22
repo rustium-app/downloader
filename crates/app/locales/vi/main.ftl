@@ -233,6 +233,7 @@ row-over-networks = { $count ->
 }
 row-torrent-details = Đang lấy thông tin torrent
 row-video-details = Đang lấy thông tin video
+row-video-needs-sign-in = Cần đăng nhập: chọn trình duyệt ở mục Đăng nhập trong Thêm lượt tải, rồi thử lại
 row-connecting = Đang kết nối
 row-checking = Đang kiểm tra tệp trên ổ đĩa
 row-finding-peers = Đang tìm người có tệp này
@@ -1088,6 +1089,7 @@ video-count =
        *[other] { $count } video
     }
 video-live = Chưa tải được video phát trực tiếp.
+video-needs-sign-in = { $site } yêu cầu bạn đăng nhập để xem video này. Chọn trình duyệt bạn dùng cho trang đó ở mục Đăng nhập bên dưới, rồi thử lại.
 video-quality = Chất lượng
 video-sound-only = Chỉ âm thanh
 video-subtitles = Phụ đề

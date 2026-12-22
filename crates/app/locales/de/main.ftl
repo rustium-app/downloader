@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = Torrent-Details werden geladen
 row-video-details = Video-Details werden geladen
+row-video-needs-sign-in = Anmeldung nötig: Wähle unter Anmeldung in Download hinzufügen deinen Browser und versuche es erneut
 row-connecting = Verbindet
 row-checking = Dateien auf dem Datenträger werden geprüft
 row-finding-peers = Sucht nach Peers
@@ -1411,6 +1412,7 @@ video-count =
        *[other] { $count } Videos
     }
 video-live = Livestreams lassen sich noch nicht herunterladen.
+video-needs-sign-in = { $site } verlangt für dieses Video eine Anmeldung. Wähle unten unter Anmeldung den Browser, in dem du die Seite nutzt, und versuche es erneut.
 # Labels in front of each row of choices.
 video-quality = Qualität
 video-sound-only = Nur Ton

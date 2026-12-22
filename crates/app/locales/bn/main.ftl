@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = টরেন্টের বিবরণ আনা হচ্ছে
 row-video-details = ভিডিওর তথ্য আনা হচ্ছে
+row-video-needs-sign-in = সাইন ইন লাগবে: ডাউনলোড যোগ করুন-এ সাইন ইন অংশে আপনার ব্রাউজার বেছে নিন, তারপর আবার চেষ্টা করুন
 row-connecting = কানেক্ট হচ্ছে
 row-checking = ডিস্কের ফাইল যাচাই হচ্ছে
 row-finding-peers = পিয়ার খোঁজা হচ্ছে
@@ -1411,6 +1412,7 @@ video-count =
        *[other] { $count }টি ভিডিও
     }
 video-live = লাইভ স্ট্রিম এখনও ডাউনলোড করা যায় না।
+video-needs-sign-in = এই ভিডিওর জন্য { $site } আপনাকে সাইন ইন করা অবস্থায় চায়। নিচে সাইন ইন অংশে যে ব্রাউজারে আপনি এটি ব্যবহার করেন সেটি বেছে নিন, তারপর আবার চেষ্টা করুন।
 # Labels in front of each row of choices.
 video-quality = কোয়ালিটি
 video-sound-only = শুধু অডিও

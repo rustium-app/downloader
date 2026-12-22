@@ -14,9 +14,20 @@ use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _, Styl
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use rustium_engine::{
-    is_video_site, may_hold_video, CookieBrowser, Engine, ListItem, ProbeKind, Subtitles, UpdateStatus, VideoOptions,
-    VideoProbe, VideoQuality, VideoRequest,
+    is_video_site, may_hold_video, needs_sign_in, site_label, CookieBrowser, Engine, ListItem, ProbeKind, Subtitles,
+    UpdateStatus, VideoOptions, VideoProbe, VideoQuality, VideoRequest,
 };
+
+/// A look-up error as the dialog shows it: a site that wants the user signed in is named, in
+/// the app's language, with a pointer to the Sign-in choice under it.
+fn shown_error(link: &str, error: &str) -> String {
+    if needs_sign_in(error) {
+        let site = site_label(link).unwrap_or_else(|| link.to_string());
+        t!("video-needs-sign-in", site = site)
+    } else {
+        error.to_string()
+    }
+}
 
 use crate::app::{Filter, RustiumApp};
 use crate::icons::{self, Glyph};
@@ -168,7 +179,7 @@ impl VideoForm {
 
     fn failed_on_video_site(&self) -> Option<String> {
         match &self.look {
-            Look::Failed(e) if is_video_site(&self.link) => Some(e.clone()),
+            Look::Failed(e) if is_video_site(&self.link) => Some(shown_error(&self.link, e)),
             _ => None,
         }
     }
@@ -465,7 +476,7 @@ impl Render for VideoForm {
                 )
                 .into_any_element(),
             Look::Failed(error) => {
-                let error = error.clone();
+                let error = shown_error(&self.link, error);
                 body.child(
                     h_flex()
                         .gap_2()

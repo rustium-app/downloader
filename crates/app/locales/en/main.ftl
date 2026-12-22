@@ -293,6 +293,8 @@ row-over-networks = { $count ->
 }
 row-torrent-details = Getting the torrent's details
 row-video-details = Getting the video's details
+# A video download stopped because the site wants the person signed in.
+row-video-needs-sign-in = Needs you signed in: choose your browser under Sign-in in Add a download, then try again
 row-connecting = Connecting
 row-checking = Checking the files on disk
 row-finding-peers = Looking for peers
@@ -1390,6 +1392,8 @@ video-count =
        *[other] { $count } videos
     }
 video-live = Live streams can't be downloaded yet.
+# A video look-up failed because the site wants the person signed in. { $site } is its address, such as "facebook.com".
+video-needs-sign-in = { $site } needs you signed in for this video. Choose the browser you use it in under Sign-in below, then try again.
 # Labels in front of each row of choices.
 video-quality = Quality
 video-sound-only = Sound only

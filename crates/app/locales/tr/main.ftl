@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = Torrent bilgileri alınıyor
 row-video-details = Video bilgileri alınıyor
+row-video-needs-sign-in = Oturum açmak gerekiyor: İndirme ekle içindeki Oturum açma bölümünden tarayıcınızı seçip tekrar deneyin
 row-connecting = Bağlanıyor
 row-checking = Diskteki dosyalar kontrol ediliyor
 row-finding-peers = Eşler aranıyor
@@ -1411,6 +1412,7 @@ video-count =
        *[other] { $count } video
     }
 video-live = Canlı yayınlar henüz indirilemiyor.
+video-needs-sign-in = { $site } bu video için oturum açmanızı istiyor. Aşağıdaki Oturum açma bölümünden siteyi kullandığınız tarayıcıyı seçin ve tekrar deneyin.
 # Labels in front of each row of choices.
 video-quality = Kalite
 video-sound-only = Yalnızca ses
