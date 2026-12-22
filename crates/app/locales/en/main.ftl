@@ -1827,3 +1827,44 @@ handoff-ago-days = { $count ->
     [one] { $count } day ago
    *[other] { $count } days ago
 }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = Your phone
+phone-menu-line = Send links from your phone to this computer and follow them as they download.
+phone-none = No phone paired yet.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = Pair a phone
+phone-pair-another = Pair another phone
+phone-pair-tip = Show a code to scan with your phone
+phone-remove = Remove
+phone-remove-tip = Remove this phone. It pairs again to send links.
+phone-where = On the phone: Rustium Downloader, Settings, Your computer.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = Last used just now
+phone-used-minutes = { $count ->
+    [one] Last used { $count } minute ago
+   *[other] Last used { $count } minutes ago
+}
+phone-used-hours = { $count ->
+    [one] Last used { $count } hour ago
+   *[other] Last used { $count } hours ago
+}
+phone-used-days = { $count ->
+    [one] Last used yesterday
+   *[other] Last used { $count } days ago
+}
+# The pairing screen.
+phone-pair-title = Pair your phone
+phone-pair-scan = Open Rustium Downloader on your phone, then Settings, Your computer, and scan this code. The phone's camera works too.
+phone-pair-once = The code works once, for 10 minutes. Your phone and this computer need the same Wi-Fi.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = Paired with { $phone }
+phone-paired-line = Links you send from it start downloading here.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = From { $phone }
+phone-no-network = This computer is not on a home network. Connect it to the same Wi-Fi as your phone.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = Couldn't start the connection for phones: { $error }
+phone-no-data-folder = Rustium Downloader can't find its data folder.

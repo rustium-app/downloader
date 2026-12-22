@@ -1857,3 +1857,47 @@ handoff-ago-days =
         [one] { $count } நாள் முன்பு
        *[other] { $count } நாட்கள் முன்பு
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = உங்கள் ஃபோன்
+phone-menu-line = உங்கள் ஃபோனிலிருந்து இந்தக் கணினிக்கு லிங்குகளை அனுப்பி, அவை பதிவிறக்கப்படுவதைப் பாருங்கள்.
+phone-none = இன்னும் எந்த ஃபோனும் இணைக்கப்படவில்லை.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = ஃபோனை இணை
+phone-pair-another = இன்னொரு ஃபோனை இணை
+phone-pair-tip = ஃபோனால் ஸ்கேன் செய்ய ஒரு குறியீட்டைக் காட்டு
+phone-remove = அகற்று
+phone-remove-tip = இந்த ஃபோனை அகற்று. லிங்குகளை அனுப்ப, இதை மீண்டும் இணைக்க வேண்டும்.
+phone-where = ஃபோனில்: Rustium Downloader, அமைப்புகள், உங்கள் கணினி.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = கடைசிப் பயன்பாடு: சற்று முன்பு
+phone-used-minutes =
+    { $count ->
+        [one] கடைசிப் பயன்பாடு: { $count } நிமி. முன்பு
+       *[other] கடைசிப் பயன்பாடு: { $count } நிமி. முன்பு
+    }
+phone-used-hours =
+    { $count ->
+        [one] கடைசிப் பயன்பாடு: { $count } ம.நே. முன்பு
+       *[other] கடைசிப் பயன்பாடு: { $count } ம.நே. முன்பு
+    }
+phone-used-days =
+    { $count ->
+        [one] கடைசிப் பயன்பாடு: நேற்று
+       *[other] கடைசிப் பயன்பாடு: { $count } நாட்கள் முன்பு
+    }
+# The pairing screen.
+phone-pair-title = உங்கள் ஃபோனை இணையுங்கள்
+phone-pair-scan = உங்கள் ஃபோனில் Rustium Downloader-ஐத் திறந்து, அமைப்புகள், உங்கள் கணினி என்பதற்குச் சென்று, இந்தக் குறியீட்டை ஸ்கேன் செய்யுங்கள். ஃபோனின் கேமராவும் வேலை செய்யும்.
+phone-pair-once = இந்தக் குறியீடு ஒருமுறை மட்டுமே, 10 நிமிடங்களுக்கு வேலை செய்யும். உங்கள் ஃபோனும் இந்தக் கணினியும் அதே வைஃபையில் இருக்க வேண்டும்.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = { $phone } உடன் இணைக்கப்பட்டது
+phone-paired-line = அதிலிருந்து நீங்கள் அனுப்பும் லிங்குகள் இங்கே பதிவிறக்கத் தொடங்கும்.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = { $phone }-இலிருந்து
+phone-no-network = இந்தக் கணினி வீட்டு நெட்வொர்க்கில் இல்லை. உங்கள் ஃபோன் உள்ள அதே வைஃபையுடன் இதை இணையுங்கள்.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = ஃபோன்களுக்கான இணைப்பைத் தொடங்க முடியவில்லை: { $error }
+phone-no-data-folder = Rustium Downloader-ஆல் அதன் டேட்டா கோப்புறையைக் கண்டறிய முடியவில்லை.

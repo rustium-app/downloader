@@ -1856,3 +1856,47 @@ handoff-ago-days =
         [one] { $count } రోజు క్రితం
        *[other] { $count } రోజుల క్రితం
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = మీ ఫోన్
+phone-menu-line = మీ ఫోన్ నుండి ఈ కంప్యూటర్‌కు లింక్‌లు పంపి, అవి డౌన్‌లోడ్ అవ్వడాన్ని గమనించండి.
+phone-none = ఇంకా ఏ ఫోన్‌నూ జత చేయలేదు.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = ఫోన్‌ను జత చేయి
+phone-pair-another = మరో ఫోన్‌ను జత చేయి
+phone-pair-tip = మీ ఫోన్‌తో స్కాన్ చేయడానికి కోడ్‌ను చూపించు
+phone-remove = తీసివేయి
+phone-remove-tip = ఈ ఫోన్‌ను తీసివేయి. లింక్‌లు పంపడానికి దీన్ని మళ్లీ జత చేయాలి.
+phone-where = ఫోన్‌లో: Rustium Downloader, సెట్టింగ్‌లు, మీ కంప్యూటర్.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = చివరి ఉపయోగం: ఇప్పుడే
+phone-used-minutes =
+    { $count ->
+        [one] చివరి ఉపయోగం: { $count } నిమిషం క్రితం
+       *[other] చివరి ఉపయోగం: { $count } నిమిషాల క్రితం
+    }
+phone-used-hours =
+    { $count ->
+        [one] చివరి ఉపయోగం: { $count } గంట క్రితం
+       *[other] చివరి ఉపయోగం: { $count } గంటల క్రితం
+    }
+phone-used-days =
+    { $count ->
+        [one] చివరి ఉపయోగం: నిన్న
+       *[other] చివరి ఉపయోగం: { $count } రోజుల క్రితం
+    }
+# The pairing screen.
+phone-pair-title = మీ ఫోన్‌ను జత చేయండి
+phone-pair-scan = మీ ఫోన్‌లో Rustium Downloaderను తెరిచి, సెట్టింగ్‌లు, మీ కంప్యూటర్‌కు వెళ్లి, ఈ కోడ్‌ను స్కాన్ చేయండి. ఫోన్ కెమెరా కూడా పనిచేస్తుంది.
+phone-pair-once = ఈ కోడ్ ఒక్కసారి మాత్రమే, 10 నిమిషాల పాటు పనిచేస్తుంది. మీ ఫోన్, ఈ కంప్యూటర్ ఒకే Wi-Fiలో ఉండాలి.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = { $phone }తో జత అయింది
+phone-paired-line = దాని నుండి మీరు పంపే లింక్‌లు ఇక్కడ డౌన్‌లోడ్ అవ్వడం మొదలవుతాయి.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = { $phone } నుండి
+phone-no-network = ఈ కంప్యూటర్ ఇంటి నెట్‌వర్క్‌లో లేదు. దీన్ని మీ ఫోన్ ఉన్న అదే Wi-Fiకి కనెక్ట్ చేయండి.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = ఫోన్‌ల కోసం కనెక్షన్‌ను ప్రారంభించడం సాధ్యపడలేదు: { $error }
+phone-no-data-folder = Rustium Downloader దాని డేటా ఫోల్డర్‌ను కనుగొనలేకపోతోంది.

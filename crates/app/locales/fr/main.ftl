@@ -1811,3 +1811,47 @@ handoff-ago-days =
         [one] il y a { $count } jour
        *[other] il y a { $count } jours
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = Votre téléphone
+phone-menu-line = Envoyez des liens depuis votre téléphone vers cet ordinateur et suivez leur téléchargement.
+phone-none = Aucun téléphone associé pour l'instant.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = Associer un téléphone
+phone-pair-another = Associer un autre téléphone
+phone-pair-tip = Afficher un code à scanner avec votre téléphone
+phone-remove = Retirer
+phone-remove-tip = Retirer ce téléphone. Il faudra l'associer à nouveau pour envoyer des liens.
+phone-where = Sur le téléphone : Rustium Downloader, Paramètres, Votre ordinateur.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = Dernière utilisation : à l'instant
+phone-used-minutes =
+    { $count ->
+        [one] Dernière utilisation : il y a { $count } minute
+       *[other] Dernière utilisation : il y a { $count } minutes
+    }
+phone-used-hours =
+    { $count ->
+        [one] Dernière utilisation : il y a { $count } heure
+       *[other] Dernière utilisation : il y a { $count } heures
+    }
+phone-used-days =
+    { $count ->
+        [one] Dernière utilisation : hier
+       *[other] Dernière utilisation : il y a { $count } jours
+    }
+# The pairing screen.
+phone-pair-title = Associez votre téléphone
+phone-pair-scan = Ouvrez Rustium Downloader sur votre téléphone, puis Paramètres, Votre ordinateur, et scannez ce code. L'appareil photo du téléphone fonctionne aussi.
+phone-pair-once = Le code ne sert qu'une fois, pendant 10 minutes. Votre téléphone et cet ordinateur doivent être sur le même Wi-Fi.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = Associé à { $phone }
+phone-paired-line = Les liens envoyés depuis ce téléphone commencent à se télécharger ici.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = Depuis { $phone }
+phone-no-network = Cet ordinateur n'est pas sur un réseau domestique. Connectez-le au même Wi-Fi que votre téléphone.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = Impossible de démarrer la connexion pour les téléphones : { $error }
+phone-no-data-folder = Rustium Downloader ne trouve pas son dossier de données.

@@ -1801,3 +1801,44 @@ handoff-ago-days =
     { $count ->
        *[other] { $count }日前
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = スマートフォン
+phone-menu-line = スマートフォンからこのパソコンにリンクを送り、ダウンロードの進み具合を確認できます。
+phone-none = ペアリングしたスマートフォンはまだありません。
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = スマートフォンをペアリング
+phone-pair-another = 別のスマートフォンをペアリング
+phone-pair-tip = スマートフォンでスキャンするコードを表示
+phone-remove = 削除
+phone-remove-tip = このスマートフォンを削除します。リンクを送るには、もう一度ペアリングが必要です。
+phone-where = スマートフォンで：Rustium Downloader、設定、パソコン連携
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = 最終使用：たった今
+phone-used-minutes =
+    { $count ->
+       *[other] 最終使用：{ $count }分前
+    }
+phone-used-hours =
+    { $count ->
+       *[other] 最終使用：{ $count }時間前
+    }
+phone-used-days =
+    { $count ->
+       *[other] 最終使用：{ $count }日前
+    }
+# The pairing screen.
+phone-pair-title = スマートフォンとペアリング
+phone-pair-scan = スマートフォンで Rustium Downloader を開き、「設定」の「パソコン連携」でこのコードをスキャンしてください。スマートフォンのカメラでも読み取れます。
+phone-pair-once = コードは1回だけ、10分間使えます。スマートフォンとこのパソコンは同じ Wi-Fi に接続している必要があります。
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = { $phone } とペアリングしました
+phone-paired-line = このスマートフォンから送ったリンクは、ここでダウンロードが始まります。
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = { $phone } から
+phone-no-network = このパソコンはホームネットワークに接続していません。スマートフォンと同じ Wi-Fi に接続してください。
+# { $error } is the computer's own reason, in English.
+phone-link-failed = スマートフォン用の接続を開始できませんでした：{ $error }
+phone-no-data-folder = Rustium Downloader のデータフォルダーが見つかりません。
