@@ -17,6 +17,7 @@
 
 pub(crate) mod args;
 pub(crate) mod entries;
+pub(crate) mod kit;
 pub(crate) mod probe;
 pub(crate) mod proc;
 pub(crate) mod progress;
@@ -275,6 +276,19 @@ pub struct VideoRequest {
     pub thumbnail: Option<PathBuf>,
     /// Or one to fetch (playlist items).
     pub thumbnail_url: Option<String>,
+}
+
+/// The one-time video setup (yt-dlp, ffmpeg and Deno, fetched on first use).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VideoSetup {
+    /// Everything video downloads need is here.
+    Ready,
+    /// A one-time download of about this many bytes is needed first.
+    Needed { bytes: u64 },
+    /// Downloading: bytes so far of the total.
+    Running { done: u64, total: u64 },
+    /// It stopped; the reason in a short sentence.
+    Failed(String),
 }
 
 /// How the last update check of yt-dlp went.

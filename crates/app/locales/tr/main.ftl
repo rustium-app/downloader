@@ -1413,6 +1413,15 @@ video-count =
     }
 video-live = Canlı yayınlar henüz indirilemiyor.
 video-needs-sign-in = { $site } bu video için oturum açmanızı istiyor. Aşağıdaki Oturum açma bölümünden siteyi kullandığınız tarayıcıyı seçin ve tekrar deneyin.
+video-setup-needed = Video indirmeleri için birkaç ücretsiz yardımcı program (yt-dlp ve araçları) bir kez indirilir: { $size }. Her dosya kullanılmadan önce doğrulanır.
+video-setup-get = Video araçlarını al
+video-setup-tip = Şimdi indir ve her dosyayı yayımlanan sağlama toplamıyla karşılaştır
+video-setup-running = Video araçları alınıyor
+video-setup-progress = { $done } / { $total }
+video-setup-starting = Başlatılıyor
+video-setup-failed = Video araçları kurulamadı: { $reason }
+video-setup-first = Önce video araçlarını alın, sonra videoyu ekleyin.
+video-setup-first-title = Önce bir adım
 # Labels in front of each row of choices.
 video-quality = Kalite
 video-sound-only = Yalnızca ses

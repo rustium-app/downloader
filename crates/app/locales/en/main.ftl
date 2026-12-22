@@ -1394,6 +1394,16 @@ video-count =
 video-live = Live streams can't be downloaded yet.
 # A video look-up failed because the site wants the person signed in. { $site } is its address, such as "facebook.com".
 video-needs-sign-in = { $site } needs you signed in for this video. Choose the browser you use it in under Sign-in below, then try again.
+# The one-time video setup in the Add dialog. { $size }, { $done } and { $total } are sizes such as "150 MB"; { $reason } is a short sentence in English.
+video-setup-needed = Video downloads need a few free helper programs (yt-dlp and the tools it uses), downloaded once: { $size }. Each file is checked before it is used.
+video-setup-get = Get video tools
+video-setup-tip = Download them now and check each file against its published checksum
+video-setup-running = Getting the video tools
+video-setup-progress = { $done } of { $total }
+video-setup-starting = Starting
+video-setup-failed = The video tools could not be set up: { $reason }
+video-setup-first = Get the video tools first, then add the video.
+video-setup-first-title = One step first
 # Labels in front of each row of choices.
 video-quality = Quality
 video-sound-only = Sound only

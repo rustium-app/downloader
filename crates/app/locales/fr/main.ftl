@@ -1382,6 +1382,15 @@ video-count = { $count ->
 }
 video-live = Les vidéos en direct ne peuvent pas encore être téléchargées.
 video-needs-sign-in = { $site } demande d'être connecté pour cette vidéo. Choisissez ci-dessous, dans Connexion, le navigateur où vous l'utilisez, puis réessayez.
+video-setup-needed = Les téléchargements de vidéos ont besoin de quelques programmes d'aide gratuits (yt-dlp et ses outils), téléchargés une seule fois : { $size }. Chaque fichier est vérifié avant utilisation.
+video-setup-get = Obtenir les outils vidéo
+video-setup-tip = Les télécharger maintenant et vérifier chaque fichier avec sa somme de contrôle publiée
+video-setup-running = Récupération des outils vidéo
+video-setup-progress = { $done } sur { $total }
+video-setup-starting = Démarrage
+video-setup-failed = Impossible d'installer les outils vidéo : { $reason }
+video-setup-first = Obtenez d'abord les outils vidéo, puis ajoutez la vidéo.
+video-setup-first-title = Une étape d'abord
 # Labels in front of each row of choices.
 video-quality = Qualité
 video-sound-only = Son uniquement

@@ -1372,6 +1372,15 @@ video-count =
     }
 video-live = Siaran langsung belum bisa diunduh.
 video-needs-sign-in = { $site } meminta Anda login untuk video ini. Pilih browser yang Anda pakai untuknya di Login di bawah, lalu coba lagi.
+video-setup-needed = Unduhan video memerlukan beberapa program bantu gratis (yt-dlp dan alatnya), diunduh sekali: { $size }. Setiap file diperiksa sebelum dipakai.
+video-setup-get = Ambil alat video
+video-setup-tip = Unduh sekarang dan cocokkan setiap file dengan checksum yang diterbitkan
+video-setup-running = Mengambil alat video
+video-setup-progress = { $done } dari { $total }
+video-setup-starting = Memulai
+video-setup-failed = Alat video tidak bisa disiapkan: { $reason }
+video-setup-first = Ambil alat video dulu, lalu tambahkan videonya.
+video-setup-first-title = Satu langkah dulu
 # Labels in front of each row of choices.
 video-quality = Kualitas
 video-sound-only = Audio saja

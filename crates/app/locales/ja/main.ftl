@@ -1374,6 +1374,15 @@ video-count =
     }
 video-live = ライブ配信はまだダウンロードできません。
 video-needs-sign-in = この動画には { $site } へのサインインが必要です。下のサインインで、そのサイトを使っているブラウザーを選んでから再試行してください。
+video-setup-needed = 動画のダウンロードには無料の補助プログラム (yt-dlp とそのツール) が必要で、一度だけダウンロードします: { $size }。各ファイルは使う前に検証されます。
+video-setup-get = 動画ツールを入手
+video-setup-tip = 今すぐダウンロードし、各ファイルを公開チェックサムと照合します
+video-setup-running = 動画ツールを取得中
+video-setup-progress = { $done } / { $total }
+video-setup-starting = 開始しています
+video-setup-failed = 動画ツールを準備できませんでした: { $reason }
+video-setup-first = 先に動画ツールを入手してから、動画を追加してください。
+video-setup-first-title = 先にひとつ
 # Labels in front of each row of choices.
 video-quality = 画質
 video-sound-only = 音声のみ

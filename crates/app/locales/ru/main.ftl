@@ -1497,6 +1497,15 @@ video-count =
     }
 video-live = Прямые эфиры пока нельзя скачать.
 video-needs-sign-in = Для этого видео { $site } требует вход. Выберите ниже, в разделе Вход, браузер, в котором вы им пользуетесь, и повторите.
+video-setup-needed = Для загрузки видео нужны несколько бесплатных вспомогательных программ (yt-dlp и его инструменты), загружаются один раз: { $size }. Каждый файл проверяется перед использованием.
+video-setup-get = Получить видеоинструменты
+video-setup-tip = Скачать сейчас и сверить каждый файл с опубликованной контрольной суммой
+video-setup-running = Получение видеоинструментов
+video-setup-progress = { $done } из { $total }
+video-setup-starting = Запуск
+video-setup-failed = Не удалось установить видеоинструменты: { $reason }
+video-setup-first = Сначала получите видеоинструменты, затем добавьте видео.
+video-setup-first-title = Сначала один шаг
 # Labels in front of each row of choices.
 video-quality = Качество
 video-sound-only = Только звук

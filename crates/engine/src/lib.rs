@@ -37,7 +37,8 @@ pub use types::*;
 #[cfg(feature = "video-sites")]
 pub use video::{
     is_video_site, may_hold_video, needs_sign_in, site_label, CookieBrowser, ListItem, ProbeKind, SubtitleTrack,
-    Subtitles, UpdateStatus, VideoOptions, VideoProbe, VideoQuality, VideoRequest, VideoTools, SIGN_IN_NEEDED,
+    Subtitles, UpdateStatus, VideoOptions, VideoProbe, VideoQuality, VideoRequest, VideoSetup, VideoTools,
+    SIGN_IN_NEEDED,
 };
 
 /// Whether `RUSTIUM_DEBUG` is set: connection and error events then go to stderr.

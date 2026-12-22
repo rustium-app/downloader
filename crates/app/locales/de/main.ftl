@@ -1413,6 +1413,15 @@ video-count =
     }
 video-live = Livestreams lassen sich noch nicht herunterladen.
 video-needs-sign-in = { $site } verlangt für dieses Video eine Anmeldung. Wähle unten unter Anmeldung den Browser, in dem du die Seite nutzt, und versuche es erneut.
+video-setup-needed = Video-Downloads brauchen ein paar kostenlose Hilfsprogramme (yt-dlp und seine Werkzeuge), einmalig geladen: { $size }. Jede Datei wird vor der Nutzung geprüft.
+video-setup-get = Video-Werkzeuge holen
+video-setup-tip = Jetzt laden und jede Datei mit ihrer veröffentlichten Prüfsumme abgleichen
+video-setup-running = Video-Werkzeuge werden geladen
+video-setup-progress = { $done } von { $total }
+video-setup-starting = Wird gestartet
+video-setup-failed = Die Video-Werkzeuge ließen sich nicht einrichten: { $reason }
+video-setup-first = Hol zuerst die Video-Werkzeuge, dann füge das Video hinzu.
+video-setup-first-title = Erst ein Schritt
 # Labels in front of each row of choices.
 video-quality = Qualität
 video-sound-only = Nur Ton

@@ -1413,6 +1413,15 @@ video-count =
     }
 video-live = লাইভ স্ট্রিম এখনও ডাউনলোড করা যায় না।
 video-needs-sign-in = এই ভিডিওর জন্য { $site } আপনাকে সাইন ইন করা অবস্থায় চায়। নিচে সাইন ইন অংশে যে ব্রাউজারে আপনি এটি ব্যবহার করেন সেটি বেছে নিন, তারপর আবার চেষ্টা করুন।
+video-setup-needed = ভিডিও ডাউনলোডের জন্য কয়েকটি বিনামূল্যের সহায়ক প্রোগ্রাম (yt-dlp এবং এর টুল) একবার ডাউনলোড করতে হবে: { $size }। ব্যবহারের আগে প্রতিটি ফাইল যাচাই করা হয়।
+video-setup-get = ভিডিও টুল আনুন
+video-setup-tip = এখনই ডাউনলোড করুন; প্রতিটি ফাইল প্রকাশিত চেকসামের সাথে মিলিয়ে দেখা হয়
+video-setup-running = ভিডিও টুল আনা হচ্ছে
+video-setup-progress = { $total } এর মধ্যে { $done }
+video-setup-starting = শুরু হচ্ছে
+video-setup-failed = ভিডিও টুল সেট আপ করা গেল না: { $reason }
+video-setup-first = আগে ভিডিও টুল আনুন, তারপর ভিডিওটি যোগ করুন।
+video-setup-first-title = আগে একটি ধাপ
 # Labels in front of each row of choices.
 video-quality = কোয়ালিটি
 video-sound-only = শুধু অডিও

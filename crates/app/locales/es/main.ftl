@@ -1413,6 +1413,15 @@ video-count =
     }
 video-live = Las transmisiones en vivo aún no se pueden descargar.
 video-needs-sign-in = { $site } pide que inicies sesión para este video. Elige abajo, en Inicio de sesión, el navegador en el que lo usas y vuelve a intentarlo.
+video-setup-needed = Las descargas de video necesitan algunos programas auxiliares gratuitos (yt-dlp y sus herramientas), que se descargan una sola vez: { $size }. Cada archivo se comprueba antes de usarlo.
+video-setup-get = Obtener herramientas de video
+video-setup-tip = Descargarlas ahora y comprobar cada archivo con su suma de verificación publicada
+video-setup-running = Obteniendo las herramientas de video
+video-setup-progress = { $done } de { $total }
+video-setup-starting = Iniciando
+video-setup-failed = No se pudieron preparar las herramientas de video: { $reason }
+video-setup-first = Primero obtén las herramientas de video y luego agrega el video.
+video-setup-first-title = Un paso antes
 # Labels in front of each row of choices.
 video-quality = Calidad
 video-sound-only = Solo audio

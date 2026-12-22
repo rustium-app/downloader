@@ -1414,6 +1414,15 @@ video-count =
     }
 video-live = లైవ్ స్ట్రీమ్‌లను ఇంకా డౌన్‌లోడ్ చేయలేరు.
 video-needs-sign-in = ఈ వీడియో కోసం { $site } లో సైన్ ఇన్ అయి ఉండాలి. కింద సైన్ ఇన్‌లో మీరు దాన్ని వాడే బ్రౌజర్‌ను ఎంచుకుని మళ్లీ ప్రయత్నించండి.
+video-setup-needed = వీడియో డౌన్‌లోడ్‌లకు కొన్ని ఉచిత సహాయక ప్రోగ్రామ్‌లు (yt-dlp మరియు దాని సాధనాలు) ఒకసారి డౌన్‌లోడ్ కావాలి: { $size }. వాడే ముందు ప్రతి ఫైల్ తనిఖీ అవుతుంది.
+video-setup-get = వీడియో సాధనాలు పొందు
+video-setup-tip = ఇప్పుడే డౌన్‌లోడ్ చేసి, ప్రతి ఫైల్‌ను ప్రచురించిన చెక్‌సమ్‌తో సరిపోల్చుతుంది
+video-setup-running = వీడియో సాధనాలను పొందుతోంది
+video-setup-progress = { $total } లో { $done }
+video-setup-starting = ప్రారంభమవుతోంది
+video-setup-failed = వీడియో సాధనాలను సిద్ధం చేయలేకపోయింది: { $reason }
+video-setup-first = ముందుగా వీడియో సాధనాలు పొంది, తర్వాత వీడియోను జోడించండి.
+video-setup-first-title = ముందుగా ఒక అడుగు
 # Labels in front of each row of choices.
 video-quality = క్వాలిటీ
 video-sound-only = ఆడియో మాత్రమే
