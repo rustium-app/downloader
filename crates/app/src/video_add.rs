@@ -480,8 +480,10 @@ impl Render for VideoForm {
                 body.child(
                     h_flex()
                         .gap_2()
+                        .items_start()
                         .child(icons::sized(Glyph::Warning, 14., cx))
-                        .child(div().flex_1().text_xs().text_color(cx.theme().red).child(error))
+                        // min_w_0 lets a long reason wrap instead of pushing Try again off.
+                        .child(div().flex_1().min_w_0().text_xs().text_color(cx.theme().red).child(error))
                         .child(Button::new("look-again").small().outline().label(t!("video-try-again")).tooltip(t!("video-try-again-tip")).on_click(cx.listener(
                             |this, _, _, cx| {
                                 this.look_up(false, cx);
