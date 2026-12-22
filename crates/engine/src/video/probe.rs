@@ -211,6 +211,12 @@ pub(crate) fn thumbs_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("video").join("thumbs")
 }
 
+/// yt-dlp's answer to a look-up: its JSON object. When the look-up fails it prints `null`,
+/// which is no answer (the error is on its other channel).
+fn answer(out: &str) -> Option<Value> {
+    serde_json::from_str::<Value>(out.trim()).ok().filter(Value::is_object)
+}
+
 /// Runs the look-up.
 pub(crate) async fn run(shared: Arc<Shared>, link: String) -> anyhow::Result<VideoProbe> {
     let tools = tools::ensure(&shared).await?;
@@ -238,9 +244,9 @@ pub(crate) async fn run(shared: Arc<Shared>, link: String) -> anyhow::Result<Vid
     let result = tokio::time::timeout(PROBE_TIMEOUT, read).await;
     p.stop().await;
     let (out, err) = result.map_err(|_| anyhow!("The site took too long to answer"))?;
-    let json: Value = match serde_json::from_str(out.trim()) {
-        Ok(v) => v,
-        Err(_) => {
+    let json = match answer(&out) {
+        Some(v) => v,
+        None => {
             let error = err.lines().rev().find_map(|l| l.strip_prefix("ERROR:")).map(str::trim).unwrap_or("No video was found at this link");
             bail!("{}", progress::friendly(error));
         }
@@ -341,6 +347,15 @@ mod tests {
         assert_eq!(site_name("TwitterBroadcast"), "X");
         assert_eq!(site_name("RumbleEmbed"), "Rumble");
         assert_eq!(site_name("NineGag"), "9GAG");
+    }
+
+    #[test]
+    fn a_failed_look_up_is_no_answer() {
+        // What yt-dlp 2026.12.12 prints for a Reddit post that wants a signed-in visitor.
+        assert_eq!(answer("null\n"), None);
+        assert_eq!(answer(""), None);
+        assert_eq!(answer("not json"), None);
+        assert!(answer(r#"{"title": "x"}"#).is_some());
     }
 
     #[test]
