@@ -190,6 +190,7 @@ toolbar-dark-appearance = Giao diện tối
 toolbar-tv-stop-choosing = Thôi chọn nội dung để phát
 toolbar-tv-sharing = Đang phát trên Wi-Fi của bạn. Bấm để xem địa chỉ
 toolbar-tv-choose = Chọn nội dung để xem trên TV hoặc điện thoại
+toolbar-stream = Phát
 
 ## Sidebar.
 
@@ -318,8 +319,6 @@ tour-welcome-title = Chào mừng bạn đến với Rustium Downloader
 tour-welcome = Cùng xem nhanh một vòng. Chỉ mất khoảng một phút, và bạn có thể bấm nút ? để xem lại bất cứ lúc nào.
 tour-add-title = Thêm lượt tải
 tour-add = Dán liên kết web hoặc liên kết Magnet vào đây, hoặc mở tệp .torrent từ đây. Phím tắt là Ctrl+N và Ctrl+O, và bạn có thể thả tệp .torrent vào cửa sổ.
-tour-paste-title = Dán là tải
-tour-paste = Đã sao chép liên kết ở nơi khác? Bấm Dán, hoặc nhấn Ctrl+V ở bất kỳ đâu trong ứng dụng, lượt tải sẽ bắt đầu ngay.
 tour-pause-title = Tạm dừng hoặc tiếp tục tất cả
 tour-pause = Nút màu vàng cam tạm dừng mọi lượt tải. Nút màu xanh lá cho tất cả tải tiếp từ chỗ đã dừng.
 tour-tv-title = Xem trên TV hoặc điện thoại

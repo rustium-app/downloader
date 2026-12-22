@@ -1,7 +1,7 @@
 //! Settings > Shortcuts: the full list with a search field, and a button for
 //! the sheet that opens over the main window.
 
-use gpui_kit::component::button::Button;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::Input;
 use gpui_kit::component::{Sizable as _, h_flex};
 use gpui_kit::*;
@@ -29,7 +29,7 @@ pub fn render(this: &mut SettingsWindow, _: &mut Window, cx: &mut Context<Settin
                 .child(
                     Button::new("open-sheet")
                         .small()
-                        .outline()
+                        .ghost()
                         .child(icons::with_label(Glyph::Code, t!("sheet-page-open"), cx))
                         .tooltip(t!("sheet-page-open-tip", key = shortcuts::key(Id::Shortcuts)))
                         .on_click(cx.listener(|this, _, _, cx| {

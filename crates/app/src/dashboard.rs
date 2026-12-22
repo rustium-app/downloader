@@ -43,7 +43,9 @@ impl Dashboard {
         // The data folder `main` chose (test runs and portable copies keep their own).
         let file = crate::data_dir().join("stats.txt");
         Self {
-            open: false,
+            // Every start opens on the dashboard. The first-run tour shows the list while it
+            // runs (one step points at it) and then hands back to the dashboard.
+            open: true,
             stats: Stats::new(Instant::now(), unix_now(), breakdown::local_offset(), Some(file)),
             range: Range::Hours,
             motion: None,
@@ -92,22 +94,9 @@ fn keep_moving(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     }));
 }
 
-/// Opens the speed test page.
+/// Opens the speed test page: a flat button, as in the title bar.
 fn speed_test_button(cx: &mut Context<RustiumApp>) -> Stateful<Div> {
-    let t = cx.theme();
-    let hover = t.muted.opacity(0.5);
-    h_flex()
-        .id("dashboard-speed-test")
-        .gap_1p5()
-        .px_3()
-        .py_1p5()
-        .rounded(px(9.))
-        .border_1()
-        .border_color(t.border)
-        .cursor_pointer()
-        .hover(move |s| s.bg(hover))
-        .child(crate::icons::sized(crate::icons::Glyph::Speed, 15., cx))
-        .child(div().text_size(px(12.5)).font_medium().child(t!("dash-speed-test")))
+    crate::toolbar::flat("dashboard-speed-test", crate::icons::Glyph::Speed, t!("dash-speed-test"), cx)
         .tooltip(crate::shortcuts::tooltip(crate::shortcuts::Id::SpeedTest))
         .on_click(cx.listener(|this, _, _, cx| this.open_speed_test(cx)))
 }

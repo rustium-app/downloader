@@ -1,7 +1,17 @@
-//! The title bar: the app's name on the left, then two glass pills on the
-//! right (Paste, Pause all and Resume all; then search, TV, help,
-//! appearance, Settings and Add link, the one filled tile). The title and the empty
-//! space move the window.
+//! The title bar: the app's mark and name on the left; on the right Add link,
+//! the one filled button, then a row of flat buttons, each an icon with its
+//! word beside it: Pause all and Resume all, then Just ask, Search and
+//! Stream, then Help and Theme as icons alone (Settings is at the foot of the
+//! sidebar). The buttons sit straight on the bar and only light up under the
+//! pointer, like a native toolbar. When the window is too narrow for every
+//! word, the words give way one by one, the least needed first, and those
+//! buttons show their icon alone (the tooltip still names them).
+//!
+//! Everything but the buttons moves the window: the mark, the name, the
+//! strip above and below the buttons and every gap between them. Each button
+//! keeps the press for itself (`occlude`), so on Windows the rest of the bar
+//! answers the system's hit test as caption, which also gives double-click to
+//! maximise and snapping; on macOS the title bar moves the window itself.
 //!
 //! The window buttons follow the platform: on Windows the bar draws
 //! Windows 11 caption buttons in the right corner (`premium::window_controls`);
@@ -18,26 +28,48 @@ use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, TitleBar, h_flex
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use crate::app::{PasteLink, RustiumApp};
+use crate::app::RustiumApp;
 use crate::shortcuts::{self, Id};
 use crate::tour::{self, Target};
 use crate::icons::{self, Glyph};
 use crate::{add_dialog, palette, premium, theme, tv};
 
-/// Height of the unified title bar.
-const BAR_HEIGHT: f32 = 40.;
-/// Side of one icon tile inside a pill: small, as on a Mac toolbar.
-const TILE: f32 = 26.;
-/// Corner radius of a tile.
-const TILE_RADIUS: f32 = 8.;
-/// Size of the icons on the tiles.
-const ICON: f32 = 14.;
-/// Space between a pill's edge and its tiles.
-const INSET: f32 = 2.;
+/// Height of the unified title bar: 10 px above and below the buttons to
+/// take hold of.
+const BAR_HEIGHT: f32 = 50.;
+/// Height of a button; one showing its icon alone is square.
+const BUTTON: f32 = 30.;
+/// Corner radius of a button's highlight.
+const RADIUS: f32 = 7.;
+/// Size of the icons on the buttons.
+const ICON: f32 = 15.;
+/// The orb on Just ask, a little larger than the icons.
+const ORB: f32 = 18.;
+/// Space at each end of a button that shows its word.
+const PAD: f32 = 8.;
+/// Space between an icon and its word.
+const GAP: f32 = 5.;
+/// Space between neighbouring buttons; it moves the window too.
+const SPACING: f32 = 4.;
+/// Size of the words.
+const WORD: f32 = 12.5;
+/// Room on each side of the line between the two groups.
+const HAIR_ROOM: f32 = 5.;
+/// Extra room after Add link, before Pause all.
+const KEY_ROOM: f32 = 4.;
 /// Width of the search field while it is open.
 const SEARCH_WIDTH: f32 = 168.;
-/// Ink on the lavender key tile, dark enough to read on it.
+/// Room always left free between the name and the buttons, a clear place to
+/// take hold of the window.
+const DRAG_ROOM: f32 = 40.;
+/// Room before the caption buttons (or the window's edge on macOS).
+const END_ROOM: f32 = 6.;
+/// Ink on the lavender Add link button, dark enough to read on it.
 const KEY_INK: u32 = 0x1B1535;
+/// Size of the app's mark at the start of the bar.
+const MARK: f32 = 24.;
+/// Height of the Rustium wordmark beside it.
+const WORDMARK: f32 = 13.;
 
 /// The system title bar settings for the window: the system caption is
 /// hidden so this bar draws itself. The traffic light position only applies
@@ -52,6 +84,7 @@ pub fn titlebar_options() -> TitlebarOptions {
 
 pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) -> impl IntoElement {
     let marks = app.tour_targets.clone();
+    let words = Words::fit(search_open(app, window, cx), window, cx);
     TitleBar::new()
         // Only Linux uses the title bar's built-in buttons; Windows gets ours
         // and macOS its traffic lights.
@@ -71,15 +104,8 @@ pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
                     h_flex()
                         .min_w_0()
                         .gap_2()
-                        .child(app_mark(window))
-                        .child(
-                            // "Rustium" is always the brand's wordmark.
-                            h_flex()
-                                .min_w_0()
-                                .gap(px(5.))
-                                .child(icons::wordmark(13., cx))
-                                .child(div().min_w_0().truncate().font_semibold().text_size(px(13.)).child("Downloader")),
-                        ),
+                        .child(icons::app_mark(MARK, window))
+                        .child(icons::title(WORDMARK, cx)),
                 )
                 .child(
                     h_flex()
@@ -87,68 +113,148 @@ pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
                         .flex_shrink_0()
                         .child(
                             h_flex()
-                                .gap(px(8.))
-                                // On Windows the title bar is a window-drag (caption) region and a
-                                // press anywhere inside it starts a native move that swallows the
-                                // release, so the buttons never see a click. Occluding the controls
-                                // keeps the drag region out of the hit test here; the title and the
-                                // empty space still move the window.
-                                .occlude()
-                                .child(transfer_pill(&marks, cx))
-                                .child(tools_pill(app, window, &marks, cx)),
+                                .items_center()
+                                .gap(px(SPACING))
+                                .child(transfer(&words, &marks, cx))
+                                .child(hairline(cx))
+                                .child(tools(app, window, &words, &marks, cx)),
                         )
                         // Breathing room before the caption buttons (or the window's
                         // edge on macOS); it still moves the window.
-                        .child(div().w(px(12.)).h_full())
+                        .child(div().w(px(END_ROOM)).h_full())
                         .child(premium::window_controls(window, cx)),
                 ),
         )
 }
 
-/// A glass pill holding a row of tiles.
-fn pill(cx: &App) -> Div {
-    premium::glass_pill(
-        h_flex()
-            .flex_shrink_0()
-            .items_center()
-            .p(px(INSET))
-            .gap(px(INSET))
-            // Concentric with the tiles inside: their radius plus the inset and edge.
-            .rounded(px(TILE_RADIUS + INSET + 1.)),
-        cx,
-    )
+/// The buttons that show a word, in the order their words give way when room
+/// runs out: Stream loses its word first, Add link last. Help and Theme are
+/// icons alone at every width.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Slot {
+    Stream,
+    Search,
+    Ask,
+    Resume,
+    Pause,
+    Add,
 }
 
-/// Paste, then Pause all and Resume all.
-fn transfer_pill(marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
+const GIVE_WAY: [Slot; 6] = [Slot::Stream, Slot::Search, Slot::Ask, Slot::Resume, Slot::Pause, Slot::Add];
+
+impl Slot {
+    /// The button's word, from the catalog: the shortcut's own name where it
+    /// has one, so the word matches the tooltip.
+    fn word(self) -> SharedString {
+        match self {
+            Slot::Pause => shortcuts::get(Id::PauseAll).text(),
+            Slot::Resume => shortcuts::get(Id::ResumeAll).text(),
+            Slot::Ask => shortcuts::get(Id::Ask).text(),
+            Slot::Search => shortcuts::get(Id::Search).text(),
+            Slot::Stream => t!("toolbar-stream"),
+            Slot::Add => shortcuts::get(Id::AddLink).text(),
+        }
+        .into()
+    }
+
+    /// Width of the button's icon.
+    fn icon(self) -> f32 {
+        if self == Slot::Ask { ORB } else { ICON }
+    }
+
+    /// Room at each end of the button when it shows its word.
+    fn pad(self) -> f32 {
+        if self == Slot::Add { PAD + 2. } else { PAD }
+    }
+}
+
+/// Which buttons show their word in this frame.
+struct Words([Option<SharedString>; 6]);
+
+impl Words {
+    /// Every word that fits between the app's name and the caption buttons,
+    /// leaving `DRAG_ROOM` free,
+    /// measured in the window's own font, giving way in `GIVE_WAY` order.
+    /// While the search field is open it takes its full width, and words
+    /// make room for it.
+    fn fit(search_open: bool, window: &Window, cx: &App) -> Self {
+        let mut words: [Option<SharedString>; 6] = Default::default();
+        let mut widths = [0f32; 6];
+        for slot in GIVE_WAY {
+            let word = slot.word();
+            widths[slot as usize] = measure(&word, WORD, FontWeight::MEDIUM, cx.theme().font_family.clone(), window);
+            words[slot as usize] = Some(word);
+        }
+        let (size, gap) = icons::title_metrics(WORDMARK);
+        let downloader = measure(&SharedString::from("Downloader"), size, FontWeight::BOLD, palette::FIGURES_FONT.into(), window);
+        let name = MARK + 8. + 1130. / 280. * WORDMARK + gap + downloader;
+        let start = if cfg!(target_os = "macos") { 80. } else { 14. };
+        // Linux keeps the title bar's own buttons, about three of 36 px.
+        let caption = premium::caption_width() + if cfg!(target_os = "linux") { 108. } else { 0. };
+        let room = f32::from(window.viewport_size().width) - start - name - DRAG_ROOM - END_ROOM - caption;
+        let needed = |words: &[Option<SharedString>; 6]| {
+            let buttons: f32 = GIVE_WAY
+                .iter()
+                .map(|&slot| {
+                    let i = slot as usize;
+                    if slot == Slot::Search && search_open {
+                        SEARCH_WIDTH
+                    } else if words[i].is_some() {
+                        slot.pad() * 2. + slot.icon() + GAP + widths[i]
+                    } else {
+                        BUTTON
+                    }
+                })
+                .sum();
+            // Help and Theme, the spaces between the buttons, and the line
+            // between the groups.
+            buttons + BUTTON * 2. + SPACING * 6. + KEY_ROOM + 1. + HAIR_ROOM * 2.
+        };
+        for slot in GIVE_WAY {
+            if needed(&words) <= room {
+                break;
+            }
+            words[slot as usize] = None;
+        }
+        Words(words)
+    }
+
+    fn get(&self, slot: Slot) -> Option<SharedString> {
+        self.0[slot as usize].clone()
+    }
+}
+
+/// Width of a line of text.
+fn measure(text: &SharedString, size: f32, weight: FontWeight, family: SharedString, window: &Window) -> f32 {
+    let mut run = window.text_style().to_run(text.len());
+    run.font.family = family;
+    run.font.weight = weight;
+    f32::from(window.text_system().shape_line(text.clone(), px(size), &[run], None).width)
+}
+
+/// Add link, then Pause all and Resume all.
+fn transfer(words: &Words, marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
     let t = cx.theme();
     let dark = t.is_dark();
-    // Under the pointer, pausing tints its tile neon amber and resuming
+    // Under the pointer, pausing tints its button neon amber and resuming
     // neon mint (the colour of incoming data); deeper in the light theme.
     let deepen = |c: Hsla| if dark { c } else { c.blend(black().opacity(0.3)) };
     let (amber, green) = (deepen(palette::spark_amber()), deepen(palette::download_ramp()[0]));
-    pill(cx)
-        .child(tour::mark(
-            div().child(
-                tip(tile("paste-link", Glyph::Paste, Fill::Plain, cx), Id::Paste)
-                    .on_click(|_, window, cx| window.dispatch_action(Box::new(PasteLink), cx)),
-            ),
-            Target::Paste,
-            marks,
-        ))
-        .child(hairline(cx))
+    h_flex()
+        .gap(px(SPACING))
+        .child(tour::mark(div().flex_shrink_0().mr(px(KEY_ROOM)).child(key_button(words.get(Slot::Add), cx)), Target::AddLink, marks))
         .child(tour::mark(
             h_flex()
-                .gap(px(INSET))
+                .gap(px(SPACING))
                 .child(
-                    tip(tile("pause-all", Glyph::Pause, Fill::Tint(amber), cx), Id::PauseAll)
+                    tip(button("pause-all", glyph(Glyph::Pause, cx), words.get(Slot::Pause), Fill::Tint(amber), cx), Id::PauseAll)
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.engine.pause_all();
                             cx.notify();
                         })),
                 )
                 .child(
-                    tip(tile("resume-all", Glyph::Play, Fill::Tint(green), cx), Id::ResumeAll)
+                    tip(button("resume-all", glyph(Glyph::Play, cx), words.get(Slot::Resume), Fill::Tint(green), cx), Id::ResumeAll)
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.engine.resume_all();
                             cx.notify();
@@ -159,40 +265,34 @@ fn transfer_pill(marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
         ))
 }
 
-/// Search, TV, the tour, appearance, then Add link as the filled key tile.
-fn tools_pill(app: &RustiumApp, window: &Window, marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
+/// Just ask, Search and Stream, then Help and Theme as icons alone.
+fn tools(app: &RustiumApp, window: &Window, words: &Words, marks: &tour::Targets, cx: &mut Context<RustiumApp>) -> Div {
     let dark = cx.theme().is_dark();
-    let add = cx.listener(|this, _, window, cx| add_dialog::open(this, window, cx));
-    pill(cx)
+    h_flex()
+        .gap(px(SPACING))
         // Just ask: the orb opens the command bar.
         .child(
-            tip(ask_tile(cx), Id::Ask)
+            tip(button("ask", crate::ask::toolbar_face(app, dark), words.get(Slot::Ask), Fill::Plain, cx), Id::Ask)
                 .on_click(cx.listener(|this, _, window, cx| crate::ask::open(this, window, cx))),
         )
-        .child(tour::mark(div().child(search(app, window, cx)), Target::Search, marks))
-        .child(tour::mark(div().child(tv_tile(app, cx)), Target::Tv, marks))
+        .child(tour::mark(div().child(search(app, window, words, cx)), Target::Search, marks))
+        .child(tour::mark(div().child(stream(app, words, cx)), Target::Tv, marks))
         .child(tour::mark(
             div().child(
-                tip(tile("help", Glyph::Help, Fill::Plain, cx), Id::Tour)
+                tip(button("help", glyph(Glyph::Help, cx), None, Fill::Plain, cx), Id::Tour)
                     .on_click(cx.listener(|this, _, _, cx| tour::start(this, cx))),
             ),
             Target::Help,
             marks,
         ))
         .child(
-            tile("theme", if dark { Glyph::Today } else { Glyph::Moon }, Fill::Plain, cx)
+            button("theme", glyph(if dark { Glyph::Today } else { Glyph::Moon }, cx), None, Fill::Plain, cx)
                 .tooltip(shortcuts::labelled(if dark { t!("toolbar-light-appearance") } else { t!("toolbar-dark-appearance") }, Id::Theme))
                 .on_click(|_, _, cx| theme::toggle(cx)),
         )
-        // Settings branch: the sliders tile opens Settings.
-        .child(
-            tip(tile("settings", Glyph::Control, Fill::Plain, cx), Id::Settings)
-                .on_click(cx.listener(|this, _, window, cx| crate::settings::open(this, None, window, cx))),
-        )
-        .child(tour::mark(div().child(key_tile(add)), Target::AddLink, marks))
 }
 
-/// How a tile fills: grey under the pointer, tinted under the pointer, or
+/// How a button fills: grey under the pointer, tinted under the pointer, or
 /// lit with its tint all the time (a mode that is on).
 #[derive(Clone, Copy)]
 enum Fill {
@@ -201,10 +301,17 @@ enum Fill {
     Lit(Hsla),
 }
 
-/// One icon tile: a soft fill under the pointer and a firmer one while
-/// pressed, on top of its resting fill. The icon keeps its own colours.
-fn tile(id: &'static str, glyph: Glyph, fill: Fill, cx: &App) -> Stateful<Div> {
-    let dark = cx.theme().is_dark();
+/// An icon at the buttons' size.
+fn glyph(glyph: Glyph, cx: &App) -> Img {
+    icons::sized(glyph, ICON, cx)
+}
+
+/// One flat button: its icon, then its word when there is room. Nothing
+/// behind it at rest; a soft fill under the pointer and a firmer one while
+/// pressed. The icon keeps its own colours.
+fn button(id: &'static str, icon: impl IntoElement, word: Option<SharedString>, fill: Fill, cx: &App) -> Stateful<Div> {
+    let t = cx.theme();
+    let dark = t.is_dark();
     let (rest_bg, hover_bg, press_bg) = match fill {
         Fill::Plain if dark => (transparent_black(), white().opacity(0.08), white().opacity(0.12)),
         Fill::Plain => (transparent_black(), black().opacity(0.055), black().opacity(0.085)),
@@ -212,54 +319,59 @@ fn tile(id: &'static str, glyph: Glyph, fill: Fill, cx: &App) -> Stateful<Div> {
         Fill::Lit(c) if dark => (c.opacity(0.2), c.opacity(0.28), c.opacity(0.34)),
         Fill::Lit(c) => (c.opacity(0.28), c.opacity(0.36), c.opacity(0.42)),
     };
+    let ink = t.foreground;
     div()
         .id(id)
-        .size(px(TILE))
+        .h(px(BUTTON))
         .flex_shrink_0()
         .flex()
         .items_center()
         .justify_center()
+        .gap(px(GAP))
+        .map(|this| if word.is_some() { this.px(px(PAD)) } else { this.w(px(BUTTON)) })
         .bg(rest_bg)
-        .rounded(px(TILE_RADIUS))
+        .rounded(px(RADIUS))
         .cursor_pointer()
         .hover(move |s| s.bg(hover_bg))
         .active(move |s| s.bg(press_bg))
-        .child(icons::sized(glyph, ICON, cx))
+        .map(keeps_press)
+        .child(icon)
+        .when_some(word, |this, word| this.child(label(word).text_color(ink)))
 }
 
-/// Just ask's tile: the orb, still, where other tiles have an icon.
-fn ask_tile(cx: &App) -> Stateful<Div> {
-    let dark = cx.theme().is_dark();
-    let (hover_bg, press_bg) =
-        if dark { (white().opacity(0.08), white().opacity(0.12)) } else { (black().opacity(0.055), black().opacity(0.085)) };
-    div()
-        .id("ask")
-        .size(px(TILE))
-        .flex_shrink_0()
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded(px(TILE_RADIUS))
-        .cursor_pointer()
-        .hover(move |s| s.bg(hover_bg))
-        .active(move |s| s.bg(press_bg))
-        .child(crate::ask::toolbar_face(dark))
+/// A flat button for a page, drawn like the title bar's: an icon and its
+/// word, a soft fill only under the pointer.
+pub fn flat(id: &'static str, icon: Glyph, word: impl Into<SharedString>, cx: &App) -> Stateful<Div> {
+    button(id, glyph(icon, cx), Some(word.into()), Fill::Plain, cx)
 }
 
-/// A tooltip naming the tile, with its shortcut (from `shortcuts::ALL`).
+/// A button keeps the press for itself, so the bar under it does not move the
+/// window: it hides the bar from the hit test (Windows asks that hit test
+/// whether a point is caption) and tells the title bar not to start a move
+/// (macOS).
+fn keeps_press(el: Stateful<Div>) -> Stateful<Div> {
+    el.occlude().on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
+}
+
+/// A button's word: one line, never wrapped.
+fn label(word: SharedString) -> Div {
+    div().flex_shrink_0().whitespace_nowrap().text_size(px(WORD)).line_height(px(16.)).font_weight(FontWeight::MEDIUM).child(word)
+}
+
+/// A tooltip naming the button, with its shortcut (from `shortcuts::ALL`).
 fn tip(el: Stateful<Div>, id: Id) -> Stateful<Div> {
     el.tooltip(shortcuts::tooltip(id))
 }
 
-/// A thin upright line between groups inside a pill.
+/// A thin upright line between the two groups.
 fn hairline(cx: &App) -> Div {
     let line = if cx.theme().is_dark() { white().opacity(0.1) } else { black().opacity(0.08) };
-    div().w(px(1.)).h(px(14.)).mx(px(3.)).bg(line)
+    div().w(px(1.)).h(px(16.)).mx(px(HAIR_ROOM - SPACING)).bg(line)
 }
 
-/// The key action, Add link, as a filled neon tile: lavender lit from the
+/// The key action, Add link, as a filled neon button: lavender lit from the
 /// top, deepening into the ramp's violet, with a soft glow of its own colour.
-fn key_tile(on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Stateful<Div> {
+fn key_button(word: Option<SharedString>, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
     let lav = palette::lavender();
     let violet = palette::download_ramp()[4];
     let lit = move |c: Hsla| {
@@ -270,12 +382,14 @@ fn key_tile(on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> 
     tip(
         div()
             .id("add-link")
-            .size(px(TILE))
+            .h(px(BUTTON))
             .flex_shrink_0()
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(TILE_RADIUS))
+            .gap(px(GAP))
+            .map(|this| if word.is_some() { this.px(px(Slot::Add.pad())) } else { this.w(px(BUTTON)) })
+            .rounded(px(RADIUS))
             .cursor_pointer()
             .text_color(rgb(KEY_INK))
             .bg(lit(lav))
@@ -285,20 +399,27 @@ fn key_tile(on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> 
             ])
             .hover(move |s| s.bg(lit(hover)))
             .active(move |s| s.bg(pressed))
-            .on_click(on_click)
-            .child(Icon::new(IconName::Plus).size(px(15.))),
+            .map(keeps_press)
+            .on_click(cx.listener(|this, _, window, cx| add_dialog::open(this, window, cx)))
+            .child(Icon::new(IconName::Plus).size(px(ICON)))
+            .when_some(word, |this, word| this.child(label(word).font_semibold())),
         Id::AddLink,
     )
 }
 
-/// Search: a tile at rest that opens into a field while it has the focus
-/// or holds text. Ctrl+F opens it too.
-fn search(app: &RustiumApp, window: &Window, cx: &mut Context<RustiumApp>) -> AnyElement {
-    let dark = cx.theme().is_dark();
+/// Whether the search field is open: it has the focus or holds text.
+fn search_open(app: &RustiumApp, window: &Window, cx: &App) -> bool {
     let state = app.search.read(cx);
-    let focused = state.focus_handle(cx).is_focused(window);
-    if !focused && state.value().is_empty() {
-        return tip(tile("search", Glyph::Search, Fill::Plain, cx), Id::Search)
+    state.focus_handle(cx).is_focused(window) || !state.value().is_empty()
+}
+
+/// Search: a button at rest that opens into a field while it has the focus
+/// or holds text. Ctrl+F opens it too.
+fn search(app: &RustiumApp, window: &Window, words: &Words, cx: &mut Context<RustiumApp>) -> AnyElement {
+    let dark = cx.theme().is_dark();
+    let focused = app.search.read(cx).focus_handle(cx).is_focused(window);
+    if !search_open(app, window, cx) {
+        return tip(button("search", glyph(Glyph::Search, cx), words.get(Slot::Search), Fill::Plain, cx), Id::Search)
             .on_click(cx.listener(|this, _, window, cx| this.search.update(cx, |state, cx| state.focus(window, cx))))
             .into_any_element();
     }
@@ -307,87 +428,52 @@ fn search(app: &RustiumApp, window: &Window, cx: &mut Context<RustiumApp>) -> An
     let edge = if focused { palette::lavender().opacity(0.7) } else { transparent_black() };
     div()
         .id("search-open")
-        .h(px(TILE))
+        .h(px(BUTTON))
         .w(px(SEARCH_WIDTH))
         .flex_shrink_0()
-        .rounded(px(TILE_RADIUS))
+        .rounded(px(RADIUS))
         .border_1()
         .border_color(edge)
         .bg(field)
         .overflow_hidden()
+        .map(keeps_press)
         .child(
             Input::new(&app.search)
                 .appearance(false)
                 .small()
-                .h(px(TILE - 2.))
+                .h(px(BUTTON - 2.))
                 .cleanable(true)
-                .prefix(icons::sized(Glyph::Search, 14., cx)),
+                .prefix(glyph(Glyph::Search, cx)),
         )
         // Opens with a short ease-out, no overshoot.
         .with_animation(
             "search-opening",
             Animation::new(Duration::from_millis(180)).with_easing(ease_out_quint()),
-            |el, t| el.w(px(TILE + (SEARCH_WIDTH - TILE) * t)),
+            |el, t| el.w(px(BUTTON + (SEARCH_WIDTH - BUTTON) * t)),
         )
         .into_any_element()
 }
 
-/// The Downloader's own mark: the block R from gold to burgundy with a rose
-/// foot, on its dark tile, 24 px across. The pictures are copies of the brand
-/// kit's icons/rustium-downloader/icon-<size>.png, one drawn for each common
-/// Windows scale (100% 24, 125% 30, 150% 36, 200% 48, 250% 60, 300% 72), so
-/// the mark takes the one made for this screen and is never stretched.
-fn app_mark(window: &Window) -> impl IntoElement {
-    const MARK: f32 = 24.;
-    const SIZES: [(u32, &[u8]); 6] = [
-        (24, include_bytes!("../assets/brand/downloader/icon-24.png")),
-        (30, include_bytes!("../assets/brand/downloader/icon-30.png")),
-        (36, include_bytes!("../assets/brand/downloader/icon-36.png")),
-        (48, include_bytes!("../assets/brand/downloader/icon-48.png")),
-        (60, include_bytes!("../assets/brand/downloader/icon-60.png")),
-        (72, include_bytes!("../assets/brand/downloader/icon-72.png")),
-    ];
-    static MARKS: std::sync::OnceLock<Vec<std::sync::Arc<Image>>> = std::sync::OnceLock::new();
-    let marks = MARKS.get_or_init(|| {
-        SIZES.iter().map(|(_, bytes)| std::sync::Arc::new(Image::from_bytes(ImageFormat::Png, bytes.to_vec()))).collect()
-    });
-    let pixels = MARK * window.scale_factor();
-    let nearest = SIZES
-        .iter()
-        .enumerate()
-        .min_by(|a, b| (a.1.0 as f32 - pixels).abs().total_cmp(&(b.1.0 as f32 - pixels).abs()))
-        .map_or(0, |(i, _)| i);
-    img(marks[nearest].clone()).size(px(MARK)).flex_shrink_0()
-}
-
-/// The TV tile: shares finished media on the home network. It stays lit
-/// while the list is in stream mode, and a green dot shows while sharing is on.
-fn tv_tile(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
+/// Stream: shares finished media on the home network. It stays lit while
+/// the list is in stream mode, and a green dot on the TV shows while sharing
+/// is on.
+fn stream(app: &RustiumApp, words: &Words, cx: &mut Context<RustiumApp>) -> Stateful<Div> {
     let sharing = app.cast.is_some();
     let choosing = app.stream_select;
     let lav = palette::lavender();
-    tile("tv", Glyph::Tv, if choosing { Fill::Lit(lav) } else { Fill::Plain }, cx)
-    .tooltip(shortcuts::labelled(
-        if choosing {
-            t!("toolbar-tv-stop-choosing")
-        } else if sharing {
-            t!("toolbar-tv-sharing")
-        } else {
-            t!("toolbar-tv-choose")
-        },
-        Id::StreamMode,
-    ))
-    .relative()
-    .on_click(cx.listener(|this, _, window, cx| tv::open(this, window, cx)))
-    .when(sharing, |this| {
-        this.child(
-            div()
-                .absolute()
-                .top(px(4.))
-                .right(px(4.))
-                .size(px(5.))
-                .rounded_full()
-                .bg(palette::done()),
-        )
-    })
+    let icon = div().relative().flex_shrink_0().child(glyph(Glyph::Tv, cx)).when(sharing, |this| {
+        this.child(div().absolute().top(px(-2.)).right(px(-3.)).size(px(5.)).rounded_full().bg(palette::done()))
+    });
+    button("tv", icon, words.get(Slot::Stream), if choosing { Fill::Lit(lav) } else { Fill::Plain }, cx)
+        .tooltip(shortcuts::labelled(
+            if choosing {
+                t!("toolbar-tv-stop-choosing")
+            } else if sharing {
+                t!("toolbar-tv-sharing")
+            } else {
+                t!("toolbar-tv-choose")
+            },
+            Id::StreamMode,
+        ))
+        .on_click(cx.listener(|this, _, window, cx| tv::open(this, window, cx)))
 }

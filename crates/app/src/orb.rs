@@ -40,10 +40,12 @@ thread_local! {
 
 impl Motion {
     fn step(self, now: Instant, moving: bool, target: f32) -> Motion {
-        // After a long gap (the dashboard was closed) the orb starts at its real level.
+        // After a long gap (the dashboard was closed) the orb starts at its real level. It only
+        // eases upward: a new batch starts lower than the last one ended, and draining from
+        // full would show a fill that isn't true for a moment, so it goes straight there.
         let dt = self.last.map(|l| now.duration_since(l).as_secs_f32()).filter(|dt| *dt < 1.0);
         let level = match (self.level, dt) {
-            (Some(level), Some(dt)) => level + (target - level) * (1.0 - (-3.0 * dt).exp()),
+            (Some(level), Some(dt)) if target >= level => level + (target - level) * (1.0 - (-3.0 * dt).exp()),
             _ => target,
         };
         let phase = if moving { self.phase + dt.unwrap_or(0.0) * 1.1 } else { self.phase };
@@ -315,6 +317,18 @@ mod tests {
         let c = b.step(t + Duration::from_millis(66), true, 0.6);
         assert!(c.phase > b.phase);
         assert!(c.level.unwrap() > 0.4 && c.level.unwrap() < 0.6);
+    }
+
+    #[test]
+    fn a_new_batch_starts_at_its_own_level() {
+        let t = Instant::now();
+        let full = Motion::default().step(t, false, 1.0);
+        // The last batch ended full; a new download starts at 2%: no draining down from 100%.
+        let next = full.step(t + Duration::from_millis(33), true, 0.02);
+        assert_eq!(next.level, Some(0.02));
+        // From there it rises smoothly.
+        let rising = next.step(t + Duration::from_millis(66), true, 0.2);
+        assert!(rising.level.unwrap() > 0.02 && rising.level.unwrap() < 0.2);
     }
 
     #[test]

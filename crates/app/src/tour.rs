@@ -19,7 +19,6 @@ use crate::app::RustiumApp;
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Target {
     AddLink,
-    Paste,
     PauseResume,
     Tv,
     Search,
@@ -49,11 +48,6 @@ const STEPS: &[Step] = &[
         targets: &[Target::AddLink],
         title: "tour-add-title",
         body: "tour-add",
-    },
-    Step {
-        targets: &[Target::Paste],
-        title: "tour-paste-title",
-        body: "tour-paste",
     },
     Step {
         targets: &[Target::PauseResume],

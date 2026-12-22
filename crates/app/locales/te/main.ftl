@@ -230,6 +230,7 @@ toolbar-dark-appearance = నలుపు రూపం
 toolbar-tv-stop-choosing = స్ట్రీమ్ చేసేవి ఎంచుకోవడం ఆపు
 toolbar-tv-sharing = మీ Wi-Fiలో స్ట్రీమ్ అవుతోంది. చిరునామా కోసం క్లిక్ చేయండి
 toolbar-tv-choose = టీవీలో లేదా ఫోన్‌లో ఏం చూడాలో ఎంచుకోండి
+toolbar-stream = స్ట్రీమ్
 
 ## Sidebar.
 
@@ -414,8 +415,6 @@ tour-welcome-title = Rustium Downloaderకు స్వాగతం
 tour-welcome = ఇది ఒక చిన్న పరిచయం. దీనికి సుమారు ఒక నిమిషం పడుతుంది, ? బటన్ నుండి ఎప్పుడైనా మళ్లీ చూడవచ్చు.
 tour-add-title = డౌన్‌లోడ్‌ను జోడించండి
 tour-add = వెబ్ లింక్‌ను లేదా Magnet లింక్‌ను ఇక్కడ అతికించండి, లేదా ఇక్కడి నుండే .torrent ఫైల్‌ను తెరవండి. షార్ట్‌కట్‌లు Ctrl+N, Ctrl+O. .torrent ఫైల్‌లను విండోపైకి లాగి వదలవచ్చు కూడా.
-tour-paste-title = అతికిస్తే చాలు
-tour-paste = వేరే చోట లింక్‌ను కాపీ చేశారా? అతికించు నొక్కండి, లేదా యాప్‌లో ఎక్కడైనా Ctrl+V నొక్కండి, అది వెంటనే మొదలవుతుంది.
 tour-pause-title = అన్నింటినీ పాజ్ చేయండి లేదా కొనసాగించండి
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = నారింజ రంగు బటన్ ప్రతి డౌన్‌లోడ్‌ను పాజ్ చేస్తుంది. ఆకుపచ్చ బటన్ వాటన్నింటినీ ఆగిన చోటు నుండి మళ్లీ కొనసాగిస్తుంది.

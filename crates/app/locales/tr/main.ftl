@@ -230,6 +230,7 @@ toolbar-dark-appearance = Koyu görünüm
 toolbar-tv-stop-choosing = Yayınlanacakları seçmeyi bırak
 toolbar-tv-sharing = Wi-Fi ağınızda yayında. Adres için tıklayın
 toolbar-tv-choose = TV'de veya telefonda ne izleneceğini seç
+toolbar-stream = Yayınla
 
 ## Sidebar.
 
@@ -414,8 +415,6 @@ tour-welcome-title = Rustium Downloader'a hoş geldiniz
 tour-welcome = Kısa bir tanıtım turu. Yaklaşık bir dakika sürer ve ? düğmesinden istediğiniz zaman yeniden izleyebilirsiniz.
 tour-add-title = İndirme ekle
 tour-add = Buraya bir web linki veya Magnet linki yapıştırın ya da buradan bir .torrent dosyası açın. Ctrl+N ve Ctrl+O kısayollarını kullanabilir, .torrent dosyalarını pencereye de bırakabilirsiniz.
-tour-paste-title = Yapıştır ve başla
-tour-paste = Başka bir yerde link mi kopyaladınız? Yapıştır'a veya uygulamanın herhangi bir yerinde Ctrl+V tuşlarına basın, indirme hemen başlar.
 tour-pause-title = Tümünü duraklat veya devam ettir
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = Turuncu düğme tüm indirmeleri duraklatır. Yeşil düğme hepsini kaldıkları yerden devam ettirir.

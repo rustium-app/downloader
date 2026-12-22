@@ -229,6 +229,7 @@ toolbar-dark-appearance = Apparence sombre
 toolbar-tv-stop-choosing = Arrêter de choisir les fichiers à diffuser
 toolbar-tv-sharing = Diffusion sur votre Wi-Fi. Cliquez pour voir l'adresse
 toolbar-tv-choose = Choisir quoi regarder sur une TV ou un téléphone
+toolbar-stream = Diffuser
 
 ## Sidebar.
 
@@ -407,8 +408,6 @@ tour-welcome-title = Bienvenue dans Rustium Downloader
 tour-welcome = Voici un rapide tour d'horizon. Il prend environ une minute, et vous pouvez le revoir à tout moment avec le bouton « ? ».
 tour-add-title = Ajouter un téléchargement
 tour-add = Collez ici un lien web ou un lien Magnet, ou ouvrez un fichier .torrent. Les raccourcis sont Ctrl+N et Ctrl+O, et vous pouvez faire glisser des fichiers .torrent sur la fenêtre.
-tour-paste-title = Collez, c'est parti
-tour-paste = Vous avez copié un lien ailleurs ? Cliquez sur Coller, ou appuyez sur Ctrl+V n'importe où dans l'application, et le téléchargement démarre aussitôt.
 tour-pause-title = Tout suspendre ou tout reprendre
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = Le bouton orange suspend tous les téléchargements. Le vert les reprend tous là où ils s'étaient arrêtés.

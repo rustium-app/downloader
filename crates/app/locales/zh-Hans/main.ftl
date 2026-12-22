@@ -230,6 +230,7 @@ toolbar-dark-appearance = 深色外观
 toolbar-tv-stop-choosing = 停止选择投屏内容
 toolbar-tv-sharing = 正在你的 Wi-Fi 上共享。点击查看地址
 toolbar-tv-choose = 选择要在电视或手机上观看的内容
+toolbar-stream = 投屏
 
 ## Sidebar.
 
@@ -409,8 +410,6 @@ tour-welcome-title = 欢迎使用 Rustium Downloader
 tour-welcome = 带你快速看一圈，大约只需一分钟。之后随时可以通过 ? 按钮再看一遍。
 tour-add-title = 添加下载
 tour-add = 在这里粘贴网页链接或 Magnet 链接，也可以从这里打开 .torrent 文件。快捷键是 Ctrl+N 和 Ctrl+O，你也可以把 .torrent 文件拖放到窗口中。
-tour-paste-title = 粘贴即下载
-tour-paste = 在别处复制了链接？点击“粘贴”，或在应用中任意位置按 Ctrl+V，下载会立即开始。
 tour-pause-title = 全部暂停或继续
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = 琥珀色按钮暂停所有下载，绿色按钮让它们从停下的地方全部继续。

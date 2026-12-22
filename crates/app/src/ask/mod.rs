@@ -89,6 +89,9 @@ pub struct Ask {
     /// The orb, a view of its own, and what the bar tells it each frame.
     orb: Entity<OrbView>,
     cue: Rc<Cell<Cue>>,
+    /// The title bar's orb, moving on whenever the window draws, and its cue.
+    toolbar_orb: Entity<OrbView>,
+    toolbar_cue: Rc<Cell<Cue>>,
     model: Model,
     moonshine: voice::Moonshine,
     speech: Entity<SpeechState>,
@@ -120,6 +123,8 @@ impl Ask {
         let seen = model.status();
         let cue = Rc::new(Cell::new(Cue::default()));
         let orb = cx.new(|_| OrbView::new(cue.clone()));
+        let toolbar_cue = Rc::new(Cell::new(Cue::default()));
+        let toolbar_orb = cx.new(|_| OrbView::riding(toolbar_cue.clone()));
         Ask {
             open: false,
             input,
@@ -129,6 +134,8 @@ impl Ask {
             answer: Answer::default(),
             orb,
             cue,
+            toolbar_orb,
+            toolbar_cue,
             model,
             moonshine,
             speech,

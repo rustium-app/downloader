@@ -1,5 +1,6 @@
-//! Bottom status bar: every network with its colour and live speed, and
-//! the combined speed on the right.
+//! Bottom status bar: every network with its colour and live speed, the
+//! combined speed and Speed limits, all together on the right; the corner on
+//! the left is the sidebar's, where Settings sits.
 
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex};
@@ -10,6 +11,10 @@ use gpui_kit::component::StyledExt as _;
 use crate::app::RustiumApp;
 use crate::icons::{self, Glyph};
 use crate::{format, limits, palette, premium, theme};
+
+/// Height of the status bar, and of the Settings corner at the foot of the
+/// sidebar beside it.
+pub const HEIGHT: f32 = 38.;
 
 pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) -> impl IntoElement {
     let t = cx.theme();
@@ -22,11 +27,11 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
         (d, u) => t!("status-limit-both", down = format::limit(d), up = format::limit(u)),
     };
     h_flex()
-        .h(px(30.))
+        .h(px(HEIGHT))
         .px_4()
         .gap_4()
         .flex_shrink_0()
-        .justify_between()
+        .justify_end()
         .border_t_1()
         .border_color(t.status_bar_border)
         // On glass the bar sits on the content layer, so it takes the layer's fill.

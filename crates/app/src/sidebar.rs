@@ -1,5 +1,7 @@
 //! Source-list sidebar, Finder style: the dashboard, library filters, file
-//! kinds and the networks Rustium Downloader can use, each with a switch.
+//! kinds and the networks Rustium Downloader can use, each with a switch;
+//! Settings on its own at the foot, under a thin line level with the status
+//! bar's.
 //! The rows are drawn here rather than with the kit's sidebar, so they carry
 //! Rustium's own coloured icons.
 
@@ -36,15 +38,11 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
 
     let mut list = v_flex()
         .id("sidebar")
-        .w(px(WIDTH))
-        .h_full()
-        .flex_shrink_0()
+        .flex_1()
+        .min_h_0()
         .px_3()
         .py_2()
         .overflow_y_scroll()
-        // On Windows 11 the sidebar is clear glass; the content layer's edge
-        // separates the two.
-        .when(!glass, |this| this.bg(bg).border_r_1().border_color(edge))
         .child(heading(t!("sidebar-library"), cx))
         .child(dashboard_row(app, cx))
         .child(speed_test_row(app, cx))
@@ -68,7 +66,37 @@ pub fn render(app: &RustiumApp, _: &mut Window, cx: &mut Context<RustiumApp>) ->
         };
         list = list.child(row);
     }
-    tour::mark(div().h_full().flex_shrink_0().child(list), Target::Sidebar, &targets)
+    let column = v_flex()
+        .w(px(WIDTH))
+        .h_full()
+        .flex_shrink_0()
+        // On Windows 11 the sidebar is clear glass; the content layer's edge
+        // separates the two.
+        .when(!glass, |this| this.bg(bg).border_r_1().border_color(edge))
+        .child(list)
+        .child(settings_foot(cx));
+    tour::mark(div().h_full().flex_shrink_0().child(column), Target::Sidebar, &targets)
+}
+
+/// Settings, on its own in the bottom-left corner: a sidebar row under a thin
+/// line, as tall as the status bar beside it so the two lines meet.
+fn settings_foot(cx: &mut Context<RustiumApp>) -> Div {
+    use crate::shortcuts::{self, Id};
+    let line = cx.theme().status_bar_border;
+    div()
+        .flex_shrink_0()
+        .h(px(crate::status_bar::HEIGHT))
+        .px_3()
+        .flex()
+        .items_center()
+        .border_t_1()
+        .border_color(line)
+        .child(
+            row("settings-item", Glyph::Control, shortcuts::get(Id::Settings).text(), false, cx)
+                .tooltip(shortcuts::tooltip(Id::Settings))
+                .cursor_pointer()
+                .on_click(cx.listener(|this, _, window, cx| crate::settings::open(this, None, window, cx))),
+        )
 }
 
 /// A group's small heading.

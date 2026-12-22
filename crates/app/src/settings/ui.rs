@@ -271,7 +271,7 @@ fn pick_folder(done: OnPicked, window: &mut Window, cx: &mut App) {
 pub fn link_button(id: impl Into<ElementId>, label: impl Into<SharedString>, url: &'static str, cx: &App) -> Button {
     Button::new(id)
         .xsmall()
-        .outline()
+        .ghost()
         .child(icons::with_label(Glyph::Link, label, cx))
         .tooltip(url)
         .on_click(move |_, _, cx| cx.open_url(url))

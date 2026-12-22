@@ -11,7 +11,7 @@ use gpui_kit::component::{ActiveTheme as _, Sizable as _, StyledExt as _, h_flex
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::face::{self, Cue, Look, Mood};
+use super::face::{Cue, Mood};
 use super::intent::Intent;
 use super::model::{ARCHIVE_BYTES, Status};
 use super::{CONTEXT, Talk};
@@ -308,7 +308,9 @@ fn footer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl I
         )
 }
 
-/// The orb for the toolbar tile: still, small.
-pub fn toolbar_face(dark: bool) -> impl IntoElement {
-    div().size(px(18.)).rounded_full().child(face::orb(Look::still(), !dark, false))
+/// The orb on the title bar's Just ask button: small, turning slowly as the
+/// window draws (see `OrbView::riding`).
+pub fn toolbar_face(app: &RustiumApp, dark: bool) -> impl IntoElement {
+    app.ask.toolbar_cue.set(Cue { well: !dark, ..Cue::default() });
+    div().size(px(18.)).rounded_full().child(app.ask.toolbar_orb.clone())
 }

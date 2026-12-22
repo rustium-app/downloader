@@ -230,6 +230,7 @@ toolbar-dark-appearance = গাঢ় থিম
 toolbar-tv-stop-choosing = স্ট্রিম করার জন্য বাছাই বন্ধ করুন
 toolbar-tv-sharing = আপনার ওয়াই-ফাইয়ে স্ট্রিম হচ্ছে। ঠিকানার জন্য ক্লিক করুন
 toolbar-tv-choose = টিভি বা ফোনে কী দেখবেন বেছে নিন
+toolbar-stream = স্ট্রিম
 
 ## Sidebar.
 
@@ -414,8 +415,6 @@ tour-welcome-title = Rustium Downloader-এ স্বাগতম
 tour-welcome = চলুন একবার চারপাশটা দেখে নিই। প্রায় এক মিনিট লাগবে, আর ? বোতাম থেকে যেকোনো সময় আবার দেখতে পারেন।
 tour-add-title = ডাউনলোড যোগ করুন
 tour-add = এখানে ওয়েব লিঙ্ক বা Magnet লিঙ্ক পেস্ট করুন, অথবা এখান থেকে .torrent ফাইল খুলুন। শর্টকাট হলো Ctrl+N আর Ctrl+O, আর উইন্ডোতে .torrent ফাইল টেনে এনে ছাড়তেও পারেন।
-tour-paste-title = পেস্ট করলেই শুরু
-tour-paste = অন্য কোথাও লিঙ্ক কপি করেছেন? পেস্ট বোতাম চাপুন, অথবা অ্যাপের যেকোনো জায়গায় Ctrl+V চাপুন, ডাউনলোড সঙ্গে সঙ্গে শুরু হবে।
 tour-pause-title = সব পজ বা আবার শুরু করুন
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = কমলা বোতাম সব ডাউনলোড পজ করে। সবুজ বোতাম সবগুলো যেখানে থেমেছিল সেখান থেকে আবার শুরু করে।

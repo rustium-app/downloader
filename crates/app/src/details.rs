@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use gpui_kit::component::button::Button;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::StyledExt as _;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -113,7 +113,7 @@ fn header(d: &DownloadSnapshot, torrent: bool, tab: DetailsTab, cx: &mut Context
                     this.child(
                         Button::new("details-stream")
                             .small()
-                            .outline()
+                            .ghost()
                             .child(icons::with_label(Glyph::Tv, if photo { t!("details-stream-photos") } else { t!("details-stream") }, cx))
                             .tooltip_with_action(t!("details-stream-tip"), &crate::shortcuts::StreamSelected, Some(crate::app::CONTEXT))
                             .on_click(cx.listener(move |this, _, window, cx| {

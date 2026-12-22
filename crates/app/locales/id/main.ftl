@@ -230,6 +230,7 @@ toolbar-dark-appearance = Tampilan gelap
 toolbar-tv-stop-choosing = Berhenti memilih yang akan di-streaming
 toolbar-tv-sharing = Sedang streaming di Wi-Fi Anda. Klik untuk melihat alamatnya
 toolbar-tv-choose = Pilih yang akan ditonton di TV atau ponsel
+toolbar-stream = Streaming
 
 ## Sidebar.
 
@@ -408,8 +409,6 @@ tour-welcome-title = Selamat datang di Rustium Downloader
 tour-welcome = Mari lihat-lihat sebentar. Hanya sekitar satu menit, dan bisa diulang kapan saja lewat tombol ? di bilah judul.
 tour-add-title = Tambah unduhan
 tour-add = Tempel link web atau link Magnet di sini, atau buka file .torrent dari sini. Pintasannya Ctrl+N dan Ctrl+O, dan Anda bisa menyeret file .torrent ke jendela.
-tour-paste-title = Tempel dan mulai
-tour-paste = Sudah menyalin link di tempat lain? Tekan Tempel, atau Ctrl+V di mana saja di aplikasi, dan unduhan langsung dimulai.
 tour-pause-title = Jeda atau lanjutkan semuanya
 # Amber and Green are the colours of the Pause all and Resume all buttons.
 tour-pause = Tombol kuning menjeda semua unduhan. Tombol hijau melanjutkan semuanya dari titik berhentinya.
