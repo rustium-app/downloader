@@ -214,7 +214,7 @@ async fn run(shared: &Arc<Shared>) -> anyhow::Result<()> {
 }
 
 /// Downloads one piece (trying each address), checks it, unpacks it into `bin`.
-async fn get(client: &reqwest::Client, piece: &Piece, bin: &Path, arrived: &mut dyn FnMut(u64)) -> anyhow::Result<()> {
+async fn get(client: &reqwest::Client, piece: &Piece, bin: &Path, arrived: &mut (dyn FnMut(u64) + Send)) -> anyhow::Result<()> {
     let work = bin.join(".kit");
     let _ = tokio::fs::remove_dir_all(&work).await;
     tokio::fs::create_dir_all(&work).await?;
@@ -272,7 +272,7 @@ async fn get(client: &reqwest::Client, piece: &Piece, bin: &Path, arrived: &mut 
 }
 
 /// Streams `url` into `path`; returns the file's SHA-256 (lowercase hex).
-async fn download(client: &reqwest::Client, url: &str, path: &Path, arrived: &mut dyn FnMut(u64)) -> anyhow::Result<String> {
+async fn download(client: &reqwest::Client, url: &str, path: &Path, arrived: &mut (dyn FnMut(u64) + Send)) -> anyhow::Result<String> {
     use tokio::io::AsyncWriteExt as _;
     let mut response = client.get(url).send().await?.error_for_status()?;
     let mut hasher = Sha256::new();

@@ -312,7 +312,7 @@ pub(crate) async fn fetch(
     client: &reqwest::Client,
     release: &Release,
     bin: &Path,
-    arrived: &mut dyn FnMut(u64),
+    arrived: &mut (dyn FnMut(u64) + Send),
 ) -> anyhow::Result<PathBuf> {
     tokio::fs::create_dir_all(bin).await?;
     let target = bin.join(exe("yt-dlp"));
