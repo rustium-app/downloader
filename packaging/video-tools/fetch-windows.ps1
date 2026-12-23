@@ -6,7 +6,7 @@
 # Store editions (Microsoft Store, Mac App Store, Google Play) are built with
 # `--no-default-features` and must NOT carry these files.
 #
-# Usage:  .\fetch-windows.ps1 -Out D:\builds\video-tools
+# Usage:  .\fetch-windows.ps1 -Out .\video-tools
 # Licences and sources of every file: see NOTICES.md in this folder.
 
 param(
