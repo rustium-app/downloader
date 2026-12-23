@@ -283,6 +283,8 @@ mod caption {
 /// rises in it as the file arrives (`filled`, when the size is known), and
 /// the download icon glides down through it, over and over, while data comes.
 pub fn downloading_tile(filled: Option<f32>, key: u64, cx: &App) -> impl IntoElement {
+    const TILE_INNER_SIZE: f32 = 38.;
+    const TILE_INNER_RADIUS: f32 = 9.;
     let level = filled.map(|f| f.clamp(0.06, 1.0));
     let ramp = crate::palette::download_ramp();
     div()
@@ -296,6 +298,12 @@ pub fn downloading_tile(filled: Option<f32>, key: u64, cx: &App) -> impl IntoEle
                     .right_0()
                     .bottom_0()
                     .h(relative(level))
+                    // GPUI clips to a plain rectangle, so the fill rounds its own
+                    // corners to stay inside the row's tile (40 px, 10 px corners,
+                    // a 1 px border: 38 px and 9 px inside). Near the top the top
+                    // corners round too, as far as the tile's own curve.
+                    .rounded_b(px(TILE_INNER_RADIUS))
+                    .rounded_t(px((TILE_INNER_RADIUS - (1.0 - level) * TILE_INNER_SIZE).max(0.)))
                     // Violet at the top of the fill, mint at the bottom, faint.
                     .bg(linear_gradient(180., linear_color_stop(ramp[4].opacity(0.34), 0.), linear_color_stop(ramp[0].opacity(0.16), 1.)))
                     // The surface of the fill catches the light.
