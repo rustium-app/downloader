@@ -1831,6 +1831,13 @@ phone-used-days =
 phone-pair-title = Sambungkan ponsel Anda
 phone-pair-scan = Buka Rustium Downloader di ponsel, lalu Pengaturan, Komputer Anda, dan pindai kode ini. Kamera ponsel juga bisa.
 phone-pair-once = Kode ini hanya berlaku sekali, selama 10 menit. Ponsel dan komputer ini harus di Wi-Fi yang sama.
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = Ingat ponsel ini
+phone-remember-line = Jika tidak, komputer ini melupakan ponsel saat Rustium Downloader ditutup.
+# Under a phone paired without that tick.
+phone-session = Dilupakan saat Rustium Downloader ditutup
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = Untuk jaringan rumah yang Anda percayai: koneksi di Wi-Fi Anda sendiri tidak dienkripsi.
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = Tersambung dengan { $phone }
 phone-paired-line = Link yang Anda kirim dari ponsel itu mulai diunduh di sini.

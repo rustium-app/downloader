@@ -1859,6 +1859,13 @@ phone-used-days = { $count ->
 phone-pair-title = Pair your phone
 phone-pair-scan = Open Rustium Downloader on your phone, then Settings, Your computer, and scan this code. The phone's camera works too.
 phone-pair-once = The code works once, for 10 minutes. Your phone and this computer need the same Wi-Fi.
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = Remember this phone
+phone-remember-line = Otherwise this computer forgets the phone when Rustium Downloader closes.
+# Under a phone paired without that tick.
+phone-session = Forgotten when Rustium Downloader closes
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = For a home network you trust: the link on your own Wi-Fi is not encrypted.
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = Paired with { $phone }
 phone-paired-line = Links you send from it start downloading here.

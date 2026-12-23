@@ -34,6 +34,10 @@ use store::{Check, Store};
 
 /// The port phones are told first; the next ones follow if it is taken.
 pub const PORT: u16 = 8201;
+/// This link's protocol version: in the pairing link (`v=`) and the status
+/// reply (`"link"`). Version 1 is plain HTTP on the home network; a phone
+/// app that meets a higher version asks to be updated.
+pub const LINK_VERSION: u32 = 1;
 /// Most requests handled at once.
 const MOST_AT_ONCE: usize = 16;
 /// Most downloads one status reply lists, newest first.
@@ -188,6 +192,13 @@ impl PhoneLink {
         lock(&self.inner.store).code_waiting()
     }
 
+    /// "Remember this phone", ticked or not on the computer's pairing screen:
+    /// whether the phone that pairs with the code showing is kept after
+    /// Rustium Downloader closes.
+    pub fn remember_code(&self, on: bool) {
+        lock(&self.inner.store).remember_code(on);
+    }
+
     /// The code on screen stops working (its screen was closed).
     pub fn drop_code(&self) {
         lock(&self.inner.store).drop_code();
@@ -222,9 +233,9 @@ impl PhoneLink {
     }
 }
 
-/// `rustium://pair?host=...&key=...&name=...`, the name percent-encoded.
+/// `rustium://pair?v=1&host=...&key=...&name=...`, the name percent-encoded.
 pub fn pairing_link(address: &str, key: &str, name: &str) -> String {
-    format!("rustium://pair?host={}&key={}&name={}", encode(address), encode(key), encode(name))
+    format!("rustium://pair?v={LINK_VERSION}&host={}&key={}&name={}", encode(address), encode(key), encode(name))
 }
 
 fn encode(text: &str) -> String {
@@ -311,7 +322,10 @@ fn answer(request: &http::Request, inner: &Inner) -> (u16, String) {
     let key = request.header("x-rustium-key").unwrap_or_default();
     let name = clean_name(request.header("x-rustium-phone"));
     let phone_id = clean_id(request.header("x-rustium-phone-id"));
-    let phone = match lock(&inner.store).check(key, name.as_deref(), phone_id) {
+    // A device may say itself whether to be remembered; the phone app doesn't,
+    // so the tick on the computer's pairing screen counts.
+    let remember = request.header("x-rustium-remember").map(|v| v.trim() == "1");
+    let phone = match lock(&inner.store).check(key, name.as_deref(), phone_id, remember) {
         Check::Known(phone) => phone,
         Check::Paired(phone) => {
             lock(&inner.events).push(Event::Paired { phone: phone.clone() });
@@ -328,6 +342,7 @@ fn answer(request: &http::Request, inner: &Inner) -> (u16, String) {
                 "down": activity.down,
                 "up": activity.up,
                 "items": activity.items,
+                "link": LINK_VERSION,
             });
             (200, body.to_string())
         }

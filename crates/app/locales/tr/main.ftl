@@ -1890,6 +1890,13 @@ phone-used-days =
 phone-pair-title = Telefonunuzu eşleyin
 phone-pair-scan = Telefonunuzda Rustium Downloader'ı açın, sonra Ayarlar içinde Bilgisayarınız bölümüne gidip bu kodu tarayın. Telefonun kamerası da işe yarar.
 phone-pair-once = Kod bir kez ve 10 dakika boyunca çalışır. Telefonunuz ve bu bilgisayar aynı Wi-Fi ağında olmalıdır.
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = Bu telefonu hatırla
+phone-remember-line = Aksi halde bu bilgisayar, Rustium Downloader kapandığında telefonu unutur.
+# Under a phone paired without that tick.
+phone-session = Rustium Downloader kapanınca unutulur
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = Güvendiğiniz bir ev ağı için: kendi Wi-Fi ağınızdaki bağlantı şifreli değildir.
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = { $phone } ile eşlendi
 phone-paired-line = Bu telefondan gönderdiğiniz linkler burada indirilmeye başlar.

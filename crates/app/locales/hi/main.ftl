@@ -1890,6 +1890,13 @@ phone-used-days =
 phone-pair-title = अपना फ़ोन पेयर करें
 phone-pair-scan = अपने फ़ोन पर Rustium Downloader खोलें, फिर "सेटिंग" में "आपका कंप्यूटर" खोलकर यह कोड स्कैन करें। फ़ोन का कैमरा भी काम करता है।
 phone-pair-once = कोड एक ही बार, 10 मिनट तक काम करता है। आपका फ़ोन और यह कंप्यूटर एक ही वाई-फ़ाई पर होने चाहिए।
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = इस फ़ोन को याद रखें
+phone-remember-line = वरना Rustium Downloader बंद होने पर यह कंप्यूटर फ़ोन को भूल जाता है।
+# Under a phone paired without that tick.
+phone-session = Rustium Downloader बंद होने पर भूल जाएगा
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = भरोसेमंद घरेलू नेटवर्क के लिए: आपके अपने वाई-फ़ाई पर यह कनेक्शन एन्क्रिप्ट नहीं होता।
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = { $phone } के साथ पेयर हो गया
 phone-paired-line = इससे भेजे गए लिंक यहां डाउनलोड होने लगेंगे।
