@@ -66,7 +66,11 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         .rounded_full()
         .cursor_pointer()
         .child(app.ask.orb.clone())
-        .tooltip(|window, cx| Tooltip::new(t!("ask-orb-tip", keys = super::talk_keys())).build(window, cx))
+        // The pointer stays on the face after a press, so the tip would sit over
+        // "Listening": it shows only while the face waits to be pressed.
+        .when(!matches!(mood, Mood::Listening | Mood::Thinking), |orb| {
+            orb.tooltip(|window, cx| Tooltip::new(t!("ask-orb-tip", keys = super::talk_keys())).build(window, cx))
+        })
         // One press listens, the next answers: nothing waits for the button to come up.
         .on_mouse_down(
             MouseButton::Left,
