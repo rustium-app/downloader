@@ -1,0 +1,43 @@
+name: Android sources
+
+# The full Android edition (the APK with video links) includes youtubedl-android, which is
+# GPL-3.0, so the source of everything it puts in the app goes on the release page that carries
+# the APK: youtubedl-android 0.18.1, its FFmpeg and Python, the Termux recipes they are built
+# from and the source of every library in them, each checked against its published SHA-256,
+# with SOURCES.txt saying where each file came from. See packaging/android-sources/.
+#
+# Run it by hand from the Actions tab once the release with the APK exists.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release that carries the Android APK, for example v0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-sources-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  sources:
+    name: Collect and upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch every source and check it
+        run: bash packaging/android-sources/fetch.sh "$RUNNER_TEMP/android-sources"
+
+      - name: Put them on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP"/android-sources/* --clobber --repo "$GITHUB_REPOSITORY"
