@@ -1446,6 +1446,13 @@ phone-used-days =
 phone-pair-title = Ghép nối điện thoại của bạn
 phone-pair-scan = Mở Rustium Downloader trên điện thoại, rồi vào Cài đặt, Máy tính của bạn và quét mã này. Camera của điện thoại cũng dùng được.
 phone-pair-once = Mã chỉ dùng được một lần, trong 10 phút. Điện thoại và máy tính này cần dùng cùng Wi-Fi.
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = Ghi nhớ điện thoại này
+phone-remember-line = Nếu không, máy tính này sẽ quên điện thoại khi Rustium Downloader đóng.
+# Under a phone paired without that tick.
+phone-session = Bị quên khi Rustium Downloader đóng
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = Dành cho mạng gia đình bạn tin cậy: kết nối trên Wi-Fi của bạn không được mã hóa.
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = Đã ghép nối với { $phone }
 phone-paired-line = Liên kết bạn gửi từ điện thoại đó sẽ bắt đầu tải xuống ở đây.

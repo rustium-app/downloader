@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::time::Duration;
 
 use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::{DialogClose, DialogFooter};
 use gpui_kit::component::notification::Notification;
 use gpui_kit::component::popover::{Popover, PopoverState};
@@ -33,6 +34,8 @@ static ACTIVITY: Mutex<Activity> = Mutex::new(Activity { down: 0, up: 0, items: 
 /// What phones asked for, done on the app's own thread.
 static JOBS: Mutex<Vec<Job>> = Mutex::new(Vec::new());
 static MENU_OPEN: AtomicBool = AtomicBool::new(false);
+/// "Remember this phone" on the pairing screen; unticked for each new code.
+static REMEMBER: AtomicBool = AtomicBool::new(false);
 /// The pairing screen is open; when it closes, its code stops working.
 static PAIRING_OPEN: AtomicBool = AtomicBool::new(false);
 static SCREEN: Mutex<Option<Screen>> = Mutex::new(None);
@@ -296,7 +299,7 @@ fn menu(_: &mut Window, cx: &mut Context<PopoverState>) -> impl IntoElement {
                     .flex_1()
                     .min_w_0()
                     .child(div().text_sm().truncate().child(phone.name.clone()))
-                    .child(div().text_xs().text_color(muted).child(last_used(phone.seen_at))),
+                    .child(div().text_xs().text_color(muted).child(if phone.remember { last_used(phone.seen_at) } else { t!("phone-session") })),
             )
             .child(
                 Button::new(SharedString::from(format!("remove-phone-{ix}")))
@@ -345,6 +348,7 @@ fn menu(_: &mut Window, cx: &mut Context<PopoverState>) -> impl IntoElement {
 
 /// The pairing screen: a fresh code, until a phone uses it.
 pub fn open_pairing(window: &mut Window, cx: &mut App) {
+    REMEMBER.store(false, Ordering::SeqCst);
     let screen = start()
         .and_then(|link| link.pairing(test_value("RUSTIUM_PHONE_HOST").as_deref()).map_err(|_| t!("phone-no-network")))
         .map(|pairing| {
@@ -396,6 +400,32 @@ fn pairing_body(screen: Option<Screen>, cx: &App) -> AnyElement {
                         ),
                 )
                 .child(div().text_xs().text_color(muted).text_center().child(t!("phone-pair-once")))
+                .child(
+                    v_flex()
+                        .w_full()
+                        .gap_1()
+                        .child(
+                            Checkbox::new("phone-remember")
+                                .checked(REMEMBER.load(Ordering::SeqCst))
+                                .label(t!("phone-remember"))
+                                .on_click(|checked, window, _| {
+                                    REMEMBER.store(*checked, Ordering::SeqCst);
+                                    if let Some(link) = running() {
+                                        link.remember_code(*checked);
+                                    }
+                                    window.refresh();
+                                }),
+                        )
+                        .child(div().pl(px(24.)).text_xs().text_color(muted).child(t!("phone-remember-line"))),
+                )
+                .child(
+                    h_flex()
+                        .w_full()
+                        .gap_2()
+                        .items_start()
+                        .child(icons::sized(Glyph::Info, 14., cx))
+                        .child(div().flex_1().text_xs().text_color(muted).child(t!("phone-trust"))),
+                )
                 .into_any_element()
         }
         Some(Screen::Paired(phone)) => v_flex()

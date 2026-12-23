@@ -1833,6 +1833,13 @@ phone-used-days =
 phone-pair-title = 配对你的手机
 phone-pair-scan = 在手机上打开 Rustium Downloader，进入“设置”中的“你的电脑”，然后扫描这个二维码。也可以用手机相机扫描。
 phone-pair-once = 二维码只能用一次，10 分钟内有效。手机和此电脑需要连接同一个 Wi-Fi。
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = 记住这部手机
+phone-remember-line = 否则，Rustium Downloader 关闭时这台电脑会忘记这部手机。
+# Under a phone paired without that tick.
+phone-session = Rustium Downloader 关闭时将被忘记
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = 适用于你信任的家庭网络：你自己的 Wi-Fi 上的连接没有加密。
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = 已与 { $phone } 配对
 phone-paired-line = 从这部手机发送的链接会在这里开始下载。

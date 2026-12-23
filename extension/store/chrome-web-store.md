@@ -39,9 +39,11 @@ Open source: github.com/rustium-app/downloader
 
 **Official URL / homepage:** https://rustium.app/downloader
 **Support URL:** https://github.com/rustium-app/downloader/issues
-**Privacy policy URL:** https://rustium.app/privacy (page still to be written; see privacy.md)
+**Privacy policy URL:** https://rustium.app/privacy/
 
-**Screenshots** (1280x800): the right-click menu on a link; the "Download links" panel; the video button over a video; the toolbar panel showing Connected. Take them from a test profile with sample pages only.
+**Screenshots** (1280x800), in D:\builds\shots\integrations\store\: 1-download-all-links.png (the "Download links" panel), 2-video-button.png (the video button over a video), 3-panel-connected.png (the toolbar panel showing Connected). Taken from a throwaway profile on sample pages only. The same three fit Edge Add-ons and Opera.
+
+**Small promo tile** (440x280): small-tile-440x280.png in the same folder.
 
 ## Privacy practices tab
 

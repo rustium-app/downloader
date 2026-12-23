@@ -97,6 +97,8 @@ fn pairs_adds_and_lists_like_the_phone() {
     let config = LinkConfig { data_dir: dir.clone(), name: "Living room PC".into(), loopback: true };
     let link = PhoneLink::start(config, fake.clone()).unwrap();
     let pairing = link.pairing(None).unwrap();
+    // "Remember this phone", ticked on the computer before the phone scans.
+    link.remember_code(true);
     assert_eq!(pairing.address, format!("127.0.0.1:{}", link.port()));
     assert_eq!(query(&pairing.link, "name"), "Living%20room%20PC");
     let key = query(&pairing.link, "key");
@@ -178,5 +180,28 @@ fn names_and_ids_from_headers() {
 #[test]
 fn the_link_text_reads_back() {
     let link = pairing_link("192.168.1.24:8201", "abc123", "Mum's PC & co");
-    assert_eq!(link, "rustium://pair?host=192.168.1.24:8201&key=abc123&name=Mum%27s%20PC%20%26%20co");
+    assert_eq!(link, "rustium://pair?v=1&host=192.168.1.24:8201&key=abc123&name=Mum%27s%20PC%20%26%20co");
+}
+
+#[test]
+fn a_phone_paired_without_the_tick_is_gone_after_a_restart() {
+    let dir = temp_dir();
+    let fake = Arc::new(Fake::default());
+    let config = || LinkConfig { data_dir: dir.clone(), name: "Living room PC".into(), loopback: true };
+    let link = PhoneLink::start(config(), fake.clone()).unwrap();
+    let pairing = link.pairing(None).unwrap();
+    assert_eq!(query(&pairing.link, "v"), "1");
+    let phone = Phone { host: pairing.address.clone(), key: query(&pairing.link, "key"), name: Some("Pixel 9"), id: Some("install-0123456789ab") };
+    let (status, body) = phone.call("GET", "/remote/v1/status", "");
+    assert_eq!((status, body["link"].as_u64()), (200, Some(1)), "the status names the link's version");
+    assert!(!link.phones()[0].remember);
+    assert!(!should_run(&dir), "nothing on disk, so the link won't even start next time");
+    // Rustium Downloader closes and opens again.
+    link.stop();
+    let link = PhoneLink::start(config(), fake).unwrap();
+    let phone = Phone { host: format!("127.0.0.1:{}", link.port()), ..phone };
+    assert_eq!(phone.call("GET", "/remote/v1/status", "").0, 401);
+    assert!(link.phones().is_empty());
+    link.stop();
+    std::fs::remove_dir_all(dir).ok();
 }

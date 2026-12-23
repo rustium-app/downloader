@@ -1890,6 +1890,13 @@ phone-used-days =
 phone-pair-title = Pareie seu celular
 phone-pair-scan = Abra o Rustium Downloader no celular, depois Configurações, Seu computador, e escaneie este código. A câmera do celular também funciona.
 phone-pair-once = O código vale uma vez, por 10 minutos. O celular e este computador precisam estar no mesmo Wi-Fi.
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = Lembrar este celular
+phone-remember-line = Caso contrário, este computador esquece o celular quando o Rustium Downloader é fechado.
+# Under a phone paired without that tick.
+phone-session = Esquecido quando o Rustium Downloader é fechado
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = Para uma rede doméstica de confiança: a conexão no seu próprio Wi-Fi não é criptografada.
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = Pareado com { $phone }
 phone-paired-line = Os links que você enviar dele começam a baixar aqui.

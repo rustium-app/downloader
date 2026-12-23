@@ -1833,6 +1833,13 @@ phone-used-days =
 phone-pair-title = スマートフォンとペアリング
 phone-pair-scan = スマートフォンで Rustium Downloader を開き、「設定」の「パソコン連携」でこのコードをスキャンしてください。スマートフォンのカメラでも読み取れます。
 phone-pair-once = コードは1回だけ、10分間使えます。スマートフォンとこのパソコンは同じ Wi-Fi に接続している必要があります。
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = このスマートフォンを記憶
+phone-remember-line = チェックしないと、Rustium Downloader を閉じたときにこのパソコンはスマートフォンを忘れます。
+# Under a phone paired without that tick.
+phone-session = Rustium Downloader を閉じると忘れられます
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = 信頼できる家庭のネットワーク向けです。自分の Wi-Fi 上でもこの接続は暗号化されません。
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = { $phone } とペアリングしました
 phone-paired-line = このスマートフォンから送ったリンクは、ここでダウンロードが始まります。

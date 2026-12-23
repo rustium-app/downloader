@@ -33,6 +33,14 @@ pub struct Phone {
     /// requests carrying it are taken with this key.
     #[serde(default)]
     phone_id: Option<String>,
+    /// Kept on disk. A phone paired without "Remember this phone" ticked on
+    /// the computer lives in memory only, until Rustium Downloader closes.
+    #[serde(skip, default = "remembered")]
+    pub remember: bool,
+}
+
+fn remembered() -> bool {
+    true
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -45,6 +53,8 @@ struct Saved {
 
 struct Code {
     key: String,
+    /// "Remember this phone" was ticked on the computer's pairing screen.
+    remember: bool,
     made: Instant,
 }
 
@@ -61,6 +71,8 @@ pub enum Check {
 pub struct Store {
     path: PathBuf,
     saved: Saved,
+    /// Phones paired for this run only (see `Phone::remember`).
+    session: Vec<Phone>,
     code: Option<Code>,
 }
 
@@ -68,7 +80,7 @@ impl Store {
     pub fn load(data_dir: &Path) -> Store {
         let path = file(data_dir);
         let saved = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        Store { path, saved, code: None }
+        Store { path, saved, session: Vec::new(), code: None }
     }
 
     fn save(&self) {
@@ -93,15 +105,24 @@ impl Store {
         }
     }
 
+    /// Every paired phone: the remembered ones, then this run's.
     pub fn phones(&self) -> Vec<Phone> {
-        self.saved.phones.clone()
+        self.saved.phones.iter().chain(&self.session).cloned().collect()
     }
 
     /// Makes a new pairing code, replacing the one on screen. Returns its key.
     pub fn new_code(&mut self) -> String {
         let key = new_key();
-        self.code = Some(Code { key: key.clone(), made: Instant::now() });
+        self.code = Some(Code { key: key.clone(), remember: false, made: Instant::now() });
         key
+    }
+
+    /// "Remember this phone" on the computer's pairing screen, for the
+    /// phone that pairs with the code showing.
+    pub fn remember_code(&mut self, on: bool) {
+        if let Some(code) = &mut self.code {
+            code.remember = on;
+        }
     }
 
     pub fn drop_code(&mut self) {
@@ -115,13 +136,20 @@ impl Store {
 
     /// Checks a request's key. `name` and `phone_id` come from the phone's
     /// `X-Rustium-Phone` and `X-Rustium-Phone-Id` headers, already cleaned.
-    pub fn check(&mut self, key: &str, name: Option<&str>, phone_id: Option<&str>) -> Check {
+    /// `remember` only matters when this request pairs a new phone: the
+    /// device's own say, or None for the tick on the computer's screen.
+    pub fn check(&mut self, key: &str, name: Option<&str>, phone_id: Option<&str>, remember: Option<bool>) -> Check {
         if key.is_empty() || key.len() > 128 {
             return Check::Refused;
         }
         let hash = hash_key(key);
         let now = unix_now();
-        if let Some(phone) = self.saved.phones.iter_mut().find(|p| same(p.key_hash.as_bytes(), hash.as_bytes())) {
+        let is_it = |p: &&mut Phone| same(p.key_hash.as_bytes(), hash.as_bytes());
+        let found = match self.saved.phones.iter_mut().find(is_it) {
+            Some(phone) => Some((phone, true)),
+            None => self.session.iter_mut().find(is_it).map(|phone| (phone, false)),
+        };
+        if let Some((phone, on_disk)) = found {
             let mut changed = false;
             match (&phone.phone_id, phone_id) {
                 (Some(mine), theirs) if theirs != Some(mine.as_str()) => return Check::Refused,
@@ -138,7 +166,7 @@ impl Store {
             changed |= now >= phone.seen_at + SEEN_EVERY;
             phone.seen_at = now;
             let name = phone.name.clone();
-            if changed {
+            if changed && on_disk {
                 self.save();
             }
             return Check::Known(name);
@@ -147,25 +175,37 @@ impl Store {
             .code
             .as_ref()
             .is_some_and(|c| c.made.elapsed() < CODE_LIFE && same(c.key.as_bytes(), key.as_bytes()));
-        if !fresh || self.saved.phones.len() >= MOST_PHONES {
+        if !fresh || self.saved.phones.len() + self.session.len() >= MOST_PHONES {
             return Check::Refused;
         }
+        let remember = remember.unwrap_or_else(|| self.code.as_ref().is_some_and(|c| c.remember));
         self.code = None;
         let name = name.unwrap_or("Phone").to_string();
-        self.saved.phones.push(Phone {
+        let phone = Phone {
             id: format!("p{}", &uuid::Uuid::new_v4().simple().to_string()[..10]),
             name: name.clone(),
             paired_at: now,
             seen_at: now,
             key_hash: hash,
             phone_id: phone_id.map(str::to_string),
-        });
-        self.save();
+            remember,
+        };
+        if remember {
+            self.saved.phones.push(phone);
+            self.save();
+        } else {
+            self.session.push(phone);
+        }
         Check::Paired(name)
     }
 
     /// Forgets a phone. Returns whether it was paired.
     pub fn remove(&mut self, id: &str) -> bool {
+        let in_session = self.session.len();
+        self.session.retain(|p| p.id != id);
+        if self.session.len() != in_session {
+            return true;
+        }
         let before = self.saved.phones.len();
         self.saved.phones.retain(|p| p.id != id);
         let removed = self.saved.phones.len() != before;
@@ -230,6 +270,36 @@ mod tests {
     }
 
     #[test]
+    fn an_unticked_phone_is_gone_after_a_restart_and_a_ticked_one_stays() {
+        let dir = temp_dir();
+        let mut store = Store::load(&dir);
+        // Not ticked: in memory only.
+        let quick = store.new_code();
+        assert_eq!(store.check(&quick, Some("Tablet"), Some("tablet-0123456789ab"), None), Check::Paired("Tablet".into()));
+        assert_eq!(store.check(&quick, None, Some("tablet-0123456789ab"), None), Check::Known("Tablet".into()));
+        assert!(!store.phones()[0].remember);
+        assert!(!has_phones(&dir), "nothing about it on disk");
+        // Ticked on the computer's screen before the phone scanned.
+        let kept = store.new_code();
+        store.remember_code(true);
+        assert_eq!(store.check(&kept, Some("Galaxy"), Some("galaxy-0123456789ab"), None), Check::Paired("Galaxy".into()));
+        assert_eq!(store.phones().len(), 2);
+        // Rustium Downloader closes and opens again.
+        let mut store = Store::load(&dir);
+        assert_eq!(store.phones().iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Galaxy"]);
+        assert_eq!(store.check(&quick, None, Some("tablet-0123456789ab"), None), Check::Refused);
+        assert_eq!(store.check(&kept, None, Some("galaxy-0123456789ab"), None), Check::Known("Galaxy".into()));
+        // Remove works on both kinds.
+        let mut store = Store::load(&dir);
+        let quick = store.new_code();
+        store.check(&quick, Some("Tablet"), None, None);
+        let id = store.phones().iter().find(|p| !p.remember).unwrap().id.clone();
+        assert!(store.remove(&id));
+        assert_eq!(store.phones().len(), 1);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
     fn keys_are_long_and_new() {
         let (a, b) = (new_key(), new_key());
         assert_eq!(a.len(), 28);
@@ -241,22 +311,22 @@ mod tests {
     fn a_code_pairs_one_phone_once() {
         let dir = temp_dir();
         let mut store = Store::load(&dir);
-        assert_eq!(store.check("nothing", None, None), Check::Refused);
+        assert_eq!(store.check("nothing", None, None, Some(true)), Check::Refused);
         let key = store.new_code();
         assert!(store.code_waiting());
-        assert_eq!(store.check(&key, Some("Galaxy"), Some("phone-one-0123456")), Check::Paired("Galaxy".into()));
+        assert_eq!(store.check(&key, Some("Galaxy"), Some("phone-one-0123456"), Some(true)), Check::Paired("Galaxy".into()));
         assert!(!store.code_waiting());
         // The same phone again: known. Another phone with the same key: refused.
-        assert_eq!(store.check(&key, Some("Galaxy"), Some("phone-one-0123456")), Check::Known("Galaxy".into()));
-        assert_eq!(store.check(&key, Some("Other"), Some("phone-two-0123456")), Check::Refused);
-        assert_eq!(store.check(&key, None, None), Check::Refused);
+        assert_eq!(store.check(&key, Some("Galaxy"), Some("phone-one-0123456"), Some(true)), Check::Known("Galaxy".into()));
+        assert_eq!(store.check(&key, Some("Other"), Some("phone-two-0123456"), Some(true)), Check::Refused);
+        assert_eq!(store.check(&key, None, None, Some(true)), Check::Refused);
         // Kept on disk as a hash only.
         let text = std::fs::read_to_string(file(&dir)).unwrap();
         assert!(!text.contains(&key));
         assert!(has_phones(&dir));
         let id = store.phones()[0].id.clone();
         assert!(store.remove(&id));
-        assert_eq!(store.check(&key, Some("Galaxy"), Some("phone-one-0123456")), Check::Refused);
+        assert_eq!(store.check(&key, Some("Galaxy"), Some("phone-one-0123456"), Some(true)), Check::Refused);
         assert!(!has_phones(&dir));
         std::fs::remove_dir_all(dir).ok();
     }
@@ -268,13 +338,13 @@ mod tests {
         let key = store.new_code();
         store.age_code(CODE_LIFE + Duration::from_secs(1));
         assert!(!store.code_waiting());
-        assert_eq!(store.check(&key, None, None), Check::Refused);
+        assert_eq!(store.check(&key, None, None, Some(true)), Check::Refused);
         // A phone that sends no id is paired by its key alone, then learns its id.
         let key = store.new_code();
-        assert_eq!(store.check(&key, None, None), Check::Paired("Phone".into()));
-        assert_eq!(store.check(&key, Some("iPhone"), None), Check::Known("iPhone".into()));
-        assert_eq!(store.check(&key, None, Some("phone-three-01234")), Check::Known("iPhone".into()));
-        assert_eq!(store.check(&key, None, None), Check::Refused);
+        assert_eq!(store.check(&key, None, None, Some(true)), Check::Paired("Phone".into()));
+        assert_eq!(store.check(&key, Some("iPhone"), None, Some(true)), Check::Known("iPhone".into()));
+        assert_eq!(store.check(&key, None, Some("phone-three-01234"), Some(true)), Check::Known("iPhone".into()));
+        assert_eq!(store.check(&key, None, None, Some(true)), Check::Refused);
         // The port and the phones come back after a restart.
         store.set_port(8202);
         let again = Store::load(&dir);

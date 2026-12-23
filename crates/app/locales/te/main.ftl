@@ -1891,6 +1891,13 @@ phone-used-days =
 phone-pair-title = మీ ఫోన్‌ను జత చేయండి
 phone-pair-scan = మీ ఫోన్‌లో Rustium Downloaderను తెరిచి, సెట్టింగ్‌లు, మీ కంప్యూటర్‌కు వెళ్లి, ఈ కోడ్‌ను స్కాన్ చేయండి. ఫోన్ కెమెరా కూడా పనిచేస్తుంది.
 phone-pair-once = ఈ కోడ్ ఒక్కసారి మాత్రమే, 10 నిమిషాల పాటు పనిచేస్తుంది. మీ ఫోన్, ఈ కంప్యూటర్ ఒకే Wi-Fiలో ఉండాలి.
+# A tick box on the pairing screen, unticked for each new code.
+phone-remember = ఈ ఫోన్‌ను గుర్తుంచుకో
+phone-remember-line = లేకపోతే Rustium Downloader మూసినప్పుడు ఈ కంప్యూటర్ ఫోన్‌ను మర్చిపోతుంది.
+# Under a phone paired without that tick.
+phone-session = Rustium Downloader మూసినప్పుడు మర్చిపోతుంది
+# Under the pairing screen: the link is plain, so it is for a network you trust.
+phone-trust = మీరు నమ్మే ఇంటి నెట్‌వర్క్ కోసం: మీ సొంత Wi-Fiలో ఈ కనెక్షన్ ఎన్‌క్రిప్ట్ కాదు.
 # { $phone } is the phone's name, such as "Pixel 9".
 phone-paired = { $phone }తో జత అయింది
 phone-paired-line = దాని నుండి మీరు పంపే లింక్‌లు ఇక్కడ డౌన్‌లోడ్ అవ్వడం మొదలవుతాయి.

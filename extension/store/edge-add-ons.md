@@ -15,7 +15,7 @@ Send links, pages of links and videos to Rustium Downloader, the free download m
 
 **Search terms** (7 at most): download manager, downloader, download links, link grabber, torrent, batch download, resume downloads
 
-**Privacy policy URL:** https://rustium.app/privacy (page still to be written; see privacy.md)
+**Privacy policy URL:** https://rustium.app/privacy/
 **Website:** https://rustium.app/downloader
 **Support:** https://github.com/rustium-app/downloader/issues
 
