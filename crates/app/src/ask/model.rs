@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 /// Where the model comes from: the sherpa-onnx release that packs it.
 pub const URL: &str =
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27.tar.bz2";
-/// The packed file: its size and fingerprint, measured 18 Dec 2026.
+/// The packed file: its size and fingerprint.
 pub const ARCHIVE_BYTES: u64 = 29_858_559;
 const ARCHIVE_SHA256: &str = "9ec31b342d8fa3240c3b81b8f82e1cf7e3ac467c93ca5a999b741d5887164f8d";
 /// What is kept from it: (name, bytes, SHA-256).

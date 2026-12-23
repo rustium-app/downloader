@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
@@ -292,6 +292,7 @@ row-over-networks =
     }
 row-torrent-details = Mengambil detail torrent
 row-video-details = Mengambil detail video
+row-video-needs-sign-in = Perlu login: pilih browser Anda di Login pada Tambah unduhan, lalu coba lagi
 row-connecting = Menghubungkan
 row-checking = Memeriksa file yang tersimpan
 row-finding-peers = Mencari peer
@@ -1370,6 +1371,16 @@ video-count =
        *[other] { $count } video
     }
 video-live = Siaran langsung belum bisa diunduh.
+video-needs-sign-in = { $site } meminta Anda login untuk video ini. Pilih browser yang Anda pakai untuknya di Login di bawah, lalu coba lagi.
+video-setup-needed = Unduhan video memerlukan beberapa program bantu gratis (yt-dlp dan alatnya), diunduh sekali: { $size }. Setiap file diperiksa sebelum dipakai.
+video-setup-get = Ambil alat video
+video-setup-tip = Unduh sekarang dan cocokkan setiap file dengan checksum yang diterbitkan
+video-setup-running = Mengambil alat video
+video-setup-progress = { $done } dari { $total }
+video-setup-starting = Memulai
+video-setup-failed = Alat video tidak bisa disiapkan: { $reason }
+video-setup-first = Ambil alat video dulu, lalu tambahkan videonya.
+video-setup-first-title = Satu langkah dulu
 # Labels in front of each row of choices.
 video-quality = Kualitas
 video-sound-only = Audio saja

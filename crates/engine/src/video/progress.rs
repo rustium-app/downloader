@@ -130,8 +130,14 @@ impl Tally {
 pub(crate) fn friendly(error: &str) -> String {
     let e = error.to_ascii_lowercase();
     let says = |words: &[&str]| words.iter().any(|w| e.contains(w));
-    if says(&["sign in to confirm", "login required", "log in", "cookies", "private video", "members-only", "join this channel"]) {
-        "This video needs you signed in. Turn on browser sign-in in the Add dialog, then try again.".into()
+    // yt-dlp's own words when a site wants a signed-in visitor (checked 22 Dec 2026 on
+    // Facebook, Reddit, Vimeo and Instagram); most also suggest cookies.
+    let signed_out = [
+        "sign in", "log in", "login", "logged-in", "logged in", "cookies", "authentication", "private video",
+        "members-only", "join this channel", "age-restricted", "confirm your age", "rate-limit",
+    ];
+    if says(&signed_out) {
+        super::SIGN_IN_NEEDED.into()
     } else if says(&["requested format is not available"]) {
         "That quality isn't available for this video. Try Best.".into()
     } else if says(&["video unavailable", "has been removed", "not available", "does not exist", "http error 404"]) {
@@ -197,7 +203,16 @@ mod tests {
 
     #[test]
     fn errors_become_short_sentences() {
-        assert!(friendly("[youtube] x: Sign in to confirm you're not a bot").contains("signed in"));
+        assert!(super::super::needs_sign_in(&friendly("[youtube] x: Sign in to confirm you're not a bot")));
+        // Real messages, 22 Dec 2026.
+        for said in [
+            "[Reddit] 6rrwyj: Account authentication is required. Use --cookies-from-browser or --cookies for the authentication.",
+            "[vimeo] 33951933: The web client only works when logged-in. Use --cookies, --cookies-from-browser",
+            "[facebook] 1157427542437064: No video found. Check if this post is accessible in your browser without being logged-in.",
+            "[Instagram] Chunk8-jurw: Requested content is not available, rate-limit reached or login required",
+        ] {
+            assert!(super::super::needs_sign_in(&friendly(said)), "{said}");
+        }
         assert_eq!(friendly("[youtube] x: Video unavailable"), "This video isn't available.");
         assert!(friendly("Requested format is not available. Use --list-formats").contains("quality"));
         assert_eq!(friendly("[generic] Unsupported URL: https://e.com"), "No video was found at this link.");

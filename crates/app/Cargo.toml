@@ -3,7 +3,7 @@ name = "rustium-downloader"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Rustium Downloader: a fast download manager for Windows, written in Rust"
+description = "Rustium Downloader: a fast download manager for Windows and Mac, written in Rust"
 
 [features]
 default = ["video-sites"]

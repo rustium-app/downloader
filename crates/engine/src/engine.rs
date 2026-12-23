@@ -341,6 +341,18 @@ impl Engine {
         self.shared().rt.spawn(crate::video::tools::check(shared, forced));
     }
 
+    /// Whether the one-time video setup (yt-dlp, ffmpeg, Deno) is needed, running, failed or
+    /// done. Cheap: it only looks at files.
+    pub fn video_setup(&self) -> crate::video::VideoSetup {
+        crate::video::kit::state(self.shared())
+    }
+
+    /// Starts the one-time video setup in the background; `video_setup` follows it.
+    pub fn start_video_setup(&self) {
+        let shared = self.shared().clone();
+        self.shared().rt.spawn(crate::video::kit::install(shared));
+    }
+
     /// The browser whose sign-in video downloads may use. None (the default): no cookies.
     pub fn video_cookies(&self) -> Option<crate::video::CookieBrowser> {
         *lock(&self.shared().video.cookies)

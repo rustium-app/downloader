@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 ## Numbers, sizes, speeds and times. Code puts the number in; only the words and the
@@ -291,6 +291,7 @@ row-over-networks = { $count ->
 }
 row-torrent-details = Récupération des infos du torrent
 row-video-details = Récupération des infos de la vidéo
+row-video-needs-sign-in = Connexion requise : choisissez votre navigateur dans Connexion, sous Ajouter un téléchargement, puis réessayez
 row-connecting = Connexion en cours
 row-checking = Vérification des fichiers sur le disque
 row-finding-peers = Recherche de pairs
@@ -1380,6 +1381,16 @@ video-count = { $count ->
    *[other] { $count } vidéos
 }
 video-live = Les vidéos en direct ne peuvent pas encore être téléchargées.
+video-needs-sign-in = { $site } demande d'être connecté pour cette vidéo. Choisissez ci-dessous, dans Connexion, le navigateur où vous l'utilisez, puis réessayez.
+video-setup-needed = Les téléchargements de vidéos ont besoin de quelques programmes d'aide gratuits (yt-dlp et ses outils), téléchargés une seule fois : { $size }. Chaque fichier est vérifié avant utilisation.
+video-setup-get = Obtenir les outils vidéo
+video-setup-tip = Les télécharger maintenant et vérifier chaque fichier avec sa somme de contrôle publiée
+video-setup-running = Récupération des outils vidéo
+video-setup-progress = { $done } sur { $total }
+video-setup-starting = Démarrage
+video-setup-failed = Impossible d'installer les outils vidéo : { $reason }
+video-setup-first = Obtenez d'abord les outils vidéo, puis ajoutez la vidéo.
+video-setup-first-title = Une étape d'abord
 # Labels in front of each row of choices.
 video-quality = Qualité
 video-sound-only = Son uniquement

@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 ## Numbers, sizes, speeds and times. Code puts the number in; only the words and the
@@ -293,6 +293,8 @@ row-over-networks = { $count ->
 }
 row-torrent-details = Getting the torrent's details
 row-video-details = Getting the video's details
+# A video download stopped because the site wants the person signed in.
+row-video-needs-sign-in = Needs you signed in: choose your browser under Sign-in in Add a download, then try again
 row-connecting = Connecting
 row-checking = Checking the files on disk
 row-finding-peers = Looking for peers
@@ -1390,6 +1392,18 @@ video-count =
        *[other] { $count } videos
     }
 video-live = Live streams can't be downloaded yet.
+# A video look-up failed because the site wants the person signed in. { $site } is its address, such as "facebook.com".
+video-needs-sign-in = { $site } needs you signed in for this video. Choose the browser you use it in under Sign-in below, then try again.
+# The one-time video setup in the Add dialog. { $size }, { $done } and { $total } are sizes such as "150 MB"; { $reason } is a short sentence in English.
+video-setup-needed = Video downloads need a few free helper programs (yt-dlp and the tools it uses), downloaded once: { $size }. Each file is checked before it is used.
+video-setup-get = Get video tools
+video-setup-tip = Download them now and check each file against its published checksum
+video-setup-running = Getting the video tools
+video-setup-progress = { $done } of { $total }
+video-setup-starting = Starting
+video-setup-failed = The video tools could not be set up: { $reason }
+video-setup-first = Get the video tools first, then add the video.
+video-setup-first-title = One step first
 # Labels in front of each row of choices.
 video-quality = Quality
 video-sound-only = Sound only

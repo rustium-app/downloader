@@ -147,12 +147,17 @@ fn format_args(args: &mut Vec<OsString>, options: &VideoOptions, ffmpeg: bool) {
                 push(args, &["--merge-output-format", "mp4/mkv"]);
             }
             if let Some(subs) = &options.subtitles {
-                push(args, &["--write-subs", "--sub-langs", &subs.lang]);
+                push(args, &["--sub-langs", &subs.lang]);
                 if subs.auto {
                     args.push("--write-auto-subs".into());
                 }
                 if ffmpeg {
+                    // Into the video only: with --write-subs as well, yt-dlp would also leave
+                    // a loose .vtt file beside it.
                     args.push("--embed-subs".into());
+                } else {
+                    // Nothing can embed them: they stay beside the video as a file.
+                    args.push("--write-subs".into());
                 }
             }
         }
@@ -267,6 +272,9 @@ mod tests {
         assert!(has_pair(&a, "--sub-langs", "en"));
         assert!(a.contains(&"--write-auto-subs".to_string()));
         assert!(a.contains(&"--embed-subs".to_string()));
+        assert!(!a.contains(&"--write-subs".to_string()), "embedded only, no loose subtitle file");
+        let plain = sample(VideoQuality::Best, Some(Subtitles { lang: "en".into(), auto: false }), false);
+        assert!(plain.contains(&"--write-subs".to_string()) && !plain.contains(&"--embed-subs".to_string()));
         assert!(has_pair(&a, "-f", "bv*+ba/b"));
         assert!(!a.iter().any(|s| s.starts_with("res")), "Best is not capped");
         let audio = sample(VideoQuality::AudioM4a, Some(Subtitles { lang: "en".into(), auto: false }), true);

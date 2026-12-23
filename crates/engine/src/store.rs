@@ -6,13 +6,15 @@ use crate::download::sidecar;
 use crate::state::{Entry, List};
 use crate::torrent;
 use crate::limit::Tuning;
-use crate::types::{DownloadId, DownloadState, NetworkId, NetworkShare, Source, SpeedLimits};
+use crate::types::{ConnectionFlow, DownloadId, DownloadState, NetworkId, NetworkShare, PeerFlow, Source, SpeedLimits};
 use serde::{Deserialize, Serialize};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 pub(crate) const FILE_NAME: &str = "downloads.json";
+/// Peers of a torrent's last run kept in the list (most bytes first).
+const KEPT_PEERS: usize = 40;
 const VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -87,6 +89,13 @@ pub(crate) struct StoredDownload {
     /// Torrents: peers that were connected recently, tried first on the next start.
     #[serde(default)]
     pub peers: Vec<String>,
+    /// Web downloads: the last run's connections (number, network id, bytes), so a finished
+    /// download still shows them after a restart.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flow: Vec<(u32, String, u64)>,
+    /// Torrents: the last run's peers (address, program, bytes received, bytes sent).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flow_peers: Vec<(String, Option<String>, u64, u64)>,
     /// Video downloads: options, title and file name.
     #[cfg(feature = "video-sites")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -203,6 +212,13 @@ pub(crate) fn to_stored(e: &Entry) -> StoredDownload {
         up_limit: e.tuning.up(),
         connections: e.tuning.connections().unwrap_or(0),
         peers: e.current_peers().iter().map(|p| p.to_string()).collect(),
+        flow: e.flow_conns.iter().map(|c| (c.number, c.network.0.clone(), c.bytes)).collect(),
+        flow_peers: e
+            .flow_peers
+            .iter()
+            .take(KEPT_PEERS)
+            .map(|p| (p.addr.clone(), p.client.clone(), p.down_bytes, p.up_bytes))
+            .collect(),
         #[cfg(feature = "video-sites")]
         video: e.video.as_ref().map(crate::video::entries::to_stored),
     }
@@ -224,6 +240,30 @@ pub(crate) fn restore(file: &StoreFile) -> List {
         e.added_at = d.added_at;
         e.tuning = std::sync::Arc::new(Tuning::new(d.down_limit, d.up_limit, d.connections));
         e.peers = d.peers.iter().filter_map(|p| p.parse().ok()).collect();
+        // The last run's traffic, at rest: a finished download keeps its connection list.
+        e.flow_conns = d
+            .flow
+            .iter()
+            .map(|(number, network, bytes)| ConnectionFlow {
+                number: *number,
+                network: NetworkId(network.clone()),
+                bytes: *bytes,
+                speed_bps: 0,
+                open: false,
+            })
+            .collect();
+        e.flow_peers = d
+            .flow_peers
+            .iter()
+            .map(|(addr, client, down, up)| PeerFlow {
+                addr: addr.clone(),
+                client: client.clone(),
+                down_bytes: *down,
+                up_bytes: *up,
+                down_bps: 0,
+                up_bps: 0,
+            })
+            .collect();
         e.etag = d.etag.clone();
         e.last_modified = d.last_modified.clone();
         e.shares = d
@@ -286,6 +326,28 @@ pub(crate) fn to_file(list: &List, disabled_networks: Vec<String>, limits: Speed
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_finished_download_keeps_its_connections() {
+        let json = r#"{"version":1,"next_id":3,"downloads":[
+            {"id":1,"url":"https://e.com/a.zip","file_name":"a.zip","path":"a.zip","state":"completed",
+             "source":"http","flow":[[1,"wifi",600],[2,"phone",400]]},
+            {"id":2,"url":"magnet:?xt=urn:btih:c9e15763f722f23e98a29decdfae341b98d53056","file_name":"t",
+             "path":"t","state":"completed","source":"torrent",
+             "flow_peers":[["203.0.113.7:51413","qBittorrent/4.6.2",900,10]]}
+        ]}"#;
+        let file: StoreFile = serde_json::from_str(json).unwrap();
+        let list = restore(&file);
+        let web = &list.entries[0];
+        assert_eq!(web.flow_conns.len(), 2);
+        let second = &web.flow_conns[1];
+        assert_eq!((second.number, second.network.0.as_str(), second.bytes), (2, "phone", 400));
+        assert!(web.flow_conns.iter().all(|c| !c.open && c.speed_bps == 0), "at rest after a restart");
+        assert_eq!(list.entries[1].flow_peers[0].client.as_deref(), Some("qBittorrent/4.6.2"));
+        let again = to_file(&list, Vec::new(), SpeedLimits::default());
+        assert_eq!(again.downloads[0].flow, file.downloads[0].flow);
+        assert_eq!(again.downloads[1].flow_peers, file.downloads[1].flow_peers);
+    }
 
     #[test]
     fn sources_this_build_lacks_are_left_out_not_fatal() {

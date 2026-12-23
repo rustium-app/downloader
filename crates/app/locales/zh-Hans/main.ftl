@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
@@ -292,6 +292,7 @@ row-over-networks =
     }
 row-torrent-details = 正在获取种子详情
 row-video-details = 正在获取视频详情
+row-video-needs-sign-in = 需要登录：请在“添加下载”的“登录”中选择你的浏览器，然后重试
 row-connecting = 正在连接
 row-checking = 正在检查磁盘上的文件
 row-finding-peers = 正在寻找共享用户
@@ -1372,6 +1373,16 @@ video-count =
        *[other] { $count }个视频
     }
 video-live = 暂时无法下载直播。
+video-needs-sign-in = { $site } 要求登录后才能获取此视频。请在下方“登录”中选择你访问该网站所用的浏览器，然后重试。
+video-setup-needed = 下载视频需要几个免费的辅助程序（yt-dlp 及其工具），只需下载一次：{ $size }。每个文件在使用前都会校验。
+video-setup-get = 获取视频工具
+video-setup-tip = 立即下载，并用公布的校验值核对每个文件
+video-setup-running = 正在获取视频工具
+video-setup-progress = { $done } / { $total }
+video-setup-starting = 正在开始
+video-setup-failed = 无法设置视频工具：{ $reason }
+video-setup-first = 请先获取视频工具，然后再添加视频。
+video-setup-first-title = 先做一步
 # Labels in front of each row of choices.
 video-quality = 画质
 video-sound-only = 仅音频

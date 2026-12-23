@@ -17,6 +17,7 @@
 
 pub(crate) mod args;
 pub(crate) mod entries;
+pub(crate) mod kit;
 pub(crate) mod probe;
 pub(crate) mod proc;
 pub(crate) mod progress;
@@ -277,6 +278,19 @@ pub struct VideoRequest {
     pub thumbnail_url: Option<String>,
 }
 
+/// The one-time video setup (yt-dlp, ffmpeg and Deno, fetched on first use).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VideoSetup {
+    /// Everything video downloads need is here.
+    Ready,
+    /// A one-time download of about this many bytes is needed first.
+    Needed { bytes: u64 },
+    /// Downloading: bytes so far of the total.
+    Running { done: u64, total: u64 },
+    /// It stopped; the reason in a short sentence.
+    Failed(String),
+}
+
 /// How the last update check of yt-dlp went.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum UpdateStatus {
@@ -300,8 +314,20 @@ pub struct VideoTools {
     pub update: UpdateStatus,
 }
 
-/// Sites whose links are videos or posts with video, looked up as soon as they are pasted.
-/// Links to other sites can still be looked up on request ("Look for a video").
+/// What a look-up or a download says when the site wants the user signed in. The app shows its
+/// own words for it (see `needs_sign_in`), which point to the Sign-in choice.
+pub const SIGN_IN_NEEDED: &str =
+    "This site needs you signed in for this video. Choose your browser under Sign-in in the Add dialog, then try again.";
+
+/// Whether a look-up or download failed because the site wants the user signed in.
+pub fn needs_sign_in(message: &str) -> bool {
+    message == SIGN_IN_NEEDED
+}
+
+/// Sites whose links are videos or posts with video, looked up as soon as they are pasted
+/// (each one yt-dlp supports, checked 22 Dec 2026 against yt-dlp 2026.12.12). Links to other
+/// sites can still be looked up on request ("Look for a video"). Threads is not here: yt-dlp
+/// can't read it.
 const VIDEO_HOSTS: &[&str] = &[
     "youtube.com",
     "youtu.be",
@@ -322,8 +348,6 @@ const VIDEO_HOSTS: &[&str] = &[
     "soundcloud.com",
     "bilibili.com",
     "bsky.app",
-    "threads.net",
-    "threads.com",
     "pinterest.com",
     "pin.it",
     "rumble.com",
@@ -337,6 +361,23 @@ const VIDEO_HOSTS: &[&str] = &[
     "nicovideo.jp",
     "linkedin.com",
     "snapchat.com",
+    "tumblr.com",
+    "flickr.com",
+    "flic.kr",
+    "imgur.com",
+    "9gag.com",
+    "weibo.com",
+    "weibo.cn",
+    "loom.com",
+    "bitchute.com",
+    "coub.com",
+    "odysee.com",
+    "archive.org",
+    "likee.video",
+    "douyin.com",
+    "xiaohongshu.com",
+    "youku.com",
+    "tv.naver.com",
 ];
 
 fn host_of(link: &str) -> Option<String> {
@@ -347,12 +388,21 @@ fn host_of(link: &str) -> Option<String> {
     Some(url.host_str()?.trim_end_matches('.').to_ascii_lowercase())
 }
 
-/// Whether a link is on a known video or social site.
+/// Whether a link is a page on a known video or social site. Plain file links on those sites
+/// (archive.org/download/film.zip, i.imgur.com/clip.mp4) stay ordinary downloads.
 pub fn is_video_site(link: &str) -> bool {
     let Some(host) = host_of(link) else { return false };
-    VIDEO_HOSTS
+    let known = VIDEO_HOSTS
         .iter()
-        .any(|h| host == *h || host.strip_suffix(h).is_some_and(|rest| rest.ends_with('.')))
+        .any(|h| host == *h || host.strip_suffix(h).is_some_and(|rest| rest.ends_with('.')));
+    known && may_hold_video(link)
+}
+
+/// The site's address for messages: "facebook.com" for https://www.facebook.com/watch?v=1.
+pub fn site_label(link: &str) -> Option<String> {
+    let host = host_of(link)?;
+    let short = ["www.", "m.", "mobile.", "web."].iter().find_map(|p| host.strip_prefix(p)).unwrap_or(&host);
+    Some(short.to_string())
 }
 
 /// Whether a web link points at a page rather than a file (no file ending such as .zip or
@@ -384,6 +434,25 @@ mod tests {
         assert!(!is_video_site("https://notyoutube.com/watch"));
         assert!(!is_video_site("https://example.com/file.zip"));
         assert!(!is_video_site("magnet:?xt=urn:btih:abc"));
+        // Added 22 Dec: each is a site yt-dlp reads.
+        assert!(is_video_site("https://9gag.com/gag/ae5Ag7B"));
+        assert!(is_video_site("https://someone.tumblr.com/post/1/name"));
+        assert!(is_video_site("https://archive.org/details/BigBuckBunny_124"));
+        assert!(is_video_site("https://tv.naver.com/v/1"));
+        assert!(!is_video_site("https://www.naver.com/"), "only Naver's video site");
+        // yt-dlp can't read Threads, so its links are not looked up by themselves.
+        assert!(!is_video_site("https://www.threads.com/@nasa/post/abc"));
+        // A plain file on a video site is an ordinary download.
+        assert!(!is_video_site("https://archive.org/download/BigBuckBunny_124/BigBuckBunny.zip"));
+        assert!(!is_video_site("https://i.imgur.com/crGpqCV.mp4"));
+    }
+
+    #[test]
+    fn site_labels_drop_the_www() {
+        assert_eq!(site_label("https://www.facebook.com/watch?v=1").as_deref(), Some("facebook.com"));
+        assert_eq!(site_label("https://m.youtube.com/watch?v=x").as_deref(), Some("youtube.com"));
+        assert_eq!(site_label("https://vimeo.com/1").as_deref(), Some("vimeo.com"));
+        assert_eq!(site_label("magnet:?xt=urn:btih:abc"), None);
     }
 
     #[test]

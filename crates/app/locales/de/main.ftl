@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = Torrent-Details werden geladen
 row-video-details = Video-Details werden geladen
+row-video-needs-sign-in = Anmeldung nötig: Wähle unter Anmeldung in Download hinzufügen deinen Browser und versuche es erneut
 row-connecting = Verbindet
 row-checking = Dateien auf dem Datenträger werden geprüft
 row-finding-peers = Sucht nach Peers
@@ -1411,6 +1412,16 @@ video-count =
        *[other] { $count } Videos
     }
 video-live = Livestreams lassen sich noch nicht herunterladen.
+video-needs-sign-in = { $site } verlangt für dieses Video eine Anmeldung. Wähle unten unter Anmeldung den Browser, in dem du die Seite nutzt, und versuche es erneut.
+video-setup-needed = Video-Downloads brauchen ein paar kostenlose Hilfsprogramme (yt-dlp und seine Werkzeuge), einmalig geladen: { $size }. Jede Datei wird vor der Nutzung geprüft.
+video-setup-get = Video-Werkzeuge holen
+video-setup-tip = Jetzt laden und jede Datei mit ihrer veröffentlichten Prüfsumme abgleichen
+video-setup-running = Video-Werkzeuge werden geladen
+video-setup-progress = { $done } von { $total }
+video-setup-starting = Wird gestartet
+video-setup-failed = Die Video-Werkzeuge ließen sich nicht einrichten: { $reason }
+video-setup-first = Hol zuerst die Video-Werkzeuge, dann füge das Video hinzu.
+video-setup-first-title = Erst ein Schritt
 # Labels in front of each row of choices.
 video-quality = Qualität
 video-sound-only = Nur Ton

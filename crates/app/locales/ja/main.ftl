@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
@@ -292,6 +292,7 @@ row-over-networks =
     }
 row-torrent-details = トレント情報を取得中
 row-video-details = 動画情報を取得中
+row-video-needs-sign-in = サインインが必要です: ダウンロードを追加のサインインでブラウザーを選んでから再試行してください
 row-connecting = 接続中
 row-checking = 保存済みのデータを確認中
 row-finding-peers = 共有中のユーザーを検索中
@@ -1372,6 +1373,16 @@ video-count =
        *[other] { $count }本の動画
     }
 video-live = ライブ配信はまだダウンロードできません。
+video-needs-sign-in = この動画には { $site } へのサインインが必要です。下のサインインで、そのサイトを使っているブラウザーを選んでから再試行してください。
+video-setup-needed = 動画のダウンロードには無料の補助プログラム (yt-dlp とそのツール) が必要で、一度だけダウンロードします: { $size }。各ファイルは使う前に検証されます。
+video-setup-get = 動画ツールを入手
+video-setup-tip = 今すぐダウンロードし、各ファイルを公開チェックサムと照合します
+video-setup-running = 動画ツールを取得中
+video-setup-progress = { $done } / { $total }
+video-setup-starting = 開始しています
+video-setup-failed = 動画ツールを準備できませんでした: { $reason }
+video-setup-first = 先に動画ツールを入手してから、動画を追加してください。
+video-setup-first-title = 先にひとつ
 # Labels in front of each row of choices.
 video-quality = 画質
 video-sound-only = 音声のみ

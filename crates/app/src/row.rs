@@ -240,7 +240,7 @@ fn meta_line(app: &RustiumApp, d: &DownloadSnapshot, cx: &App) -> impl IntoEleme
                 parts.push(t!("row-over-networks", count = nets));
             }
         }
-        DownloadState::Failed(reason) => parts.push(reason.clone()),
+        DownloadState::Failed(reason) => parts.push(failure_text(d, reason)),
         DownloadState::Connecting if torrent => parts.push(t!("row-torrent-details")),
         DownloadState::Connecting if is_video(d) => parts.push(t!("row-video-details")),
         DownloadState::Connecting => parts.push(t!("row-connecting")),
@@ -299,6 +299,17 @@ fn is_video(d: &DownloadSnapshot) -> bool {
         let _ = d;
         false
     }
+}
+
+/// Why a download stopped. [video] A site that wants the user signed in reads in the app's
+/// language and points to the Sign-in choice.
+fn failure_text(d: &DownloadSnapshot, reason: &str) -> String {
+    #[cfg(feature = "video-sites")]
+    if is_video(d) && rustium_engine::needs_sign_in(reason) {
+        return t!("row-video-needs-sign-in");
+    }
+    let _ = d;
+    reason.to_string()
 }
 
 fn network_chip(

@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = Torrent bilgileri alınıyor
 row-video-details = Video bilgileri alınıyor
+row-video-needs-sign-in = Oturum açmak gerekiyor: İndirme ekle içindeki Oturum açma bölümünden tarayıcınızı seçip tekrar deneyin
 row-connecting = Bağlanıyor
 row-checking = Diskteki dosyalar kontrol ediliyor
 row-finding-peers = Eşler aranıyor
@@ -1411,6 +1412,16 @@ video-count =
        *[other] { $count } video
     }
 video-live = Canlı yayınlar henüz indirilemiyor.
+video-needs-sign-in = { $site } bu video için oturum açmanızı istiyor. Aşağıdaki Oturum açma bölümünden siteyi kullandığınız tarayıcıyı seçin ve tekrar deneyin.
+video-setup-needed = Video indirmeleri için birkaç ücretsiz yardımcı program (yt-dlp ve araçları) bir kez indirilir: { $size }. Her dosya kullanılmadan önce doğrulanır.
+video-setup-get = Video araçlarını al
+video-setup-tip = Şimdi indir ve her dosyayı yayımlanan sağlama toplamıyla karşılaştır
+video-setup-running = Video araçları alınıyor
+video-setup-progress = { $done } / { $total }
+video-setup-starting = Başlatılıyor
+video-setup-failed = Video araçları kurulamadı: { $reason }
+video-setup-first = Önce video araçlarını alın, sonra videoyu ekleyin.
+video-setup-first-title = Önce bir adım
 # Labels in front of each row of choices.
 video-quality = Kalite
 video-sound-only = Yalnızca ses

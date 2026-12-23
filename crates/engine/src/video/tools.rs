@@ -3,8 +3,10 @@
 //! Where they are looked for, first found wins:
 //! 1. `RUSTIUM_VIDEO_TOOLS` (a folder; tests and development);
 //! 2. next to the app (the bundled copies), and on macOS the bundle's Resources folder;
-//! 3. `<data_dir>/video/bin` (yt-dlp updates and a yt-dlp fetched on first use);
-//! 4. the system PATH (ffmpeg and a JavaScript runtime only).
+//! 3. `<data_dir>/video/bin` (what the one-time video setup fetched, see `kit`, and yt-dlp
+//!    updates);
+//! 4. the system PATH (ffmpeg and a JavaScript runtime only; on macOS also Homebrew's folders,
+//!    which apps started from Finder don't have on their PATH).
 //!
 //! yt-dlp itself: the bundled copy or the downloaded one, whichever is newer. A download is
 //! used only after its SHA-256 matches the release's SHA2-256SUMS file (and GitHub's own
@@ -40,7 +42,7 @@ fn asset_name() -> &'static str {
     }
 }
 
-fn exe(name: &str) -> String {
+pub(crate) fn exe(name: &str) -> String {
     if cfg!(windows) { format!("{name}.exe") } else { name.to_string() }
 }
 
@@ -60,10 +62,12 @@ pub(crate) struct VideoShared {
     pub update: Mutex<UpdateStatus>,
     pub cookies: Mutex<Option<super::CookieBrowser>>,
     /// One look-up or install of the tools at a time.
-    gate: tokio::sync::Mutex<()>,
+    pub gate: tokio::sync::Mutex<()>,
+    /// The one-time setup while it runs or after it failed (None: work it out from disk).
+    pub setup: Mutex<Option<super::VideoSetup>>,
 }
 
-fn bin_dir(data_dir: &Path) -> PathBuf {
+pub(crate) fn bin_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("video").join("bin")
 }
 
@@ -85,8 +89,33 @@ fn bundled_dirs() -> Vec<PathBuf> {
 }
 
 fn on_path(name: &str) -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
-    std::env::split_paths(&path).map(|d| d.join(exe(name))).find(|p| p.is_file())
+    let mut dirs: Vec<PathBuf> = std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
+    if cfg!(target_os = "macos") {
+        dirs.extend(["/opt/homebrew/bin", "/usr/local/bin"].map(PathBuf::from));
+    }
+    dirs.into_iter().map(|d| d.join(exe(name))).find(|p| p.is_file())
+}
+
+/// A yt-dlp here: bundled, or fetched earlier.
+pub(crate) fn have_ytdlp(data_dir: &Path) -> bool {
+    first_file(&bundled_dirs(), &[exe("yt-dlp"), "yt-dlp_macos".to_string()]).is_some()
+        || bin_dir(data_dir).join(exe("yt-dlp")).is_file()
+}
+
+/// ffmpeg: bundled, fetched by the setup, or on the PATH.
+pub(crate) fn find_ffmpeg(data_dir: &Path) -> Option<PathBuf> {
+    first_file(&bundled_dirs(), &[exe("ffmpeg")])
+        .or_else(|| Some(bin_dir(data_dir).join(exe("ffmpeg"))).filter(|p| p.is_file()))
+        .or_else(|| on_path("ffmpeg"))
+}
+
+/// The JavaScript runtime YouTube needs: Deno (bundled, fetched or on the PATH), else Node.
+pub(crate) fn find_js(data_dir: &Path) -> Option<(String, PathBuf)> {
+    first_file(&bundled_dirs(), &[exe("deno")])
+        .or_else(|| Some(bin_dir(data_dir).join(exe("deno"))).filter(|p| p.is_file()))
+        .or_else(|| on_path("deno"))
+        .map(|p| ("deno".to_string(), p))
+        .or_else(|| on_path("node").map(|p| ("node".to_string(), p)))
 }
 
 fn first_file(dirs: &[PathBuf], names: &[String]) -> Option<PathBuf> {
@@ -101,7 +130,7 @@ pub(crate) fn newer(a: &str, b: &str) -> bool {
 
 /// Asks a yt-dlp copy for its version. Remembered per file size and date, because the
 /// self-unpacking builds take a few seconds to start.
-async fn version_of(path: &Path, cache: &Path) -> Option<String> {
+pub(crate) async fn version_of(path: &Path, cache: &Path) -> Option<String> {
     let meta = std::fs::metadata(path).ok()?;
     let modified = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
     let key = format!("{}|{}|{}", path.display(), meta.len(), modified);
@@ -156,12 +185,8 @@ async fn find(data_dir: &Path) -> Tools {
         (None, _, f, fv) => (f, fv),
     };
 
-    tools.ffmpeg = first_file(&bundled, &[exe("ffmpeg")]).or_else(|| on_path("ffmpeg"));
-    tools.js = first_file(&bundled, &[exe("deno")])
-        .or_else(|| Some(bin.join(exe("deno"))).filter(|p| p.is_file()))
-        .or_else(|| on_path("deno"))
-        .map(|p| ("deno".to_string(), p))
-        .or_else(|| on_path("node").map(|p| ("node".to_string(), p)));
+    tools.ffmpeg = find_ffmpeg(data_dir);
+    tools.js = find_js(data_dir);
     tools
 }
 
@@ -234,14 +259,16 @@ pub(crate) fn http() -> anyhow::Result<reqwest::Client> {
         .context("Cannot start a web client")
 }
 
-/// The latest release: its version, the program's address, and the SHA-256 it must have.
-struct Release {
-    tag: String,
+/// The latest release: its version, the program's address, its size and the SHA-256 it must
+/// have.
+pub(crate) struct Release {
+    pub tag: String,
     url: String,
+    pub size: u64,
     sha256: String,
 }
 
-async fn latest(client: &reqwest::Client) -> anyhow::Result<Release> {
+pub(crate) async fn latest(client: &reqwest::Client) -> anyhow::Result<Release> {
     let body = client
         .get(RELEASES)
         .header("Accept", "application/vnd.github+json")
@@ -266,7 +293,8 @@ async fn latest(client: &reqwest::Client) -> anyhow::Result<Release> {
             bail!("The release's two checksums disagree");
         }
     }
-    Ok(Release { tag, url, sha256 })
+    let size = program["size"].as_u64().unwrap_or(0);
+    Ok(Release { tag, url, size, sha256 })
 }
 
 /// The SHA-256 a SHA2-256SUMS file gives for `name`.
@@ -279,7 +307,13 @@ pub(crate) fn checksum_for(sums: &str, name: &str) -> Option<String> {
 }
 
 /// Fetches `release` into the data folder and swaps it in once its checksum matches.
-async fn fetch(client: &reqwest::Client, release: &Release, bin: &Path) -> anyhow::Result<PathBuf> {
+/// `arrived` hears of every piece of the file as it comes in (its length in bytes).
+pub(crate) async fn fetch(
+    client: &reqwest::Client,
+    release: &Release,
+    bin: &Path,
+    arrived: &mut (dyn FnMut(u64) + Send),
+) -> anyhow::Result<PathBuf> {
     tokio::fs::create_dir_all(bin).await?;
     let target = bin.join(exe("yt-dlp"));
     let partial = bin.join(format!("{}.part", exe("yt-dlp")));
@@ -291,6 +325,7 @@ async fn fetch(client: &reqwest::Client, release: &Release, bin: &Path) -> anyho
         while let Some(chunk) = response.chunk().await? {
             hasher.update(&chunk);
             file.write_all(&chunk).await?;
+            arrived(chunk.len() as u64);
         }
         file.flush().await?;
         file.sync_all().await?;
@@ -329,7 +364,7 @@ async fn install_latest(shared: &Arc<Shared>, current: Option<&str>) -> anyhow::
         return Ok(UpdateStatus::UpToDate(current.unwrap_or_default().to_string()));
     }
     let bin = bin_dir(&shared.config.data_dir);
-    let path = fetch(&client, &release, &bin).await?;
+    let path = fetch(&client, &release, &bin, &mut |_| {}).await?;
     let _ = tokio::fs::remove_file(bin.join("version.txt")).await;
     match version_of(&path, &bin.join("version.txt")).await {
         Some(v) if v == release.tag || newer(&v, current.unwrap_or("0")) => Ok(UpdateStatus::Updated(v)),

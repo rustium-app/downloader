@@ -233,6 +233,7 @@ row-over-networks = { $count ->
 }
 row-torrent-details = Đang lấy thông tin torrent
 row-video-details = Đang lấy thông tin video
+row-video-needs-sign-in = Cần đăng nhập: chọn trình duyệt ở mục Đăng nhập trong Thêm lượt tải, rồi thử lại
 row-connecting = Đang kết nối
 row-checking = Đang kiểm tra tệp trên ổ đĩa
 row-finding-peers = Đang tìm người có tệp này
@@ -1088,6 +1089,16 @@ video-count =
        *[other] { $count } video
     }
 video-live = Chưa tải được video phát trực tiếp.
+video-needs-sign-in = { $site } yêu cầu bạn đăng nhập để xem video này. Chọn trình duyệt bạn dùng cho trang đó ở mục Đăng nhập bên dưới, rồi thử lại.
+video-setup-needed = Tải video cần vài chương trình hỗ trợ miễn phí (yt-dlp và các công cụ của nó), chỉ tải một lần: { $size }. Mỗi tệp được kiểm tra trước khi dùng.
+video-setup-get = Lấy công cụ video
+video-setup-tip = Tải ngay và đối chiếu từng tệp với mã kiểm tra đã công bố
+video-setup-running = Đang lấy công cụ video
+video-setup-progress = { $done } / { $total }
+video-setup-starting = Đang bắt đầu
+video-setup-failed = Không cài được công cụ video: { $reason }
+video-setup-first = Hãy lấy công cụ video trước, rồi thêm video.
+video-setup-first-title = Một bước trước
 video-quality = Chất lượng
 video-sound-only = Chỉ âm thanh
 video-subtitles = Phụ đề

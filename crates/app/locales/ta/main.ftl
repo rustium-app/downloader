@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = டொரன்ட் விவரங்களைப் பெறுகிறது
 row-video-details = வீடியோ விவரங்களைப் பெறுகிறது
+row-video-needs-sign-in = உள்நுழைவு தேவை: பதிவிறக்கத்தைச் சேர் பகுதியில் உள்நுழைவில் உங்கள் உலாவியைத் தேர்ந்தெடுத்து மீண்டும் முயலவும்
 row-connecting = இணைக்கிறது
 row-checking = சேமித்த கோப்புகளைச் சரிபார்க்கிறது
 row-finding-peers = இதை வைத்திருப்பவர்களைத் தேடுகிறது
@@ -1413,6 +1414,16 @@ video-count =
        *[other] { $count } வீடியோக்கள்
     }
 video-live = நேரலை ஸ்ட்ரீம்களை இன்னும் பதிவிறக்க முடியாது.
+video-needs-sign-in = இந்த வீடியோவுக்கு { $site } இல் உள்நுழைந்திருக்க வேண்டும். கீழே உள்நுழைவு பகுதியில் அதைப் பயன்படுத்தும் உலாவியைத் தேர்ந்தெடுத்து மீண்டும் முயலவும்.
+video-setup-needed = வீடியோ பதிவிறக்கங்களுக்குச் சில இலவச உதவி நிரல்கள் (yt-dlp மற்றும் அதன் கருவிகள்) ஒருமுறை பதிவிறக்கப்பட வேண்டும்: { $size }. பயன்படுத்தும் முன் ஒவ்வொரு கோப்பும் சரிபார்க்கப்படும்.
+video-setup-get = வீடியோ கருவிகளைப் பெறு
+video-setup-tip = இப்போதே பதிவிறக்கி, ஒவ்வொரு கோப்பையும் வெளியிடப்பட்ட சரிபார்ப்புத் தொகையுடன் ஒப்பிடும்
+video-setup-running = வீடியோ கருவிகளைப் பெறுகிறது
+video-setup-progress = { $total } இல் { $done }
+video-setup-starting = தொடங்குகிறது
+video-setup-failed = வீடியோ கருவிகளை அமைக்க முடியவில்லை: { $reason }
+video-setup-first = முதலில் வீடியோ கருவிகளைப் பெற்று, பிறகு வீடியோவைச் சேர்க்கவும்.
+video-setup-first-title = முதலில் ஒரு படி
 # Labels in front of each row of choices.
 video-quality = தரம்
 video-sound-only = ஒலி மட்டும்

@@ -378,7 +378,7 @@ mod tests {
     #[test]
     fn each_data_folder_has_its_own_endpoint() {
         let a = Endpoint::for_data_dir(Path::new("C:/Users/x/AppData/Roaming/Rustium/Downloader"));
-        let b = Endpoint::for_data_dir(Path::new("D:/builds/testdata"));
+        let b = Endpoint::for_data_dir(Path::new("D:/Portable/Rustium Downloader/data"));
         assert_ne!(a, b);
         // Windows folders ignore case, so the pipe does too; Mac and Linux keep it.
         #[cfg(windows)]

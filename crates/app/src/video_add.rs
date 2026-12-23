@@ -9,14 +9,26 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::notification::Notification;
+use gpui_kit::component::progress::Progress;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _, StyledExt as _, WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use rustium_engine::{
-    is_video_site, may_hold_video, CookieBrowser, Engine, ListItem, ProbeKind, Subtitles, UpdateStatus, VideoOptions,
-    VideoProbe, VideoQuality, VideoRequest,
+    is_video_site, may_hold_video, needs_sign_in, site_label, CookieBrowser, Engine, ListItem, ProbeKind, Subtitles,
+    UpdateStatus, VideoOptions, VideoProbe, VideoQuality, VideoRequest, VideoSetup,
 };
+
+/// A look-up error as the dialog shows it: a site that wants the user signed in is named, in
+/// the app's language, with a pointer to the Sign-in choice under it.
+fn shown_error(link: &str, error: &str) -> String {
+    if needs_sign_in(error) {
+        let site = site_label(link).unwrap_or_else(|| link.to_string());
+        t!("video-needs-sign-in", site = site)
+    } else {
+        error.to_string()
+    }
+}
 
 use crate::app::{Filter, RustiumApp};
 use crate::icons::{self, Glyph};
@@ -33,6 +45,8 @@ enum Look {
     Looking,
     Found(VideoProbe),
     Failed(String),
+    /// The one-time video setup comes first (yt-dlp, ffmpeg, Deno).
+    Setup,
 }
 
 pub struct VideoForm {
@@ -45,6 +59,7 @@ pub struct VideoForm {
     picked: Vec<bool>,
     _look: Option<Task<()>>,
     _poll: Option<Task<()>>,
+    _setup: Option<Task<()>>,
 }
 
 /// "10:35" or "1:02:03".
@@ -64,6 +79,7 @@ impl VideoForm {
             picked: Vec::new(),
             _look: None,
             _poll: None,
+            _setup: None,
         }
     }
 
@@ -94,6 +110,12 @@ impl VideoForm {
     }
 
     fn look_up(&mut self, wait: bool, cx: &mut Context<Self>) {
+        // The tools come first: their size is shown, and nothing is fetched unasked.
+        if self.engine.video_setup() != VideoSetup::Ready {
+            self.look = Look::Setup;
+            self.follow_setup(cx);
+            return;
+        }
         self.look = Look::Looking;
         let link = self.link.clone();
         let engine = self.engine.clone();
@@ -168,9 +190,93 @@ impl VideoForm {
 
     fn failed_on_video_site(&self) -> Option<String> {
         match &self.look {
-            Look::Failed(e) if is_video_site(&self.link) => Some(e.clone()),
+            Look::Failed(e) if is_video_site(&self.link) => Some(shown_error(&self.link, e)),
             _ => None,
         }
+    }
+
+    fn start_setup(&mut self, cx: &mut Context<Self>) {
+        self.engine.start_video_setup();
+        self.follow_setup(cx);
+        cx.notify();
+    }
+
+    /// Redraws while the setup runs; when it is done, looks the link up.
+    fn follow_setup(&mut self, cx: &mut Context<Self>) {
+        self._setup = Some(cx.spawn(async move |this, cx| loop {
+            cx.background_executor().timer(Duration::from_millis(300)).await;
+            let going = this.update(cx, |this, cx| {
+                cx.notify();
+                match this.engine.video_setup() {
+                    VideoSetup::Ready => {
+                        if matches!(this.look, Look::Setup) {
+                            this.look_up(false, cx);
+                        }
+                        false
+                    }
+                    VideoSetup::Running { .. } => true,
+                    // Waiting for the person to start it, or it failed: nothing to follow.
+                    VideoSetup::Needed { .. } | VideoSetup::Failed(_) => false,
+                }
+            });
+            if !matches!(going, Ok(true)) {
+                break;
+            }
+        }));
+    }
+
+    /// The one-time setup card: its size first, then real progress, or why it failed.
+    fn setup_card(&self, cx: &mut Context<Self>) -> AnyElement {
+        let muted = cx.theme().muted_foreground;
+        let red = cx.theme().red;
+        match self.engine.video_setup() {
+            VideoSetup::Needed { bytes } => v_flex()
+                .gap_2()
+                .child(div().text_xs().child(t!("video-setup-needed", size = crate::format::bytes(bytes))))
+                .child(
+                    h_flex().child(
+                        Button::new("video-setup")
+                            .primary()
+                            .small()
+                            .label(t!("video-setup-get"))
+                            .tooltip(t!("video-setup-tip"))
+                            .on_click(cx.listener(|this, _, _, cx| this.start_setup(cx))),
+                    ),
+                )
+                .into_any_element(),
+            VideoSetup::Running { done, total } => {
+                let pct = if total > 0 { done as f32 * 100.0 / total as f32 } else { 0.0 };
+                v_flex()
+                    .gap_1p5()
+                    .child(div().text_xs().child(t!("video-setup-running")))
+                    .child(Progress::new("video-setup-bar").value(pct).h(px(4.)))
+                    .child(div().text_xs().text_color(muted).child(if total > 0 {
+                        t!("video-setup-progress", done = crate::format::bytes(done), total = crate::format::bytes(total))
+                    } else {
+                        t!("video-setup-starting")
+                    }))
+                    .into_any_element()
+            }
+            VideoSetup::Failed(reason) => h_flex()
+                .gap_2()
+                .items_start()
+                .child(icons::sized(Glyph::Warning, 14., cx))
+                .child(div().flex_1().min_w_0().text_xs().text_color(red).child(t!("video-setup-failed", reason = reason)))
+                .child(
+                    Button::new("video-setup-again")
+                        .small()
+                        .outline()
+                        .label(t!("video-try-again"))
+                        .tooltip(t!("video-setup-tip"))
+                        .on_click(cx.listener(|this, _, _, cx| this.start_setup(cx))),
+                )
+                .into_any_element(),
+            VideoSetup::Ready => div().into_any_element(),
+        }
+    }
+
+    pub fn in_setup(&self) -> bool {
+        matches!(self.look, Look::Setup)
     }
 
     fn check_for_update(&mut self, cx: &mut Context<Self>) {
@@ -438,6 +544,7 @@ impl Render for VideoForm {
         let body = v_flex().gap_3();
         match &self.look {
             Look::Idle => body.into_any_element(),
+            Look::Setup => body.child(self.setup_card(cx)).into_any_element(),
             Look::Offer => body
                 .child(
                     h_flex().gap_2().child(
@@ -465,12 +572,14 @@ impl Render for VideoForm {
                 )
                 .into_any_element(),
             Look::Failed(error) => {
-                let error = error.clone();
+                let error = shown_error(&self.link, error);
                 body.child(
                     h_flex()
                         .gap_2()
+                        .items_start()
                         .child(icons::sized(Glyph::Warning, 14., cx))
-                        .child(div().flex_1().text_xs().text_color(cx.theme().red).child(error))
+                        // min_w_0 lets a long reason wrap instead of pushing Try again off.
+                        .child(div().flex_1().min_w_0().text_xs().text_color(cx.theme().red).child(error))
                         .child(Button::new("look-again").small().outline().label(t!("video-try-again")).tooltip(t!("video-try-again-tip")).on_click(cx.listener(
                             |this, _, _, cx| {
                                 this.look_up(false, cx);
@@ -524,10 +633,14 @@ impl Render for VideoForm {
 /// The dialog's Download (or Enter): adds the looked-up videos. None when the link is not a
 /// video link, so it downloads the usual way.
 pub fn confirm(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) -> Option<bool> {
-    let (looking, failed, requests) = {
+    let (looking, failed, requests, setup) = {
         let form = app.video_form.read(cx);
-        (form.looking(), form.failed_on_video_site(), form.requests())
+        (form.looking(), form.failed_on_video_site(), form.requests(), form.in_setup())
     };
+    if setup {
+        window.push_notification(Notification::info(t!("video-setup-first")).title(t!("video-setup-first-title")), cx);
+        return Some(false);
+    }
     if looking {
         window.push_notification(Notification::info(t!("video-still-looking")).title(t!("video-still-looking-title")), cx);
         return Some(false);

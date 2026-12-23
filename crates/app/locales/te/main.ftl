@@ -1,7 +1,7 @@
 # Rustium Downloader: every word the PC app shows, in English. Each language has its own copy
 # of this file in locales/<code>/main.ftl with the same message ids; a message missing there
 # comes from here. Rules for every language: Send is not Share (Share is only for posting the
-# speed test picture); no em or en dashes; never mention AI; keep every { $value } exactly;
+# speed test picture); no em or en dashes; keep every { $value } exactly;
 # numbers come from the app; keep each line about as long as the English.
 
 
@@ -295,6 +295,7 @@ row-over-networks =
     }
 row-torrent-details = టొరెంట్ వివరాలను పొందుతోంది
 row-video-details = వీడియో వివరాలను పొందుతోంది
+row-video-needs-sign-in = సైన్ ఇన్ అవసరం: డౌన్‌లోడ్‌ను జోడించులో సైన్ ఇన్ కింద మీ బ్రౌజర్‌ను ఎంచుకుని మళ్లీ ప్రయత్నించండి
 row-connecting = కనెక్ట్ అవుతోంది
 row-checking = డిస్క్‌లోని ఫైల్‌లను తనిఖీ చేస్తోంది
 row-finding-peers = పీర్‌ల కోసం వెతుకుతోంది
@@ -1412,6 +1413,16 @@ video-count =
        *[other] { $count } వీడియోలు
     }
 video-live = లైవ్ స్ట్రీమ్‌లను ఇంకా డౌన్‌లోడ్ చేయలేరు.
+video-needs-sign-in = ఈ వీడియో కోసం { $site } లో సైన్ ఇన్ అయి ఉండాలి. కింద సైన్ ఇన్‌లో మీరు దాన్ని వాడే బ్రౌజర్‌ను ఎంచుకుని మళ్లీ ప్రయత్నించండి.
+video-setup-needed = వీడియో డౌన్‌లోడ్‌లకు కొన్ని ఉచిత సహాయక ప్రోగ్రామ్‌లు (yt-dlp మరియు దాని సాధనాలు) ఒకసారి డౌన్‌లోడ్ కావాలి: { $size }. వాడే ముందు ప్రతి ఫైల్ తనిఖీ అవుతుంది.
+video-setup-get = వీడియో సాధనాలు పొందు
+video-setup-tip = ఇప్పుడే డౌన్‌లోడ్ చేసి, ప్రతి ఫైల్‌ను ప్రచురించిన చెక్‌సమ్‌తో సరిపోల్చుతుంది
+video-setup-running = వీడియో సాధనాలను పొందుతోంది
+video-setup-progress = { $total } లో { $done }
+video-setup-starting = ప్రారంభమవుతోంది
+video-setup-failed = వీడియో సాధనాలను సిద్ధం చేయలేకపోయింది: { $reason }
+video-setup-first = ముందుగా వీడియో సాధనాలు పొంది, తర్వాత వీడియోను జోడించండి.
+video-setup-first-title = ముందుగా ఒక అడుగు
 # Labels in front of each row of choices.
 video-quality = క్వాలిటీ
 video-sound-only = ఆడియో మాత్రమే

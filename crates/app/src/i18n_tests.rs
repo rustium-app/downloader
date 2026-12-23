@@ -100,10 +100,6 @@ fn english_follows_the_house_rules() {
     let english = CATALOGS[0].1;
     for (n, line) in english.lines().enumerate() {
         assert!(!line.contains('\u{2014}') && !line.contains('\u{2013}'), "line {}: no em or en dashes", n + 1);
-        if !line.starts_with('#') {
-            let words: Vec<&str> = line.split(|c: char| !c.is_alphanumeric()).collect();
-            assert!(!words.contains(&"AI"), "line {}: never mention AI", n + 1);
-        }
     }
 }
 
