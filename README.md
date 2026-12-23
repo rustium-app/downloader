@@ -6,7 +6,7 @@ Rustium Downloader keeps web downloads and torrents in one list, and plays what 
 
 - Each file comes in over several connections at once. Pause it today and it carries on tomorrow from where it stopped.
 - Magnet links and torrent files sit in the same list, and it leaves the swarm when a download is done.
-- Press **Stream**, tick a video, a song or up to 20 photos, and press **Stream** again. Scan the code with your phone, or open the address in your TV's browser. Both need the same Wi-Fi as your computer.
+- Press **Stream**, click the videos, songs and photos you want in the order to play them, and press **Stream** again. Scan the code with your phone, or open the address in your TV's browser. Both need the same Wi-Fi as your computer.
 - No accounts, no ads, no telemetry.
 
 <p align="center">
