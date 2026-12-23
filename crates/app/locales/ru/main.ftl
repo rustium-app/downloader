@@ -248,7 +248,7 @@ sidebar-network-tip = Использовать { $name } для загрузок
 # Title of the list in stream mode.
 list-stream-title = Выберите, что транслировать
 # Line under the title in stream mode.
-list-stream-hint = Отметьте, что воспроизвести на телевизоре или телефоне: одно видео или песню либо до 20 фото для слайд-шоу.
+list-stream-order-hint = Нажимайте на то, что воспроизвести на телевизоре или телефоне, в нужном порядке. Нажмите ещё раз, чтобы убрать.
 # Line under the title before anything was added.
 list-ready = Готово к работе
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1417,6 +1417,8 @@ home-title = Смотрите на телевизоре или телефоне
 home-scan-slideshow = Отсканируйте код телефоном или откройте этот адрес в любом браузере в той же сети Wi-Fi, чтобы посмотреть { $title } в виде слайд-шоу.
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = Отсканируйте код телефоном или откройте этот адрес в любом браузере в той же сети Wi-Fi, чтобы воспроизвести «{ $title }».
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = Отсканируйте код телефоном или откройте этот адрес в любом браузере в той же сети Wi-Fi, чтобы воспроизвести { $title } в выбранном порядке.
 home-tvs = Телевизоры в вашей сети
 home-play-on-tv = На телевизор
 # { $name } is a TV's name, such as "Living room TV".
@@ -1426,13 +1428,15 @@ home-play-failed = Телевизор не принял файл
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = Пока ничего не выбрано
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-        [one] Отметьте одно видео или песню либо до { $count } фото.
-        [few] Отметьте одно видео или песню либо до { $count } фото.
-        [many] Отметьте одно видео или песню либо до { $count } фото.
-       *[other] Отметьте одно видео или песню либо до { $count } фото.
+        [one] Выбран { $count } файл, воспроизведение по порядку
+        [few] Выбрано { $count } файла, воспроизведение по порядку
+        [many] Выбрано { $count } файлов, воспроизведение по порядку
+       *[other] Выбрано { $count } файла, воспроизведение по порядку
     }
 stream-selected-video = Выбрано 1 видео
 stream-selected-song = Выбрана 1 песня
@@ -1456,17 +1460,17 @@ stream-start-photos =
         [many] Транслировать { $count } фото
        *[other] Транслировать { $count } фото
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+        [one] Транслировать { $count } файл
+        [few] Транслировать { $count } файла
+        [many] Транслировать { $count } файлов
+       *[other] Транслировать { $count } файла
+    }
 stream-start-tip = Начать трансляцию
 stream-cancel = Отмена
 stream-cancel-tip = Выйти из режима трансляции
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-        [one] В слайд-шоу помещается не больше { $count } фото за раз.
-        [few] В слайд-шоу помещается не больше { $count } фото за раз.
-        [many] В слайд-шоу помещается не больше { $count } фото за раз.
-       *[other] В слайд-шоу помещается не больше { $count } фото за раз.
-    }
 # Notification titles.
 stream-share-failed = Не удалось открыть доступ
 # { $name } is a file name.
@@ -1478,6 +1482,14 @@ stream-photos-title =
         [few] { $count } фото
         [many] { $count } фото
        *[other] { $count } фото
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+        [one] { $count } файл
+        [few] { $count } файла
+        [many] { $count } файлов
+       *[other] { $count } файла
     }
 
 ## The Add dialog's video part.

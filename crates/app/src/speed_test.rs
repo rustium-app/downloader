@@ -99,6 +99,7 @@ pub fn test_engine(config: &rustium_engine::EngineConfig) -> Option<anyhow::Resu
 
 impl RustiumApp {
     pub fn open_speed_test(&mut self, cx: &mut Context<Self>) {
+        crate::stream_picker::leave(&mut self.stream_select, &mut self.stream_pick);
         self.speed.open = true;
         cx.notify();
     }

@@ -248,7 +248,7 @@ sidebar-network-tip = İndirmelerde { $name } kullan
 # Title of the list in stream mode.
 list-stream-title = Ne yayınlanacağını seçin
 # Line under the title in stream mode.
-list-stream-hint = TV'nizde veya telefonunuzda oynatılacakları işaretleyin: bir video veya şarkı ya da slayt gösterisi için en fazla 20 fotoğraf.
+list-stream-order-hint = TV'nizde veya telefonunuzda oynatılacakları, oynatılacakları sırayla tıklayın. Çıkarmak için yeniden tıklayın.
 # Line under the title before anything was added.
 list-ready = Başlamaya hazır
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1345,6 +1345,8 @@ home-title = TV'nizde veya telefonunuzda izleyin
 home-scan-slideshow = Telefonunuzla tarayın veya bu adresi aynı Wi-Fi ağındaki herhangi bir tarayıcıda açın: { $title }, slayt gösterisi olarak oynatılır.
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = “{ $title }” dosyasını oynatmak için telefonunuzla tarayın veya bu adresi aynı Wi-Fi ağındaki herhangi bir tarayıcıda açın.
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = Telefonunuzla tarayın veya bu adresi aynı Wi-Fi ağındaki herhangi bir tarayıcıda açın: { $title }, seçtiğiniz sırayla oynatılır.
 home-tvs = Ağınızdaki TV'ler
 home-play-on-tv = TV'de oynat
 # { $name } is a TV's name, such as "Living room TV".
@@ -1354,11 +1356,13 @@ home-play-failed = TV bunu kabul etmedi
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = Henüz bir şey seçilmedi
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-        [one] Bir video veya şarkı ya da en fazla { $count } fotoğraf işaretleyin.
-       *[other] Bir video veya şarkı ya da en fazla { $count } fotoğraf işaretleyin.
+        [one] { $count } dosya seçildi, bu sırayla oynatılır
+       *[other] { $count } dosya seçildi, bu sırayla oynatılır
     }
 stream-selected-video = 1 video seçildi
 stream-selected-song = 1 şarkı seçildi
@@ -1378,15 +1382,15 @@ stream-start-photos =
         [one] { $count } fotoğrafı yayınla
        *[other] { $count } fotoğrafı yayınla
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+        [one] { $count } dosyayı yayınla
+       *[other] { $count } dosyayı yayınla
+    }
 stream-start-tip = Yayını başlat
 stream-cancel = İptal
 stream-cancel-tip = Yayın modundan çık
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-        [one] Slayt gösterisine aynı anda en fazla { $count } fotoğraf eklenebilir.
-       *[other] Slayt gösterisine aynı anda en fazla { $count } fotoğraf eklenebilir.
-    }
 # Notification titles.
 stream-share-failed = Yayın başlatılamadı
 # { $name } is a file name.
@@ -1396,6 +1400,12 @@ stream-photos-title =
     { $count ->
         [one] { $count } fotoğraf
        *[other] { $count } fotoğraf
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+        [one] { $count } dosya
+       *[other] { $count } dosya
     }
 
 ## The Add dialog's video part.

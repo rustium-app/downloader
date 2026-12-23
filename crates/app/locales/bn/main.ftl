@@ -248,7 +248,7 @@ sidebar-network-tip = ডাউনলোডের জন্য { $name } ব্�
 # Title of the list in stream mode.
 list-stream-title = কী স্ট্রিম করবেন বেছে নিন
 # Line under the title in stream mode.
-list-stream-hint = টিভি বা ফোনে যা চালাতে চান তাতে টিক দিন: একটি ভিডিও বা গান, অথবা স্লাইডশোর জন্য সর্বোচ্চ 20টি ছবি।
+list-stream-order-hint = টিভি বা ফোনে যা চালাতে চান, যে ক্রমে চালাতে চান সেই ক্রমে ক্লিক করুন। সরাতে আবার ক্লিক করুন।
 # Line under the title before anything was added.
 list-ready = আপনি চাইলেই তৈরি
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1345,6 +1345,8 @@ home-title = টিভি বা ফোনে দেখুন
 home-scan-slideshow = { $title } স্লাইডশো হিসেবে দেখতে, ফোন দিয়ে স্ক্যান করুন অথবা একই ওয়াই-ফাইয়ের যেকোনো ব্রাউজারে এই ঠিকানাটি খুলুন।
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = “{ $title }” চালাতে, ফোন দিয়ে স্ক্যান করুন অথবা একই ওয়াই-ফাইয়ের যেকোনো ব্রাউজারে এই ঠিকানাটি খুলুন।
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = { $title } বেছে নেওয়া ক্রমে চালাতে, ফোন দিয়ে স্ক্যান করুন অথবা একই ওয়াই-ফাইয়ের যেকোনো ব্রাউজারে এই ঠিকানাটি খুলুন।
 home-tvs = আপনার নেটওয়ার্কে থাকা টিভি
 home-play-on-tv = টিভিতে চালান
 # { $name } is a TV's name, such as "Living room TV".
@@ -1354,11 +1356,13 @@ home-play-failed = টিভি এটি নেয়নি
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = এখনও কিছু বেছে নেওয়া হয়নি
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-        [one] একটি ভিডিও বা গান, অথবা সর্বোচ্চ { $count }টি ছবিতে টিক দিন।
-       *[other] একটি ভিডিও বা গান, অথবা সর্বোচ্চ { $count }টি ছবিতে টিক দিন।
+        [one] { $count }টি ফাইল বেছে নেওয়া হয়েছে, এই ক্রমে চলবে
+       *[other] { $count }টি ফাইল বেছে নেওয়া হয়েছে, এই ক্রমে চলবে
     }
 stream-selected-video = 1টি ভিডিও বেছে নেওয়া হয়েছে
 stream-selected-song = 1টি গান বেছে নেওয়া হয়েছে
@@ -1378,15 +1382,15 @@ stream-start-photos =
         [one] { $count }টি ছবি স্ট্রিম করুন
        *[other] { $count }টি ছবি স্ট্রিম করুন
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+        [one] { $count }টি ফাইল স্ট্রিম করুন
+       *[other] { $count }টি ফাইল স্ট্রিম করুন
+    }
 stream-start-tip = স্ট্রিমিং শুরু করুন
 stream-cancel = বাতিল করুন
 stream-cancel-tip = স্ট্রিম মোড থেকে বের হন
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-        [one] একটি স্লাইডশোতে একবারে সর্বোচ্চ { $count }টি ছবি নেওয়া যায়।
-       *[other] একটি স্লাইডশোতে একবারে সর্বোচ্চ { $count }টি ছবি নেওয়া যায়।
-    }
 # Notification titles.
 stream-share-failed = স্ট্রিমিং শুরু করা যায়নি
 # { $name } is a file name.
@@ -1396,6 +1400,12 @@ stream-photos-title =
     { $count ->
         [one] { $count }টি ছবি
        *[other] { $count }টি ছবি
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+        [one] { $count }টি ফাইল
+       *[other] { $count }টি ফাইল
     }
 
 ## The Add dialog's video part.

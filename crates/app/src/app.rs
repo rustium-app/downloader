@@ -207,12 +207,12 @@ impl RustiumApp {
         &self.focus
     }
 
-    /// Downloads for the current filter and search text.
+    /// Downloads for the current filter and search text. Stream mode shows
+    /// everything that can be streamed, whatever the filter.
     pub fn visible(&self) -> Vec<&DownloadSnapshot> {
         self.downloads
             .iter()
-            .filter(|d| self.filter.matches(d))
-            .filter(|d| !self.stream_select || stream_picker::can_stream(d))
+            .filter(|d| if self.stream_select { stream_picker::can_stream(d) } else { self.filter.matches(d) })
             .filter(|d| self.query.is_empty() || d.file_name.to_lowercase().contains(&self.query))
             .collect()
     }
@@ -235,6 +235,8 @@ impl RustiumApp {
     }
 
     pub fn set_filter(&mut self, filter: Filter, cx: &mut Context<Self>) {
+        // Anything in the sidebar leaves stream mode.
+        stream_picker::leave(&mut self.stream_select, &mut self.stream_pick);
         self.filter = filter;
         self.dash.open = false;
         self.speed.open = false;
@@ -242,6 +244,7 @@ impl RustiumApp {
     }
 
     pub fn open_dashboard(&mut self, cx: &mut Context<Self>) {
+        stream_picker::leave(&mut self.stream_select, &mut self.stream_pick);
         self.dash.open = true;
         self.speed.open = false;
         cx.notify();

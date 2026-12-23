@@ -248,7 +248,7 @@ sidebar-network-tip = 使用{ $name }下载
 # Title of the list in stream mode.
 list-stream-title = 选择要投屏的内容
 # Line under the title in stream mode.
-list-stream-hint = 勾选要在电视或手机上播放的内容：一个视频或一首歌曲，或最多20张照片作为幻灯片。
+list-stream-order-hint = 按想要的播放顺序，点选要在电视或手机上播放的内容。再点一次即可取消。
 # Line under the title before anything was added.
 list-ready = 随时可以开始
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1312,6 +1312,8 @@ home-title = 在电视或手机上观看
 home-scan-slideshow = 用手机扫码，或在同一 Wi-Fi 下的任意浏览器中打开此地址，以幻灯片形式观看{ $title }。
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = 用手机扫码，或在同一 Wi-Fi 下的任意浏览器中打开此地址，播放“{ $title }”。
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = 用手机扫码，或在同一 Wi-Fi 下的任意浏览器中打开此地址，按所选顺序播放{ $title }。
 home-tvs = 你网络中的电视
 home-play-on-tv = 在电视上播放
 # { $name } is a TV's name, such as "Living room TV".
@@ -1321,10 +1323,12 @@ home-play-failed = 电视未接受播放请求
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = 尚未选择
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-       *[other] 勾选一个视频或一首歌曲，或最多{ $count }张照片。
+       *[other] 已选择{ $count }个文件，按此顺序播放
     }
 stream-selected-video = 已选择一个视频
 stream-selected-song = 已选择一首歌曲
@@ -1342,14 +1346,14 @@ stream-start-photos =
     { $count ->
        *[other] 投屏{ $count }张照片
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+       *[other] 投屏{ $count }个文件
+    }
 stream-start-tip = 开始投屏
 stream-cancel = 取消
 stream-cancel-tip = 退出投屏模式
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-       *[other] 幻灯片一次最多可放{ $count }张照片。
-    }
 # Notification titles.
 stream-share-failed = 无法开始共享
 # { $name } is a file name.
@@ -1358,6 +1362,11 @@ stream-share-file-failed = 无法共享“{ $name }”
 stream-photos-title =
     { $count ->
        *[other] { $count }张照片
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+       *[other] { $count }个文件
     }
 
 ## The Add dialog's video part.

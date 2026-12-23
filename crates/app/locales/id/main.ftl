@@ -248,7 +248,7 @@ sidebar-network-tip = Pakai { $name } untuk unduhan
 # Title of the list in stream mode.
 list-stream-title = Pilih yang akan di-streaming
 # Line under the title in stream mode.
-list-stream-hint = Centang yang akan diputar di TV atau ponsel: satu video atau lagu, atau hingga 20 foto untuk slideshow.
+list-stream-order-hint = Klik yang akan diputar di TV atau ponsel, sesuai urutan putarnya. Klik lagi untuk mengeluarkannya.
 # Line under the title before anything was added.
 list-ready = Siap kapan saja
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1310,6 +1310,8 @@ home-title = Tonton di TV atau ponsel
 home-scan-slideshow = Pindai dengan ponsel, atau buka alamat ini di browser mana pun pada Wi-Fi yang sama, untuk menonton { $title } sebagai slideshow.
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = Pindai dengan ponsel, atau buka alamat ini di browser mana pun pada Wi-Fi yang sama untuk memutar “{ $title }”.
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = Pindai dengan ponsel, atau buka alamat ini di browser mana pun pada Wi-Fi yang sama, untuk memutar { $title } sesuai urutan pilihan Anda.
 home-tvs = TV di jaringan Anda
 home-play-on-tv = Putar di TV
 # { $name } is a TV's name, such as "Living room TV".
@@ -1319,10 +1321,12 @@ home-play-failed = TV tidak menerimanya
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = Belum ada yang dipilih
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-       *[other] Centang satu video atau lagu, atau hingga { $count } foto.
+       *[other] { $count } file dipilih, diputar sesuai urutan ini
     }
 stream-selected-video = 1 video dipilih
 stream-selected-song = 1 lagu dipilih
@@ -1340,14 +1344,14 @@ stream-start-photos =
     { $count ->
        *[other] Streaming { $count } foto
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+       *[other] Streaming { $count } file
+    }
 stream-start-tip = Mulai streaming
 stream-cancel = Batal
 stream-cancel-tip = Keluar dari mode streaming
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-       *[other] Slideshow hanya bisa memuat hingga { $count } foto sekaligus.
-    }
 # Notification titles.
 stream-share-failed = Tidak dapat memulai streaming
 # { $name } is a file name.
@@ -1356,6 +1360,11 @@ stream-share-file-failed = Tidak dapat streaming { $name }
 stream-photos-title =
     { $count ->
        *[other] { $count } foto
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+       *[other] { $count } file
     }
 
 ## The Add dialog's video part.

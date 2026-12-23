@@ -248,7 +248,7 @@ sidebar-network-tip = डाउनलोड के लिए { $name } इस्
 # Title of the list in stream mode.
 list-stream-title = चुनें कि क्या स्ट्रीम करना है
 # Line under the title in stream mode.
-list-stream-hint = चुनें कि टीवी या फ़ोन पर क्या चलाना है: एक वीडियो या गाना, या स्लाइडशो के लिए 20 तक फ़ोटो।
+list-stream-order-hint = टीवी या फ़ोन पर जो चलाना है, उसे उसी क्रम में चुनें जिसमें चलाना है। हटाने के लिए फिर से क्लिक करें।
 # Line under the title before anything was added.
 list-ready = जब आप चाहें, तैयार
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1345,6 +1345,8 @@ home-title = अपने टीवी या फ़ोन पर देखे�
 home-scan-slideshow = { $title } को स्लाइडशो के रूप में देखने के लिए फ़ोन से स्कैन करें, या उसी वाई-फ़ाई पर किसी भी ब्राउज़र में यह पता खोलें।
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = “{ $title }” चलाने के लिए फ़ोन से स्कैन करें, या उसी वाई-फ़ाई पर किसी भी ब्राउज़र में यह पता खोलें।
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = { $title } चुने गए क्रम में चलाने के लिए फ़ोन से स्कैन करें, या उसी वाई-फ़ाई पर किसी भी ब्राउज़र में यह पता खोलें।
 home-tvs = आपके नेटवर्क पर टीवी
 home-play-on-tv = टीवी पर चलाएं
 # { $name } is a TV's name, such as "Living room TV".
@@ -1354,11 +1356,13 @@ home-play-failed = टीवी ने इसे स्वीकार नही
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = अभी कुछ नहीं चुना गया
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-        [one] एक वीडियो या गाना, या { $count } तक फ़ोटो चुनें।
-       *[other] एक वीडियो या गाना, या { $count } तक फ़ोटो चुनें।
+        [one] { $count } फ़ाइल चुनी गई, इसी क्रम में चलेगी
+       *[other] { $count } फ़ाइलें चुनी गईं, इसी क्रम में चलेंगी
     }
 stream-selected-video = 1 वीडियो चुना गया
 stream-selected-song = 1 गाना चुना गया
@@ -1378,15 +1382,15 @@ stream-start-photos =
         [one] { $count } फ़ोटो स्ट्रीम करें
        *[other] { $count } फ़ोटो स्ट्रीम करें
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+        [one] { $count } फ़ाइल स्ट्रीम करें
+       *[other] { $count } फ़ाइलें स्ट्रीम करें
+    }
 stream-start-tip = स्ट्रीमिंग शुरू करें
 stream-cancel = रद्द करें
 stream-cancel-tip = स्ट्रीम मोड से बाहर निकलें
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-        [one] स्लाइडशो में एक बार में { $count } तक फ़ोटो आ सकती हैं।
-       *[other] स्लाइडशो में एक बार में { $count } तक फ़ोटो आ सकती हैं।
-    }
 # Notification titles.
 stream-share-failed = स्ट्रीमिंग शुरू नहीं हो सकी
 # { $name } is a file name.
@@ -1396,6 +1400,12 @@ stream-photos-title =
     { $count ->
         [one] { $count } फ़ोटो
        *[other] { $count } फ़ोटो
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+        [one] { $count } फ़ाइल
+       *[other] { $count } फ़ाइलें
     }
 
 ## The Add dialog's video part.

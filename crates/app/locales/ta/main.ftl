@@ -248,7 +248,7 @@ sidebar-network-tip = பதிவிறக்கங்களுக்கு { $
 # Title of the list in stream mode.
 list-stream-title = ஸ்ட்ரீம் செய்ய வேண்டியதைத் தேர்ந்தெடுங்கள்
 # Line under the title in stream mode.
-list-stream-hint = உங்கள் டிவி அல்லது ஃபோனில் இயக்க வேண்டியதைத் தேர்வுசெய்யுங்கள்: ஒரு வீடியோ அல்லது பாடல், அல்லது ஸ்லைடுஷோவுக்கு 20 படங்கள் வரை.
+list-stream-order-hint = உங்கள் டிவி அல்லது ஃபோனில் இயக்க வேண்டியவற்றை, இயக்க வேண்டிய வரிசையில் கிளிக் செய்யுங்கள். நீக்க மீண்டும் கிளிக் செய்யுங்கள்.
 # Line under the title before anything was added.
 list-ready = தொடங்கத் தயார்
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1347,6 +1347,8 @@ home-title = உங்கள் டிவி அல்லது ஃபோனி�
 home-scan-slideshow = { $title } ஸ்லைடுஷோவாகப் பார்க்க, உங்கள் ஃபோனால் ஸ்கேன் செய்யுங்கள், அல்லது அதே வைஃபையில் உள்ள எந்த உலாவியிலும் இந்த முகவரியைத் திறங்கள்.
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = “{ $title }” இயக்க, உங்கள் ஃபோனால் ஸ்கேன் செய்யுங்கள், அல்லது அதே வைஃபையில் உள்ள எந்த உலாவியிலும் இந்த முகவரியைத் திறங்கள்.
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = { $title } தேர்ந்தெடுத்த வரிசையில் இயக்க, உங்கள் ஃபோனால் ஸ்கேன் செய்யுங்கள், அல்லது அதே வைஃபையில் உள்ள எந்த உலாவியிலும் இந்த முகவரியைத் திறங்கள்.
 home-tvs = உங்கள் நெட்வொர்க்கில் உள்ள டிவிகள்
 home-play-on-tv = டிவியில் இயக்கு
 # { $name } is a TV's name, such as "Living room TV".
@@ -1356,11 +1358,13 @@ home-play-failed = டிவி இதை ஏற்கவில்லை
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = இன்னும் எதுவும் தேர்ந்தெடுக்கப்படவில்லை
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-        [one] ஒரு வீடியோ அல்லது பாடலை, அல்லது { $count } படம் வரை தேர்வுசெய்யுங்கள்.
-       *[other] ஒரு வீடியோ அல்லது பாடலை, அல்லது { $count } படங்கள் வரை தேர்வுசெய்யுங்கள்.
+        [one] { $count } கோப்பு தேர்ந்தெடுக்கப்பட்டது, இந்த வரிசையில் இயங்கும்
+       *[other] { $count } கோப்புகள் தேர்ந்தெடுக்கப்பட்டன, இந்த வரிசையில் இயங்கும்
     }
 stream-selected-video = 1 வீடியோ தேர்ந்தெடுக்கப்பட்டது
 stream-selected-song = 1 பாடல் தேர்ந்தெடுக்கப்பட்டது
@@ -1380,15 +1384,15 @@ stream-start-photos =
         [one] { $count } படத்தை ஸ்ட்ரீம் செய்
        *[other] { $count } படங்களை ஸ்ட்ரீம் செய்
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+        [one] { $count } கோப்பை ஸ்ட்ரீம் செய்
+       *[other] { $count } கோப்புகளை ஸ்ட்ரீம் செய்
+    }
 stream-start-tip = ஸ்ட்ரீமிங்கைத் தொடங்கு
 stream-cancel = ரத்துசெய்
 stream-cancel-tip = ஸ்ட்ரீம் பயன்முறையிலிருந்து வெளியேறு
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-        [one] ஒரு ஸ்லைடுஷோவில் ஒரே நேரத்தில் { $count } படம் வரை மட்டுமே சேர்க்கலாம்.
-       *[other] ஒரு ஸ்லைடுஷோவில் ஒரே நேரத்தில் { $count } படங்கள் வரை மட்டுமே சேர்க்கலாம்.
-    }
 # Notification titles.
 stream-share-failed = ஸ்ட்ரீமிங்கைத் தொடங்க முடியவில்லை
 # { $name } is a file name.
@@ -1398,6 +1402,12 @@ stream-photos-title =
     { $count ->
         [one] { $count } படம்
        *[other] { $count } படங்கள்
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+        [one] { $count } கோப்பு
+       *[other] { $count } கோப்புகள்
     }
 
 ## The Add dialog's video part.

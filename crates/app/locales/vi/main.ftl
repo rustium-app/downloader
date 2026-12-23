@@ -204,7 +204,8 @@ sidebar-network-tip = Dùng { $name } để tải xuống
 ## The download list.
 
 list-stream-title = Chọn nội dung để phát
-list-stream-hint = Đánh dấu nội dung muốn phát trên TV hoặc điện thoại: một video hoặc bài hát, hoặc tối đa 20 ảnh để trình chiếu.
+# Line under the title in stream mode.
+list-stream-order-hint = Nhấp vào nội dung muốn phát trên TV hoặc điện thoại, theo thứ tự muốn phát. Nhấp lần nữa để bỏ ra.
 list-ready = Sẵn sàng khi bạn cần
 list-items = { $count ->
    *[other] { $count } mục
@@ -1036,6 +1037,8 @@ tv-done = Xong
 home-title = Xem trên TV hoặc điện thoại
 home-scan-slideshow = Quét bằng điện thoại, hoặc mở địa chỉ này trong trình duyệt bất kỳ dùng cùng Wi-Fi, để xem { $title } dạng trình chiếu.
 home-scan-play = Quét bằng điện thoại, hoặc mở địa chỉ này trong trình duyệt bất kỳ dùng cùng Wi-Fi để phát “{ $title }”.
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = Quét bằng điện thoại, hoặc mở địa chỉ này trong trình duyệt bất kỳ dùng cùng Wi-Fi, để phát { $title } theo thứ tự đã chọn.
 home-tvs = TV trong mạng của bạn
 home-play-on-tv = Phát trên TV
 home-play-on-tip = Phát trên { $name }
@@ -1044,9 +1047,12 @@ home-play-failed = TV không nhận nội dung này
 
 ## Stream mode: the bar under the list while files are picked.
 
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = Chưa chọn gì
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-       *[other] Đánh dấu một video hoặc bài hát, hoặc tối đa { $count } ảnh.
+       *[other] Đã chọn { $count } tệp, phát theo thứ tự này
     }
 stream-selected-video = Đã chọn 1 video
 stream-selected-song = Đã chọn 1 bài hát
@@ -1063,18 +1069,24 @@ stream-start-photos =
     { $count ->
        *[other] Phát { $count } ảnh
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+       *[other] Phát { $count } tệp
+    }
 stream-start-tip = Bắt đầu phát
 stream-cancel = Hủy
 stream-cancel-tip = Thoát chế độ phát
-stream-photo-limit =
-    { $count ->
-       *[other] Mỗi lần trình chiếu chỉ nhận tối đa { $count } ảnh.
-    }
 stream-share-failed = Không bắt đầu phát được
 stream-share-file-failed = Không phát được { $name }
 stream-photos-title =
     { $count ->
        *[other] { $count } ảnh
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+       *[other] { $count } tệp
     }
 
 ## The Add dialog's video part.

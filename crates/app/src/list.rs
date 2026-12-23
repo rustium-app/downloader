@@ -21,7 +21,7 @@ pub fn render(app: &RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp
     let muted = t.muted_foreground;
 
     let summary = if app.stream_select {
-        t!("list-stream-hint")
+        t!("list-stream-order-hint")
     } else if app.downloads.is_empty() {
         t!("list-ready")
     } else if active == 0 {

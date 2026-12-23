@@ -24,16 +24,17 @@ pub fn render(
     let id = d.id;
     let picking = app.stream_select;
     // Clicking a row opens its details (clicking again closes them); in stream
-    // mode it ticks the row instead.
-    let on_click = cx.listener(move |this, _, window, cx| {
+    // mode it picks the row instead, or takes it out.
+    let on_click = cx.listener(move |this, _, _, cx| {
         if this.stream_select {
-            stream_picker::pick(this, id, window, cx);
+            stream_picker::pick(this, id, cx);
         } else {
             this.select(id, cx);
         }
     });
     let highlighted = if picking { app.stream_pick.contains(&id) } else { app.selected == Some(id) };
-    let tick = picking.then(|| stream_picker::tick(highlighted, cx));
+    // In stream mode each row starts with its place in the order, or an empty ring.
+    let tick = picking.then(|| stream_picker::badge(stream_picker::number(&app.stream_pick, id), cx));
     // Finished photos, videos and the like show their own thumbnail.
     let thumb = thumbs::for_row(d, cx);
     let magnet = (d.source == Source::Torrent).then(|| icons::sized(Glyph::Magnet, 14., cx));
