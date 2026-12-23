@@ -30,7 +30,7 @@ Rustium Downloader is a video downloader too. Paste a link from any of these sit
 
 ## Download
 
-For Windows 11 (64-bit), Mac (an early version) and Android: [the latest release](https://github.com/rustium-app/downloader/releases/latest).
+For Windows 11 (64-bit), Mac (an early version) and Android: [rustium.app/downloader](https://rustium.app/downloader/).
 
 - Windows may say "Windows protected your PC", because this release is not signed yet: choose More info, then Run anyway.
 - On a Mac, open it once from System Settings > Privacy & Security > Open Anyway, because it is not signed through Apple yet.
