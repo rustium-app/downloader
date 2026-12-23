@@ -30,10 +30,11 @@ Rustium Downloader is a video downloader too. Paste a link from any of these sit
 
 ## Download
 
-For Windows 11 (64-bit) and Mac: [the latest release](https://github.com/rustium-app/downloader/releases/latest).
+For Windows 11 (64-bit), Mac (an early version) and Android: [the latest release](https://github.com/rustium-app/downloader/releases/latest).
 
 - Windows may say "Windows protected your PC", because this release is not signed yet: choose More info, then Run anyway.
 - On a Mac, open it once from System Settings > Privacy & Security > Open Anyway, because it is not signed through Apple yet.
+- The Mac version is early: full-quality video needs ffmpeg on the Mac for now (for example from Homebrew), and using several networks at once is not confirmed there yet.
 
 ## Build it yourself
 
@@ -51,6 +52,6 @@ Written in Rust with GPUI, the interface toolkit of the Zed editor. It draws its
 
 ## Licence
 
-Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The Rustium name and logos are not part of that licence: see [TRADEMARKS.md](TRADEMARKS.md).
+Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The Android app on the release page includes youtubedl-android, which is under GPL-3.0, so that download as a whole is shared under GPL-3.0, with its full source on the same page. The Rustium name and logos are not part of that licence: see [TRADEMARKS.md](TRADEMARKS.md).
 
 Rust is a trademark of the Rust Foundation. Rustium is an independent project and is not affiliated with or endorsed by the Rust Foundation.
