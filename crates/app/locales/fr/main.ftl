@@ -1559,7 +1559,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = Tapez une commande en anglais, comme { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = Maintenez pour parler, ou maintenez { $keys }
+ask-orb-tip = Cliquez pour parler  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = Écoute
 # Shown beside the orb while spoken words are turned into text.
@@ -1704,8 +1704,8 @@ ask-about-minutes = { $count ->
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = Je n'ai rien entendu. Maintenez l'orbe ou { $keys } et parlez
+# Nothing was heard.
+ask-heard-nothing = Je n'ai rien entendu. Cliquez sur l'orbe et parlez
 # Words were heard but no command in them.
 ask-heard-no-command = Aucune commande comprise
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1740,7 +1740,8 @@ ask-voice-on = Activer la voix  { $size }, reste sur cet ordinateur
 # Tooltip on that link.
 ask-voice-on-tip = Dites vos commandes, hors connexion
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = Maintenez { $keys } ou cliquez sur l'orbe pour parler
+ask-voice-how = Cliquez sur l'orbe ou appuyez sur { $keys } pour parler
+ask-voice-stop = Cliquez à nouveau sur l'orbe quand vous avez fini
 # Link at the foot of the bar.
 ask-voice-off = Désactiver la voix
 # Tooltip on that link.
@@ -1749,8 +1750,8 @@ ask-voice-off-tip = Supprimer le modèle vocal
 # Two spaces before it.
 ask-voice-getting = Téléchargement du modèle vocal  { $percent } %
 ask-voice-checking = Vérification du modèle vocal
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = La voix est prête. Maintenez l'orbe ou { $keys } et parlez
+# Beside the orb once the voice model is in place.
+ask-voice-ready = La voix est prête. Cliquez sur l'orbe et parlez
 # After Turn voice off.
 ask-voice-removed = Voix désactivée. Le modèle a été supprimé
 
@@ -1762,6 +1763,7 @@ ask-keys-choose = { $keys } choisir
 ask-keys-run = { $key } exécuter
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } fermer
+ask-keys-cancel = { $key } annuler
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

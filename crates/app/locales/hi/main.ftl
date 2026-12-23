@@ -1593,7 +1593,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = अंग्रेज़ी में कोई कमांड लिखें, जैसे { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = बोलने के लिए दबाकर रखें, या { $keys } दबाकर रखें
+ask-orb-tip = बोलने के लिए दबाएं  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = सुन रहा है
 # Shown beside the orb while spoken words are turned into text.
@@ -1748,8 +1748,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = सुनाई नहीं दिया। गोल बटन या { $keys } दबाकर रखें और बोलें
+# Nothing was heard.
+ask-heard-nothing = सुनाई नहीं दिया। गोल बटन दबाएं और बोलें
 # Words were heard but no command in them.
 ask-heard-no-command = कोई कमांड सुनाई नहीं दी
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1784,7 +1784,8 @@ ask-voice-on = आवाज़ चालू करें  { $size }, इसी �
 # Tooltip on that link.
 ask-voice-on-tip = अपनी कमांड बोलें, इंटरनेट के बिना
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = बोलने के लिए { $keys } दबाकर रखें या गोल बटन दबाएं
+ask-voice-how = बोलने के लिए गोल बटन या { $keys } दबाएं
+ask-voice-stop = बोल लेने के बाद गोल बटन फिर से दबाएं
 # Link at the foot of the bar.
 ask-voice-off = आवाज़ बंद करें
 # Tooltip on that link.
@@ -1793,8 +1794,8 @@ ask-voice-off-tip = वॉइस मॉडल मिटाएं
 # Two spaces before it.
 ask-voice-getting = वॉइस मॉडल आ रहा है  { $percent }%
 ask-voice-checking = वॉइस मॉडल की जांच हो रही है
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = आवाज़ तैयार है। गोल बटन या { $keys } दबाकर रखें और बोलें
+# Beside the orb once the voice model is in place.
+ask-voice-ready = आवाज़ तैयार है। गोल बटन दबाएं और बोलें
 # After Turn voice off.
 ask-voice-removed = आवाज़ बंद है। मॉडल मिटा दिया गया
 
@@ -1806,6 +1807,7 @@ ask-keys-choose = { $keys } चुनें
 ask-keys-run = { $key } चलाएं
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } बंद करें
+ask-keys-cancel = { $key } रद्द करें
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

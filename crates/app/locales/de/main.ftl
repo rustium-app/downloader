@@ -1593,7 +1593,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = Gib einen Befehl auf Englisch ein, z. B. { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = Zum Sprechen gedrückt halten, oder { $keys } halten
+ask-orb-tip = Zum Sprechen klicken  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = Hört zu
 # Shown beside the orb while spoken words are turned into text.
@@ -1748,8 +1748,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = Nicht verstanden. Halte die Kugel oder { $keys } gedrückt und sprich
+# Nothing was heard.
+ask-heard-nothing = Nicht verstanden. Klicke auf die Kugel und sprich
 # Words were heard but no command in them.
 ask-heard-no-command = Keinen Befehl verstanden
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1784,7 +1784,8 @@ ask-voice-on = Spracheingabe einschalten  { $size }, bleibt auf diesem Computer
 # Tooltip on that link.
 ask-voice-on-tip = Befehle sprechen, offline
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = Halte { $keys } gedrückt oder klicke auf die Kugel, um zu sprechen
+ask-voice-how = Klicke auf die Kugel oder drücke { $keys }, um zu sprechen
+ask-voice-stop = Klicke noch einmal auf die Kugel, wenn du fertig bist
 # Link at the foot of the bar.
 ask-voice-off = Spracheingabe ausschalten
 # Tooltip on that link.
@@ -1793,8 +1794,8 @@ ask-voice-off-tip = Sprachmodell löschen
 # Two spaces before it.
 ask-voice-getting = Sprachmodell wird geladen  { $percent } %
 ask-voice-checking = Sprachmodell wird geprüft
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = Die Spracheingabe ist bereit. Halte die Kugel oder { $keys } gedrückt und sprich
+# Beside the orb once the voice model is in place.
+ask-voice-ready = Die Spracheingabe ist bereit. Klicke auf die Kugel und sprich
 # After Turn voice off.
 ask-voice-removed = Die Spracheingabe ist aus. Das Modell wurde gelöscht
 
@@ -1806,6 +1807,7 @@ ask-keys-choose = { $keys } auswählen
 ask-keys-run = { $key } ausführen
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } schließen
+ask-keys-cancel = { $key } abbrechen
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

@@ -1551,7 +1551,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = 输入英文命令，例如“{ $example }”
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = 按住说话，或按住 { $keys }
+ask-orb-tip = 点击说话  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = 正在聆听
 # Shown beside the orb while spoken words are turned into text.
@@ -1697,8 +1697,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = 没听清。请按住光球或 { $keys } 再说话
+# Nothing was heard.
+ask-heard-nothing = 没听清。请点击光球再说话
 # Words were heard but no command in them.
 ask-heard-no-command = 没听出命令
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1733,7 +1733,8 @@ ask-voice-on = 开启语音  { $size }，仅在本机运行
 # Tooltip on that link.
 ask-voice-on-tip = 用语音说出命令，无需联网
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = 按住 { $keys } 或点击光球说话
+ask-voice-how = 点击光球或按 { $keys } 说话
+ask-voice-stop = 说完后再点一下光球
 # Link at the foot of the bar.
 ask-voice-off = 关闭语音
 # Tooltip on that link.
@@ -1742,8 +1743,8 @@ ask-voice-off-tip = 删除语音模型
 # Two spaces before it.
 ask-voice-getting = 正在下载语音模型  { $percent }%
 ask-voice-checking = 正在校验语音模型
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = 语音已就绪。按住光球或 { $keys } 说话
+# Beside the orb once the voice model is in place.
+ask-voice-ready = 语音已就绪。点击光球说话
 # After Turn voice off.
 ask-voice-removed = 语音已关闭，模型已删除
 
@@ -1755,6 +1756,7 @@ ask-keys-choose = { $keys } 选择
 ask-keys-run = { $key } 运行
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } 关闭
+ask-keys-cancel = { $key } 取消
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

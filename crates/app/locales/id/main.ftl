@@ -1549,7 +1549,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = Ketik perintah dalam bahasa Inggris, misalnya { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = Tahan untuk bicara, atau tahan { $keys }
+ask-orb-tip = Tekan untuk bicara  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = Mendengarkan
 # Shown beside the orb while spoken words are turned into text.
@@ -1695,8 +1695,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = Belum terdengar apa-apa. Tahan bola atau { $keys } lalu bicara
+# Nothing was heard.
+ask-heard-nothing = Belum terdengar apa-apa. Tekan bola lalu bicara
 # Words were heard but no command in them.
 ask-heard-no-command = Tidak ada perintah yang terdengar
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1731,7 +1731,8 @@ ask-voice-on = Aktifkan suara  { $size }, tetap di komputer ini
 # Tooltip on that link.
 ask-voice-on-tip = Ucapkan perintah Anda, tanpa internet
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = Tahan { $keys } atau tekan bola untuk bicara
+ask-voice-how = Tekan bola atau { $keys } untuk bicara
+ask-voice-stop = Tekan bola lagi setelah selesai bicara
 # Link at the foot of the bar.
 ask-voice-off = Nonaktifkan suara
 # Tooltip on that link.
@@ -1740,8 +1741,8 @@ ask-voice-off-tip = Hapus model suara
 # Two spaces before it.
 ask-voice-getting = Mengambil model suara  { $percent }%
 ask-voice-checking = Memeriksa model suara
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = Suara sudah siap. Tahan bola atau { $keys } lalu bicara
+# Beside the orb once the voice model is in place.
+ask-voice-ready = Suara sudah siap. Tekan bola lalu bicara
 # After Turn voice off.
 ask-voice-removed = Suara dinonaktifkan. Model sudah dihapus
 
@@ -1753,6 +1754,7 @@ ask-keys-choose = { $keys } pilih
 ask-keys-run = { $key } jalankan
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } tutup
+ask-keys-cancel = { $key } batal
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

@@ -1,10 +1,9 @@
-//! The face of Just ask: the website's "Stream" orb, a ball wound from thirty
-//! thin rings of neon light (rustium-site static/js/panels.js, P.orb), drawn
-//! with GPUI paths. Its moods are slow changes to the same drawing: idle
-//! turns gently, listening breathes with the voice, thinking turns faster
-//! with a light running round it, done brightens once and settles. It is lit
-//! from inside: a soft light at its heart, a neon glow round it and a lit rim,
-//! brightest at the top left, its colour drifting slowly.
+//! The face of Just ask: Glim, the website's "Stream" orb (thirty thin lines
+//! of neon light, rustium-site static/js/panels.js, P.orb) with two block
+//! eyes, drawn with GPUI paths. The shapes of its moods are in `glim`; this
+//! file eases between them and paints. It is lit from inside: a neon glow
+//! round it and a lit rim, brightest at the top left, its colour drifting
+//! slowly, and a dark veil behind the eyes so they always read.
 
 use std::cell::Cell;
 use std::f32::consts::{PI, TAU};
@@ -13,15 +12,19 @@ use std::time::Instant;
 
 use gpui_kit::*;
 
+use super::glim::{self, Eyes, LINES, Line};
 use crate::palette;
 use crate::plot::{at, draw, in_view, pen};
 
-/// Rings in the ball, as on the website.
-const RINGS: usize = 30;
-/// Points around each ring.
+/// Points around each line.
 const STEPS: usize = 44;
 /// Where the light comes from: the top left.
 const LIGHT: f32 = -0.75 * PI;
+/// Below this size (in pixels) the face is drawn as its small icon: a ring,
+/// two crossed lines and the eyes (the thirty lines would only blur).
+const ICON_BELOW: f32 = 32.0;
+/// The eyes' white.
+const EYE: u32 = 0xF5F5F7;
 
 /// What the face is doing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -38,24 +41,36 @@ pub enum Mood {
 /// How the face looks in one frame; eases from mood to mood.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Look {
-    /// The clock the rings turn by, in seconds of idle motion.
+    /// The clock the lines move by, in seconds of idle motion.
     pub t: f32,
     /// Brightness, 1 at rest.
     pub glow: f32,
-    /// How far the rings swell from round, 1 at rest.
-    pub swell: f32,
-    /// The size of the ball, 1 at rest.
+    /// The size of the sphere, 1 at rest.
     pub size: f32,
-    /// A light running round the rings (thinking), 0 to 1.
+    /// A light running round the lines (thinking), 0 to 1.
     pub sweep: f32,
     /// Warm tint for an unsure answer, 0 to 1.
     pub warm: f32,
+    pub lines: [Line; LINES],
+    pub eyes: Eyes,
+    /// Seconds since a done answer began, for the green that passes through once.
+    pub done: f32,
 }
 
 impl Look {
-    /// The frame an orb starts from.
+    /// The frame a face starts from.
     pub fn still() -> Look {
-        Look { t: 4.2, glow: 1.0, swell: 1.0, size: 1.0, sweep: 0.0, warm: 0.0 }
+        let t = 4.2;
+        Look {
+            t,
+            glow: 1.0,
+            size: 1.0,
+            sweep: 0.0,
+            warm: 0.0,
+            lines: std::array::from_fn(|i| glim::line(Mood::Idle, i, t, 0.0)),
+            eyes: Eyes::OPEN,
+            done: f32::MAX,
+        }
     }
 }
 
@@ -63,7 +78,7 @@ impl Look {
 pub struct Answer {
     mood: Mood,
     since: Instant,
-    /// Counts answers, so a second "done" brightens again.
+    /// Counts answers, so a second "done" shows again.
     stamp: u32,
 }
 
@@ -81,7 +96,7 @@ impl Answer {
     }
 
     /// Holds a mood for screenshots, starting it over every few seconds so a
-    /// done brightening comes back.
+    /// done answer shows again.
     pub fn hold(&mut self, mood: Mood) {
         if mood != self.mood || self.since.elapsed().as_secs_f32() > 2.5 {
             self.set(mood);
@@ -98,7 +113,7 @@ impl Answer {
     }
 }
 
-/// What the orb is told each time the bar draws: the mood, the voice's
+/// What the face is told each time the bar draws: the mood, the voice's
 /// loudness (0 to 1), which answer it shows, and whether to draw the dark round.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Cue {
@@ -114,20 +129,22 @@ impl Default for Cue {
     }
 }
 
-/// The orb's clock and its eased look.
+/// The face's clocks and its eased look.
 pub struct Face {
     cue: Option<Cue>,
     since: Instant,
+    born: Instant,
     last: Option<Instant>,
     look: Look,
     /// The longest step the clock takes between two frames, in seconds, so
-    /// the orb never jumps after a pause.
+    /// the face never jumps after a pause.
     longest: f32,
 }
 
 impl Default for Face {
     fn default() -> Self {
-        Face { cue: None, since: Instant::now(), last: None, look: Look::still(), longest: 0.1 }
+        let now = Instant::now();
+        Face { cue: None, since: now, born: now, last: None, look: Look::still(), longest: 0.1 }
     }
 }
 
@@ -144,31 +161,37 @@ impl Face {
         let held = self.since.elapsed().as_secs_f32();
         let level = cue.level.clamp(0.0, 1.0);
         // Where each mood wants the look to be.
-        let (speed, glow, swell, size, sweep, warm) = match cue.mood {
-            Mood::Idle => (0.6, 1.0, 1.0, 1.0, 0.0, 0.0),
-            Mood::Listening => (0.7, 1.18 + 0.35 * level, 1.4 + 2.2 * level, 1.02 + 0.05 * level, 0.0, 0.0),
-            Mood::Thinking => (1.5, 1.15, 1.2, 0.98, 1.0, 0.0),
-            // One soft brightening that fades, the rings drawn in close.
-            Mood::Done => (0.6, 1.0 + 0.55 * (-2.2 * held).exp(), 0.55, 1.0, 0.0, 0.0),
-            Mood::Unsure => (0.6, 0.9, 0.8, 0.99, 0.0, (-1.5 * held).exp()),
+        let (speed, glow, size, sweep, warm) = match cue.mood {
+            Mood::Idle => (0.6, 1.0, 1.0, 0.0, 0.0),
+            Mood::Listening => (0.7, 1.15 + 0.3 * level, 1.02 + 0.03 * level, 0.0, 0.0),
+            Mood::Thinking => (1.0, 1.12, 0.99, 1.0, 0.0),
+            // One soft brightening that fades.
+            Mood::Done => (0.6, 1.0 + 0.4 * (-2.2 * held).exp(), 1.0, 0.0, 0.0),
+            Mood::Unsure => (0.6, 0.9, 0.99, 0.0, (-1.5 * held).exp()),
         };
-        // Ease towards it: quick enough to follow a voice, never a jump.
+        // Ease towards it: quick enough to follow a voice, never a jump. The
+        // lines change shape a little more slowly than the light.
         let ease = 1.0 - (-dt * 7.0).exp();
+        let shape = 1.0 - (-dt * 5.0).exp();
         let toward = |from: f32, to: f32| from + (to - from) * ease;
         let l = self.look;
+        let t = l.t + dt * speed;
+        let clock = self.born.elapsed().as_secs_f32();
         self.look = Look {
-            t: l.t + dt * speed,
+            t,
             glow: toward(l.glow, glow),
-            swell: toward(l.swell, swell),
             size: toward(l.size, size),
             sweep: toward(l.sweep, sweep),
             warm: toward(l.warm, warm),
+            lines: std::array::from_fn(|i| glim::line_toward(l.lines[i], glim::line(cue.mood, i, t, level), shape)),
+            eyes: l.eyes.toward(glim::eyes(cue.mood, clock), ease),
+            done: if cue.mood == Mood::Done { held } else { f32::MAX },
         };
         self.look
     }
 }
 
-/// The orb as a view of its own, so its motion redraws only the orb and not
+/// The face as a view of its own, so its motion redraws only the face and not
 /// the whole window.
 pub struct OrbView {
     face: Face,
@@ -178,17 +201,17 @@ pub struct OrbView {
 }
 
 impl OrbView {
-    /// An orb that draws every frame, for the open bar.
+    /// A face that draws every frame, for the open bar.
     pub fn new(cue: Rc<Cell<Cue>>) -> OrbView {
         OrbView { face: Face::default(), cue, frames: true }
     }
 
-    /// The title bar's orb: it asks for no frames of its own and moves on
+    /// The title bar's face: it asks for no frames of its own and moves on
     /// with the time whenever the window draws. Asking for frames would draw
     /// the whole window again each time (a notified view's parents are drawn
     /// again too), several times the window's idle cost. The window already
     /// draws four times a second at rest, as it reads the download list, and
-    /// the orb turns so slowly that a quarter second's step is under a pixel
+    /// the face turns so slowly that a quarter second's step is under a pixel
     /// at this size, so it still turns steadily, at no cost.
     pub fn riding(cue: Rc<Cell<Cue>>) -> OrbView {
         OrbView { face: Face { longest: 0.5, ..Face::default() }, cue, frames: false }
@@ -224,22 +247,6 @@ fn color(rgb: [f32; 3], alpha: f32) -> Hsla {
     Rgba { r: rgb[0], g: rgb[1], b: rgb[2], a: alpha.clamp(0.0, 1.0) }.into()
 }
 
-/// The points of ring `i` at this look, around a centre, radius `r`.
-fn ring(i: usize, look: &Look, center: (f32, f32), r: f32) -> Vec<(f32, f32)> {
-    let t = look.t;
-    let fi = i as f32;
-    let tilt = fi / RINGS as f32 * PI + t * 0.2;
-    let lean = 0.5 * (fi * 1.7 + t * 0.26).sin();
-    (0..=STEPS)
-        .map(|k| {
-            let a = k as f32 / STEPS as f32 * TAU;
-            let rr = r * (1.0 + 0.035 * look.swell * (a * 3.0 + fi + t * 0.8).sin());
-            let (x, y) = (a.cos() * rr, a.sin() * rr * tilt.cos());
-            (center.0 + x * lean.cos() - y * lean.sin(), center.1 + x * lean.sin() + y * lean.cos())
-        })
-        .collect()
-}
-
 /// A smooth line through the points, as the website's L.path draws them:
 /// each point only bends the line.
 fn smooth(points: &[(f32, f32)], width: f32) -> PathBuilder {
@@ -254,7 +261,37 @@ fn smooth(points: &[(f32, f32)], width: f32) -> PathBuilder {
     path
 }
 
-/// Paints the orb filling `bounds` (a square fits best). `well`: draw the
+fn disc(center: (f32, f32), radius: f32) -> Bounds<Pixels> {
+    Bounds::centered_at(point(px(center.0), px(center.1)), size(px(radius * 2.0), px(radius * 2.0)))
+}
+
+/// A rounded box at whole screen pixels, so small eyes stay crisp.
+fn crisp_box(x: f32, y: f32, w: f32, h: f32, corner: f32, fill_color: Hsla, window: &mut Window) {
+    let sf = window.scale_factor();
+    let snap = |v: f32| (v * sf).round() / sf;
+    let (x0, y0) = (snap(x), snap(y));
+    let (w, h) = (snap(x + w) - x0, (snap(y + h) - y0).max(1.0 / sf));
+    let bounds = Bounds { origin: point(px(x0), px(y0)), size: size(px(w.max(1.0 / sf)), px(h)) };
+    window.paint_quad(fill(bounds, fill_color).corner_radii(px(corner.min(h / 2.0))));
+}
+
+/// The eyes: two white blocks, or as they close, the pleased chevrons.
+fn paint_eyes(e: Eyes, center: (f32, f32), r: f32, window: &mut Window) {
+    let white: Hsla = rgb(EYE).into();
+    let open = 1.0 - e.happy;
+    if open > 0.01 {
+        for (x, y, w, h, corner) in glim::eye_boxes(e) {
+            crisp_box(center.0 + x * r, center.1 + y * r, w * r, h * r, corner * r, white.opacity(open), window);
+        }
+    }
+    if e.happy > 0.01 {
+        for (x, y, s) in glim::chevron_cells() {
+            crisp_box(center.0 + x * r, center.1 + y * r, s * r, s * r, s * r * 0.18, white.opacity(e.happy), window);
+        }
+    }
+}
+
+/// Paints the face filling `bounds` (a square fits best). `well`: draw the
 /// dark round it sits in, so it reads the same on the light theme.
 pub fn paint(bounds: Bounds<Pixels>, look: Look, well: bool, window: &mut Window) {
     if !in_view(bounds, window) {
@@ -262,65 +299,99 @@ pub fn paint(bounds: Bounds<Pixels>, look: Look, well: bool, window: &mut Window
     }
     let side = f32::from(bounds.size.width.min(bounds.size.height));
     let center = (f32::from(bounds.center().x), f32::from(bounds.center().y));
-    let r = side * 0.4 * look.size;
-    let disc = |radius: f32, dx: f32, dy: f32| {
-        Bounds::centered_at(
-            point(px(center.0 + dx), px(center.1 + dy)),
-            size(px(radius * 2.0), px(radius * 2.0)),
-        )
-    };
     if well {
-        window.paint_quad(fill(disc(side / 2.0, 0.0, 0.0), rgb(0x050507)).corner_radii(px(side / 2.0)));
+        window.paint_quad(fill(disc(center, side / 2.0), rgb(0x050507)).corner_radii(px(side / 2.0)));
     }
-    // Soft light behind the ball: violet all round, pink low on the left.
+    if side < ICON_BELOW {
+        paint_icon(center, side, look, window);
+        return;
+    }
+    let r = side * 0.4 * look.size;
+    // Soft light behind the sphere: violet all round, aqua where the light
+    // falls, pink low on the other side.
     let haze = |c: Hsla, a: f32, radius: f32, dx: f32, dy: f32, window: &mut Window| {
         window.paint_drop_shadows(
-            disc(radius * 0.5, dx, dy),
+            disc((center.0 + dx, center.1 + dy), radius * 0.5),
             Corners::all(px(radius * 0.5)),
-            &[BoxShadow {
-                color: c.opacity(a),
-                offset: point(px(0.), px(0.)),
-                blur_radius: px(radius * 0.9),
-                spread_radius: px(0.),
-                inset: false,
-            }],
+            &[BoxShadow { color: c.opacity(a), offset: point(px(0.), px(0.)), blur_radius: px(radius * 0.9), spread_radius: px(0.), inset: false }],
         );
     };
-    let [_, aqua, _, _, violet] = palette::download_ramp();
+    let [mint, aqua, _, _, violet] = palette::download_ramp();
     let pink = palette::spark_pink();
     let glow = look.glow.min(1.6);
-    // Neon round the ball: violet all round, aqua where the light falls,
-    // pink low on the other side.
     haze(violet, 0.55 * glow, r * 2.0, 0.0, 0.0, window);
     haze(aqua, 0.3 * glow, r * 1.15, -r * 0.4, -r * 0.4, window);
     haze(pink, 0.2 * glow, r * 1.0, r * 0.35, r * 0.45, window);
-    // The light inside: a soft white-aqua heart the rings wind round.
-    haze(aqua.blend(white().opacity(0.55)), 0.62 * glow, r * 0.8, -r * 0.08, -r * 0.1, window);
 
-    let pink_rgb = rgb_of(pink);
-    let amber_rgb = rgb_of(palette::spark_amber());
+    let (pink_rgb, mint_rgb, amber_rgb) = (rgb_of(pink), rgb_of(mint), rgb_of(palette::spark_amber()));
     let t = look.t;
-    for i in 0..RINGS {
+    for (i, line) in look.lines.iter().enumerate() {
         let fi = i as f32;
-        let points = ring(i, &look, center, r);
+        let points = glim::points(*line, center, r, STEPS);
         let accent = i % 5 == 0;
-        let mut rgb = if accent { pink_rgb } else { ramp((fi / RINGS as f32 + t * 0.02) % 1.0) };
+        let mut rgb = if accent { pink_rgb } else { ramp((fi / LINES as f32 + t * 0.02) % 1.0) };
+        if look.done < 3.0 {
+            rgb = mix(rgb, mint_rgb, glim::green(i, look.done));
+        }
         if look.warm > 0.01 {
             rgb = mix(rgb, amber_rgb, 0.6 * look.warm);
         }
         let pulse = (0.5 + 0.5 * (t * 0.7 + fi * 0.9).sin()).powi(3);
-        // Thinking: a light running round, brightest on the rings it passes.
+        // Thinking: a light running round, brightest on the lines it passes.
         let sweep = look.sweep * (0.5 + 0.5 * (t * 2.4 - fi * 0.42).sin()).powi(6);
         let alpha = ((0.2 + 0.36 * pulse) * look.glow + 0.45 * sweep).min(1.0);
         let core = mix(rgb, [1.0; 3], 0.12 + 0.4 * sweep);
         if accent {
-            // The accent rings carry a faint halo, as on the website.
-            draw(smooth(&points, 0.8 * 11.0 * 0.5), color(rgb, alpha * 0.055 * 1.4), window);
-            draw(smooth(&points, 0.8 * 4.5), color(rgb, alpha * 0.14 * 1.4), window);
+            // The accent lines carry a faint halo, as on the website.
+            draw(smooth(&points, 4.4), color(rgb, alpha * 0.077), window);
+            draw(smooth(&points, 3.6), color(rgb, alpha * 0.2), window);
         }
         draw(smooth(&points, 0.8), color(core, alpha), window);
     }
     rim(center, r * 1.05, t, glow, window);
+    // A dark veil behind the eyes, soft at its edge, so they read over any line.
+    let veil = (center.0, center.1 + r * 0.03);
+    window.paint_drop_shadows(
+        disc(veil, r * 0.42),
+        Corners::all(px(r * 0.42)),
+        &[BoxShadow { color: black().opacity(0.82), offset: point(px(0.), px(0.)), blur_radius: px(r * 0.3), spread_radius: px(0.), inset: false }],
+    );
+    paint_eyes(look.eyes, center, r, window);
+}
+
+/// The face at title bar size (24 grid, from the brand icon): the lit rim, two
+/// crossed lines turning slowly, a dark middle and the two eyes.
+fn paint_icon(center: (f32, f32), side: f32, look: Look, window: &mut Window) {
+    let s = side / 24.0;
+    let r = 9.25 * s;
+    let [_, aqua, _, _, violet] = palette::download_ramp();
+    let turn = 0.56 + look.t * 0.05;
+    for (k, c) in [(1.0, aqua), (-1.0, violet)] {
+        let line = Line { rx: 1.0, ry: 3.6 / 9.25, turn: k * turn, lift: 0.0 };
+        draw(smooth(&glim::points(line, center, r, STEPS), s), c.opacity(0.8), window);
+    }
+    // The ring, 1.5 wide, coloured along the diagonal as the brand icon is:
+    // aqua at the top left, violet, then pink at the bottom right.
+    let (aqua, violet, pink) = (rgb_of(aqua), rgb_of(violet), rgb_of(palette::spark_pink()));
+    const PIECES: usize = 16;
+    for k in 0..PIECES {
+        let (a0, a1) = (k as f32 / PIECES as f32 * TAU, (k + 1) as f32 / PIECES as f32 * TAU);
+        let mid = (a0 + a1) / 2.0;
+        let u = 0.5 + 0.23 * (mid.cos() + mid.sin());
+        let c = if u < 0.55 { mix(aqua, violet, u / 0.55) } else { mix(violet, pink, (u - 0.55) / 0.45) };
+        let arc: Vec<(f32, f32)> =
+            (0..=4).map(|j| a0 + (a1 - a0) * j as f32 / 4.0).map(|a| (center.0 + a.cos() * r, center.1 + a.sin() * r)).collect();
+        draw(smooth(&arc, 1.5 * s), color(c, 0.95), window);
+    }
+    let middle = (center.0, center.1 + 0.4 * s);
+    window.paint_quad(fill(disc(middle, 5.6 * s), black()).corner_radii(px(5.6 * s)));
+    // The brand icon's eyes: 2.2 by 4.8, 2.3 either side of the middle.
+    let e = look.eyes;
+    let h = 4.8 * s * e.height * (1.0 - 0.9 * e.blink);
+    let white: Hsla = rgb(EYE).into();
+    for x in [-2.3, 2.3] {
+        crisp_box(center.0 + (x - 1.1) * s, middle.1 - h / 2.0, 2.2 * s, h, 0.7 * s, white, window);
+    }
 }
 
 /// The lit edge, as if the light inside catches the rim: a thin violet line
@@ -353,7 +424,7 @@ fn rim(center: (f32, f32), r: f32, t: f32, glow: f32, window: &mut Window) {
     draw(smooth(&back, thin), color(rgb_of(palette::spark_pink()), 0.3 * glow), window);
 }
 
-/// The orb as an element filling its box.
+/// The face as an element filling its box.
 pub fn orb(look: Look, well: bool, animate: bool) -> impl IntoElement {
     canvas(
         |_, _, _| (),
@@ -369,18 +440,7 @@ pub fn orb(look: Look, well: bool, animate: bool) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use super::{Answer, Cue, Face, Look, Mood, ring};
-
-    #[test]
-    fn rings_stay_round_the_middle() {
-        let look = Look::still();
-        for i in 0..30 {
-            for (x, y) in ring(i, &look, (50.0, 50.0), 40.0) {
-                let d = (x - 50.0).hypot(y - 50.0);
-                assert!(d <= 40.0 * 1.04, "{i}: {d}");
-            }
-        }
-    }
+    use super::{Answer, Cue, Face, Mood};
 
     #[test]
     fn moods_ease_without_jumps() {
@@ -389,10 +449,27 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(20));
         let b = face.frame(Cue { mood: Mood::Listening, level: 1.0, ..Cue::default() });
         // It moved towards listening, but only part of the way.
-        assert!(b.glow > a.glow && b.glow < 1.5);
+        assert!(b.glow > a.glow && b.glow < 1.4);
+        assert!(b.eyes.height > a.eyes.height && b.eyes.height < 1.32);
         assert!(b.t >= a.t);
         let mut answer = Answer::default();
         answer.set(Mood::Done);
         assert_eq!(answer.now().0, Mood::Done);
+    }
+
+    #[test]
+    fn done_closes_the_eyes_then_they_open_again() {
+        let mut face = Face { longest: 0.5, ..Face::default() };
+        let mut look = face.frame(Cue::default());
+        for _ in 0..12 {
+            std::thread::sleep(std::time::Duration::from_millis(15));
+            look = face.frame(Cue { mood: Mood::Done, stamp: 1, ..Cue::default() });
+        }
+        assert!(look.eyes.happy > 0.5, "{}", look.eyes.happy);
+        for _ in 0..12 {
+            std::thread::sleep(std::time::Duration::from_millis(15));
+            look = face.frame(Cue { stamp: 1, ..Cue::default() });
+        }
+        assert!(look.eyes.happy < 0.5, "{}", look.eyes.happy);
     }
 }
