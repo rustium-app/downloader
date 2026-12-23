@@ -1594,7 +1594,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = ఇంగ్లీష్‌లో కమాండ్ టైప్ చేయండి, ఉదా. { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = మాట్లాడటానికి దీన్ని లేదా { $keys } నొక్కి పట్టుకోండి
+ask-orb-tip = మాట్లాడటానికి నొక్కండి  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = వింటోంది
 # Shown beside the orb while spoken words are turned into text.
@@ -1749,8 +1749,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = అది వినిపించలేదు. గోళాన్ని లేదా { $keys } నొక్కి పట్టుకుని మాట్లాడండి
+# Nothing was heard.
+ask-heard-nothing = అది వినిపించలేదు. గోళాన్ని నొక్కి మాట్లాడండి
 # Words were heard but no command in them.
 ask-heard-no-command = కమాండ్ ఏదీ వినిపించలేదు
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1785,7 +1785,8 @@ ask-voice-on = వాయిస్ ఆన్ చేయి  { $size }, ఈ కం�
 # Tooltip on that link.
 ask-voice-on-tip = ఆఫ్‌లైన్‌లో మీ కమాండ్‌లను చెప్పండి
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = మాట్లాడటానికి { $keys } నొక్కి పట్టుకోండి లేదా గోళాన్ని నొక్కండి
+ask-voice-how = మాట్లాడటానికి గోళాన్ని లేదా { $keys } నొక్కండి
+ask-voice-stop = మాట్లాడటం అయ్యాక గోళాన్ని మళ్లీ నొక్కండి
 # Link at the foot of the bar.
 ask-voice-off = వాయిస్ ఆఫ్ చేయి
 # Tooltip on that link.
@@ -1794,8 +1795,8 @@ ask-voice-off-tip = వాయిస్ మోడల్‌ను తొలగి�
 # Two spaces before it.
 ask-voice-getting = వాయిస్ మోడల్‌ను తెస్తోంది  { $percent }%
 ask-voice-checking = వాయిస్ మోడల్‌ను తనిఖీ చేస్తోంది
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = వాయిస్ సిద్ధంగా ఉంది. గోళాన్ని లేదా { $keys } నొక్కి పట్టుకుని మాట్లాడండి
+# Beside the orb once the voice model is in place.
+ask-voice-ready = వాయిస్ సిద్ధంగా ఉంది. గోళాన్ని నొక్కి మాట్లాడండి
 # After Turn voice off.
 ask-voice-removed = వాయిస్ ఆఫ్ అయింది. మోడల్ తొలగించబడింది
 
@@ -1807,6 +1808,7 @@ ask-keys-choose = { $keys } ఎంచుకో
 ask-keys-run = { $key } రన్ చేయి
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } మూసివేయి
+ask-keys-cancel = { $key } రద్దు చేయి
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

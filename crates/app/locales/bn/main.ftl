@@ -1593,7 +1593,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = ইংরেজিতে একটি কমান্ড লিখুন, যেমন { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = কথা বলতে চেপে ধরে রাখুন, অথবা { $keys } চেপে ধরুন
+ask-orb-tip = কথা বলতে চাপুন  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = শুনছে
 # Shown beside the orb while spoken words are turned into text.
@@ -1748,8 +1748,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = ঠিক শোনা যায়নি। গোল বোতাম বা { $keys } চেপে ধরে কথা বলুন
+# Nothing was heard.
+ask-heard-nothing = ঠিক শোনা যায়নি। গোল বোতাম চেপে কথা বলুন
 # Words were heard but no command in them.
 ask-heard-no-command = কোনো কমান্ড শোনা যায়নি
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1784,7 +1784,8 @@ ask-voice-on = ভয়েস চালু করুন  { $size }, এই ক�
 # Tooltip on that link.
 ask-voice-on-tip = অফলাইনে মুখে কমান্ড বলুন
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = কথা বলতে { $keys } চেপে ধরুন বা গোল বোতাম চাপুন
+ask-voice-how = কথা বলতে গোল বোতাম বা { $keys } চাপুন
+ask-voice-stop = বলা শেষ হলে গোল বোতাম আবার চাপুন
 # Link at the foot of the bar.
 ask-voice-off = ভয়েস বন্ধ করুন
 # Tooltip on that link.
@@ -1793,8 +1794,8 @@ ask-voice-off-tip = ভয়েস মডেল মুছুন
 # Two spaces before it.
 ask-voice-getting = ভয়েস মডেল আনা হচ্ছে  { $percent }%
 ask-voice-checking = ভয়েস মডেল যাচাই হচ্ছে
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = ভয়েস তৈরি। গোল বোতাম বা { $keys } চেপে ধরে কথা বলুন
+# Beside the orb once the voice model is in place.
+ask-voice-ready = ভয়েস তৈরি। গোল বোতাম চেপে কথা বলুন
 # After Turn voice off.
 ask-voice-removed = ভয়েস বন্ধ। মডেলটি মুছে ফেলা হয়েছে
 
@@ -1806,6 +1807,7 @@ ask-keys-choose = { $keys } বেছে নিন
 ask-keys-run = { $key } চালান
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } বন্ধ করুন
+ask-keys-cancel = { $key } বাতিল করুন
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

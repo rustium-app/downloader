@@ -1683,7 +1683,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = Введите команду на английском, например { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = Удерживайте шар или { $keys }, чтобы говорить
+ask-orb-tip = Нажмите, чтобы говорить  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = Слушаю
 # Shown beside the orb while spoken words are turned into text.
@@ -1859,8 +1859,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = Не удалось расслышать. Удерживайте шар или { $keys } и говорите
+# Nothing was heard.
+ask-heard-nothing = Не удалось расслышать. Нажмите на шар и говорите
 # Words were heard but no command in them.
 ask-heard-no-command = Команда не распознана
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1895,7 +1895,8 @@ ask-voice-on = Включить голос  { $size }, работает на э�
 # Tooltip on that link.
 ask-voice-on-tip = Произносите команды без интернета
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = Удерживайте { $keys } или нажмите на шар, чтобы говорить
+ask-voice-how = Нажмите на шар или { $keys }, чтобы говорить
+ask-voice-stop = Когда закончите, нажмите на шар ещё раз
 # Link at the foot of the bar.
 ask-voice-off = Выключить голос
 # Tooltip on that link.
@@ -1904,8 +1905,8 @@ ask-voice-off-tip = Удалить голосовую модель
 # Two spaces before it.
 ask-voice-getting = Загрузка голосовой модели  { $percent }%
 ask-voice-checking = Проверка голосовой модели
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = Голос готов. Удерживайте шар или { $keys } и говорите
+# Beside the orb once the voice model is in place.
+ask-voice-ready = Голос готов. Нажмите на шар и говорите
 # After Turn voice off.
 ask-voice-removed = Голос выключен. Модель удалена
 
@@ -1917,6 +1918,7 @@ ask-keys-choose = { $keys } выбрать
 ask-keys-run = { $key } выполнить
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } закрыть
+ask-keys-cancel = { $key } отменить
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

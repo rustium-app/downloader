@@ -1,18 +1,22 @@
 //! Just ask: a command bar (Ctrl+K, ⌘K on a Mac) for plain typed commands,
-//! push-to-talk voice that runs on this computer, and the orb as its face.
+//! voice that runs on this computer, and Glim (the orb with two eyes) as its
+//! face. One press on the face starts listening, the next press answers.
 //! Every command here also has its button or menu item; this is a shortcut
 //! to them, never the only way.
 //!
 //! - `words` and `intent`: what a command means (pure, tested).
 //! - `run`: doing it, through the same code as the buttons.
-//! - `face`: the orb.
-//! - `model` and `voice`: the speech model and push-to-talk.
+//! - `face` and `glim`: the face and the numbers of its moods.
+//! - `press`: what a press, a key and Escape mean (pure, tested).
+//! - `model` and `voice`: the speech model and listening.
 //! - `bar`: the bar on screen.
 
 mod bar;
 mod face;
+mod glim;
 pub mod intent;
 mod model;
+mod press;
 mod run;
 mod voice;
 mod words;
@@ -31,6 +35,7 @@ use crate::app::RustiumApp;
 use face::{Answer, Cue, Mood, OrbView};
 use intent::{Command, Ctx, Intent, Understood};
 use model::{Model, Status};
+use press::{Step, Talk};
 
 pub use bar::{render, toolbar_face};
 
@@ -40,9 +45,6 @@ actions!(rustium_ask, [OpenAsk, AskUp, AskDown, AskRun, AskClose]);
 pub const CONTEXT: &str = "RustiumAsk";
 /// Suggestions shown at once.
 const ROWS: usize = 6;
-/// A press of the orb shorter than this is a click: it listens until
-/// clicked again or the speaker goes quiet.
-const CLICK: Duration = Duration::from_millis(350);
 
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
@@ -68,16 +70,6 @@ pub fn download_dir() -> PathBuf {
     FOLDERS.get().map(|f| f.1.clone()).unwrap_or_else(std::env::temp_dir)
 }
 
-/// How a talk began: the key held (stop when it is let go), the orb held
-/// (stop on release) or the orb clicked (stop on the next click or when
-/// the speaker goes quiet).
-#[derive(Clone, Copy, PartialEq)]
-enum Talk {
-    Key,
-    Hold,
-    Clicked,
-}
-
 pub struct Ask {
     pub open: bool,
     input: Entity<InputState>,
@@ -98,9 +90,10 @@ pub struct Ask {
     /// The card offering to fetch the voice model is showing.
     offer: bool,
     talk: Option<Talk>,
-    pressed: Option<Instant>,
-    /// When the bar last got its open key, to tell a held key from a tap.
-    last_key: Option<Instant>,
+    /// The Just ask key's presses, repeats and release.
+    key: press::Key,
+    /// Counts listens, so a pause check left from an earlier one stops.
+    listens: u32,
     /// The model's status the last time the bar looked.
     seen: Status,
     _subscriptions: Vec<Subscription>,
@@ -141,8 +134,8 @@ impl Ask {
             speech,
             offer: false,
             talk: None,
-            pressed: None,
-            last_key: None,
+            key: press::Key::default(),
+            listens: 0,
             seen,
             _subscriptions: vec![typed, heard, redraw],
         }
@@ -159,7 +152,7 @@ fn placeholder() -> String {
     t!("ask-placeholder", example = t!("ask-example-pause-all"))
 }
 
-/// The key that opens the bar and, held, talks: "Ctrl+K", or "⌘K" on a Mac.
+/// The key that opens the bar and, pressed again, talks: "Ctrl+K", or "⌘K" on a Mac.
 fn talk_keys() -> String {
     crate::shortcuts::key(crate::shortcuts::Id::Ask)
 }
@@ -180,43 +173,31 @@ fn suggest(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     cx.notify();
 }
 
-/// Ctrl+K: opens the bar; held down while it is open, talks.
+/// Ctrl+K: opens the bar; pressed again, listens; again, answers. Held down,
+/// it talks until it is let go.
 pub fn on_open(app: &mut RustiumApp, _: &OpenAsk, window: &mut Window, cx: &mut Context<RustiumApp>) {
-    let now = Instant::now();
-    let held = app.ask.last_key.is_some_and(|last| now.duration_since(last) < Duration::from_millis(1100));
-    app.ask.last_key = Some(now);
-    if !app.ask.open {
-        open(app, window, cx);
-    } else if held && app.ask.talk.is_none() {
-        start_talking(app, Talk::Key, cx);
-        watch_key(cx);
-    } else if held {
-        // The key is still down: the repeats keep the talk going.
-    } else {
-        app.ask.input.update(cx, |state, cx| state.focus(window, cx));
-    }
+    let step = app.ask.key.down(Instant::now(), app.ask.open, app.ask.talk);
+    take(app, step, window, cx);
 }
 
-/// While the key is held its repeats keep coming; when they stop, the key
-/// was let go (in case the release itself never reaches the bar).
-fn watch_key(cx: &mut Context<RustiumApp>) {
-    cx.spawn(async move |this, cx| loop {
-        cx.background_executor().timer(Duration::from_millis(150)).await;
-        let done = this.update(cx, |app, cx| {
-            if app.ask.talk != Some(Talk::Key) {
-                return true;
-            }
-            let quiet = app.ask.last_key.is_none_or(|k| k.elapsed() > Duration::from_millis(450));
-            if quiet {
-                stop_talking(app, cx);
-            }
-            quiet
-        });
-        if done.unwrap_or(true) {
-            return;
-        }
-    })
-    .detach();
+/// The Just ask key was let go (the bar hears it while it is open).
+fn key_up(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
+    let step = app.ask.key.up(app.ask.talk);
+    take(app, step, window, cx);
+}
+
+/// Does what a press asks for.
+fn take(app: &mut RustiumApp, step: Step, window: &mut Window, cx: &mut Context<RustiumApp>) {
+    match step {
+        Step::Open => open(app, window, cx),
+        Step::Listen => start_talking(app, Talk::Tap, cx),
+        Step::Hold if app.ask.talk == Some(Talk::Tap) => app.ask.talk = Some(Talk::Held),
+        Step::Hold => start_talking(app, Talk::Held, cx),
+        Step::Answer => stop_talking(app, cx),
+        Step::Cancel => cancel_talking(app, cx),
+        Step::Close => close(app, window, cx),
+        Step::Nothing => {}
+    }
 }
 
 pub fn open(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
@@ -254,8 +235,9 @@ pub fn on_down(app: &mut RustiumApp, _: &AskDown, _: &mut Window, cx: &mut Conte
     cx.notify();
 }
 
+/// Escape: cancels listening; with nothing to cancel, closes the bar.
 pub fn on_close(app: &mut RustiumApp, _: &AskClose, window: &mut Window, cx: &mut Context<RustiumApp>) {
-    close(app, window, cx);
+    take(app, press::escape(app.ask.talk), window, cx);
 }
 
 /// Enter: runs the highlighted suggestion, or says why the words did not work.
@@ -284,27 +266,10 @@ pub fn perform(app: &mut RustiumApp, intent: Intent, window: &mut Window, cx: &m
     }
 }
 
-/// The orb was pressed: talk if voice is set up, else offer to set it up.
-fn press_orb(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
-    if app.ask.talk == Some(Talk::Clicked) {
-        stop_talking(app, cx);
-        return;
-    }
-    app.ask.pressed = Some(Instant::now());
-    start_talking(app, Talk::Hold, cx);
-}
-
-/// The orb was let go: a short press keeps listening, a long one stops.
-fn release_orb(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
-    let Some(pressed) = app.ask.pressed.take() else { return };
-    if app.ask.talk == Some(Talk::Hold) {
-        if pressed.elapsed() < CLICK {
-            app.ask.talk = Some(Talk::Clicked);
-            listen_until_quiet(app, cx);
-        } else {
-            stop_talking(app, cx);
-        }
-    }
+/// The face was pressed: listen (or offer voice, if it is not set up yet),
+/// or, while listening, answer.
+fn press_orb(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
+    take(app, press::orb(app.ask.talk), window, cx);
 }
 
 fn start_talking(app: &mut RustiumApp, how: Talk, cx: &mut Context<RustiumApp>) {
@@ -315,12 +280,17 @@ fn start_talking(app: &mut RustiumApp, how: Talk, cx: &mut Context<RustiumApp>) 
     }
     app.ask.talk = Some(how);
     app.ask.reply = None;
+    app.ask.listens = app.ask.listens.wrapping_add(1);
     let _busy = crate::watchdog::doing("starting the microphone");
     app.ask.speech.update(cx, |speech, cx| speech.start(cx));
+    if how == Talk::Tap {
+        until_quiet(app, cx);
+    }
     cx.notify();
 }
 
-/// The talk key or the orb was let go: turn what was heard into a command.
+/// The second press, a pause in speech or the held key let go: turn what was
+/// heard into a command.
 pub fn stop_talking(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     if app.ask.talk.take().is_some() {
         app.ask.speech.update(cx, |speech, cx| speech.stop(cx));
@@ -328,28 +298,34 @@ pub fn stop_talking(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     }
 }
 
-/// After a click on the orb: stop once the speaker has said something and
-/// gone quiet, or after eight seconds.
-fn listen_until_quiet(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
+/// Escape while listening: stop and drop what was heard.
+fn cancel_talking(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
+    if app.ask.talk.take().is_some() {
+        app.ask.speech.update(cx, |speech, cx| speech.cancel(cx));
+        cx.notify();
+    }
+}
+
+/// While a tap listens: stop once the speaker has said something and gone
+/// quiet, or after eight seconds (see `press::Quiet`).
+fn until_quiet(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
     let speech = app.ask.speech.downgrade();
+    let listen = app.ask.listens;
     cx.spawn(async move |this, cx| {
-        let began = Instant::now();
-        let mut spoke = false;
-        let mut quiet = 0u32;
+        let mut quiet = press::Quiet::default();
         loop {
             cx.background_executor().timer(Duration::from_millis(100)).await;
-            let Ok(Some(level)) = speech.update(cx, |s, _| s.status().is_capturing().then(|| s.levels().last().unwrap_or(0.0)))
+            let still = this.update(cx, |app, _| app.ask.listens == listen && app.ask.talk == Some(Talk::Tap));
+            if !still.unwrap_or(false) {
+                return;
+            }
+            // The microphone may take a moment to start: wait for it.
+            let Ok(level) = speech.update(cx, |s, _| s.status().is_capturing().then(|| s.levels().last().unwrap_or(0.0)))
             else {
                 return;
             };
-            spoke |= level > 0.15;
-            quiet = if level < 0.05 { quiet + 1 } else { 0 };
-            if (spoke && quiet >= 9) || began.elapsed() > Duration::from_secs(8) {
-                let _ = this.update(cx, |app, cx| {
-                    if app.ask.talk == Some(Talk::Clicked) {
-                        stop_talking(app, cx);
-                    }
-                });
+            if level.is_some_and(|level| quiet.hear(level)) {
+                let _ = this.update(cx, stop_talking);
                 return;
             }
         }
@@ -364,7 +340,7 @@ fn heard(app: &mut RustiumApp, event: &SpeechEvent, window: &mut Window, cx: &mu
             app.ask.talk = None;
             let text = text.trim().to_string();
             if text.is_empty() {
-                app.ask.say(t!("ask-heard-nothing", keys = talk_keys()), false);
+                app.ask.say(t!("ask-heard-nothing"), false);
                 cx.notify();
                 return;
             }
@@ -427,7 +403,7 @@ fn mood(app: &mut RustiumApp, cx: &App) -> (Mood, u32) {
     let model = app.ask.model.status();
     if model != app.ask.seen {
         match &model {
-            Status::Ready => app.ask.say(t!("ask-voice-ready", keys = talk_keys()), true),
+            Status::Ready => app.ask.say(t!("ask-voice-ready"), true),
             Status::Failed(err) => app.ask.say(err.clone(), false),
             _ => {}
         }
@@ -450,7 +426,9 @@ fn mood(app: &mut RustiumApp, cx: &App) -> (Mood, u32) {
 /// Test switches, for trying the bar without a keyboard or a voice:
 /// RUSTIUM_ASK_OPEN opens it at start, RUSTIUM_ASK_TYPE types into it,
 /// RUSTIUM_ASK_RUN presses Enter, RUSTIUM_ASK_MOOD holds the face in a mood
-/// (idle, listening, thinking, done) and RUSTIUM_ASK_WAV speaks a WAV file.
+/// (idle, listening, thinking, done) and RUSTIUM_ASK_WAV speaks a WAV file:
+/// the face is pressed, and RUSTIUM_ASK_WAV_SECONDS later pressed again (or
+/// Escape, with RUSTIUM_ASK_WAV_THEN=escape).
 pub fn test_switches(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
     if std::env::var_os("RUSTIUM_ASK_OPEN").is_none() {
         return;
@@ -464,11 +442,18 @@ pub fn test_switches(app: &mut RustiumApp, window: &mut Window, cx: &mut Context
         on_run(app, &AskRun, window, cx);
     }
     if std::env::var_os("RUSTIUM_ASK_WAV").is_some() {
-        start_talking(app, Talk::Hold, cx);
+        press_orb(app, window, cx);
         let seconds = std::env::var("RUSTIUM_ASK_WAV_SECONDS").ok().and_then(|s| s.parse::<f32>().ok()).unwrap_or(3.0);
-        cx.spawn(async move |this, cx| {
+        let escape = std::env::var("RUSTIUM_ASK_WAV_THEN").is_ok_and(|then| then == "escape");
+        cx.spawn_in(window, async move |this, cx| {
             cx.background_executor().timer(Duration::from_secs_f32(seconds + 0.4)).await;
-            let _ = this.update(cx, stop_talking);
+            let _ = this.update_in(cx, |app, window, cx| {
+                if escape {
+                    on_close(app, &AskClose, window, cx);
+                } else if app.ask.talk.is_some() {
+                    press_orb(app, window, cx);
+                }
+            });
         })
         .detach();
     }

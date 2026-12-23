@@ -1595,7 +1595,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = ஆங்கிலத்தில் கட்டளையை உள்ளிடுங்கள், எ.கா. { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = பேச, இதை அல்லது { $keys } அழுத்திப் பிடியுங்கள்
+ask-orb-tip = பேச அழுத்துங்கள்  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = கேட்கிறது
 # Shown beside the orb while spoken words are turned into text.
@@ -1750,8 +1750,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = சரியாகக் கேட்கவில்லை. கோளத்தை அல்லது { $keys } அழுத்திப் பிடித்துப் பேசுங்கள்
+# Nothing was heard.
+ask-heard-nothing = சரியாகக் கேட்கவில்லை. கோளத்தை அழுத்திப் பேசுங்கள்
 # Words were heard but no command in them.
 ask-heard-no-command = கட்டளை எதுவும் கேட்கவில்லை
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1786,7 +1786,8 @@ ask-voice-on = குரலை ஆன் செய்  { $size }, இந்த�
 # Tooltip on that link.
 ask-voice-on-tip = இணையம் இல்லாமலே, உங்கள் கட்டளைகளைப் பேசுங்கள்
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = பேச, { $keys } அழுத்திப் பிடியுங்கள் அல்லது கோளத்தை அழுத்துங்கள்
+ask-voice-how = பேச, கோளத்தை அல்லது { $keys } அழுத்துங்கள்
+ask-voice-stop = பேசி முடித்ததும் கோளத்தை மீண்டும் அழுத்துங்கள்
 # Link at the foot of the bar.
 ask-voice-off = குரலை ஆஃப் செய்
 # Tooltip on that link.
@@ -1795,8 +1796,8 @@ ask-voice-off-tip = குரல் மாடலை நீக்கு
 # Two spaces before it.
 ask-voice-getting = குரல் மாடலைப் பெறுகிறது  { $percent }%
 ask-voice-checking = குரல் மாடலைச் சரிபார்க்கிறது
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = குரல் தயார். கோளத்தை அல்லது { $keys } அழுத்திப் பிடித்துப் பேசுங்கள்
+# Beside the orb once the voice model is in place.
+ask-voice-ready = குரல் தயார். கோளத்தை அழுத்திப் பேசுங்கள்
 # After Turn voice off.
 ask-voice-removed = குரல் ஆஃப். மாடல் நீக்கப்பட்டது
 
@@ -1808,6 +1809,7 @@ ask-keys-choose = { $keys } தேர்ந்தெடு
 ask-keys-run = { $key } இயக்கு
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } மூடு
+ask-keys-cancel = { $key } ரத்து
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

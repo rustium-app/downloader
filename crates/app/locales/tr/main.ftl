@@ -1593,7 +1593,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = İngilizce bir komut yazın, örneğin { $example }
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = Konuşmak için basılı tutun veya { $keys }
+ask-orb-tip = Konuşmak için basın  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = Dinleniyor
 # Shown beside the orb while spoken words are turned into text.
@@ -1748,8 +1748,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = Anlaşılmadı. Küreyi veya { $keys } tuşlarını basılı tutup konuşun
+# Nothing was heard.
+ask-heard-nothing = Anlaşılmadı. Küreye basıp konuşun
 # Words were heard but no command in them.
 ask-heard-no-command = Komut anlaşılmadı
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1784,7 +1784,8 @@ ask-voice-on = Sesli komutları aç  { $size }, bu bilgisayarda kalır
 # Tooltip on that link.
 ask-voice-on-tip = Komutlarınızı çevrimdışı söyleyin
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = Konuşmak için { $keys } tuşlarını basılı tutun veya küreye basın
+ask-voice-how = Konuşmak için küreye veya { $keys } tuşlarına basın
+ask-voice-stop = Bitirince küreye yeniden basın
 # Link at the foot of the bar.
 ask-voice-off = Sesli komutları kapat
 # Tooltip on that link.
@@ -1793,8 +1794,8 @@ ask-voice-off-tip = Ses modelini sil
 # Two spaces before it.
 ask-voice-getting = Ses modeli indiriliyor  %{ $percent }
 ask-voice-checking = Ses modeli doğrulanıyor
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = Sesli komut hazır. Küreyi veya { $keys } tuşlarını basılı tutup konuşun
+# Beside the orb once the voice model is in place.
+ask-voice-ready = Sesli komut hazır. Küreye basıp konuşun
 # After Turn voice off.
 ask-voice-removed = Sesli komut kapalı. Model silindi
 
@@ -1806,6 +1807,7 @@ ask-keys-choose = { $keys } seç
 ask-keys-run = { $key } çalıştır
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } kapat
+ask-keys-cancel = { $key } iptal
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

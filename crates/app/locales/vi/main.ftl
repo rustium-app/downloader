@@ -1223,7 +1223,7 @@ ask-example-stream-movie = stream the movie to the TV
 ## The field and the orb.
 
 ask-placeholder = Nhập lệnh bằng tiếng Anh, ví dụ { $example }
-ask-orb-tip = Giữ để nói, hoặc giữ { $keys }
+ask-orb-tip = Bấm để nói  { $keys }
 ask-listening = Đang nghe
 ask-thinking = Đang xử lý
 
@@ -1335,7 +1335,7 @@ ask-about-minutes = { $count ->
 
 ## Voice: what was heard, and the microphone.
 
-ask-heard-nothing = Chưa nghe rõ. Hãy giữ quả cầu hoặc { $keys } rồi nói
+ask-heard-nothing = Chưa nghe rõ. Hãy bấm quả cầu rồi nói
 ask-heard-no-command = Không nghe thấy lệnh nào
 ask-confirm-cancel = Nhấn { $key } để hủy { $name }
 ask-mic-off = Quyền dùng micrô của Rustium đang tắt trong cài đặt hệ thống
@@ -1357,12 +1357,13 @@ ask-offer-not-now = Để sau
 ask-offer-not-now-tip = Tiếp tục gõ lệnh  { $key } đóng thanh lệnh
 ask-voice-on = Bật giọng nói  { $size }, chỉ nằm trên máy tính này
 ask-voice-on-tip = Nói lệnh của bạn, không cần mạng
-ask-voice-how = Giữ { $keys } hoặc bấm quả cầu để nói
+ask-voice-how = Bấm quả cầu hoặc { $keys } để nói
+ask-voice-stop = Nói xong, bấm quả cầu lần nữa
 ask-voice-off = Tắt giọng nói
 ask-voice-off-tip = Xóa mô hình giọng nói
 ask-voice-getting = Đang tải mô hình giọng nói  { $percent }%
 ask-voice-checking = Đang kiểm tra mô hình giọng nói
-ask-voice-ready = Giọng nói đã sẵn sàng. Giữ quả cầu hoặc { $keys } rồi nói
+ask-voice-ready = Giọng nói đã sẵn sàng. Bấm quả cầu rồi nói
 ask-voice-removed = Đã tắt giọng nói. Mô hình đã bị xóa
 
 ## Key hints at the foot of the bar.
@@ -1370,6 +1371,7 @@ ask-voice-removed = Đã tắt giọng nói. Mô hình đã bị xóa
 ask-keys-choose = { $keys } chọn
 ask-keys-run = { $key } chạy
 ask-keys-close = { $key } đóng
+ask-keys-cancel = { $key } hủy
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.

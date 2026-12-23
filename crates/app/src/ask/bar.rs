@@ -14,7 +14,7 @@ use gpui_kit::*;
 use super::face::{Cue, Mood};
 use super::intent::Intent;
 use super::model::{ARCHIVE_BYTES, Status};
-use super::{CONTEXT, Talk};
+use super::CONTEXT;
 use crate::app::RustiumApp;
 use crate::icons::{self, Glyph};
 use crate::palette;
@@ -67,15 +67,14 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         .cursor_pointer()
         .child(app.ask.orb.clone())
         .tooltip(|window, cx| Tooltip::new(t!("ask-orb-tip", keys = super::talk_keys())).build(window, cx))
+        // One press listens, the next answers: nothing waits for the button to come up.
         .on_mouse_down(
             MouseButton::Left,
-            cx.listener(|app, _, _, cx| {
+            cx.listener(|app, _, window, cx| {
                 cx.stop_propagation();
-                super::press_orb(app, cx);
+                super::press_orb(app, window, cx);
             }),
-        )
-        .on_mouse_up(MouseButton::Left, cx.listener(|app, _, _, cx| super::release_orb(app, cx)))
-        .on_mouse_up_out(MouseButton::Left, cx.listener(|app, _, _, cx| super::release_orb(app, cx)));
+        );
 
     let status_line = match (mood, &app.ask.reply) {
         (Mood::Listening, _) => Some((t!("ask-listening"), true)),
@@ -126,9 +125,9 @@ pub fn render(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustiu
         .on_action(cx.listener(super::on_down))
         .on_action(cx.listener(super::on_run))
         .on_action(cx.listener(super::on_close))
-        .on_key_up(cx.listener(|app, event: &KeyUpEvent, _, cx| {
-            if event.keystroke.key == "k" && app.ask.talk == Some(Talk::Key) {
-                super::stop_talking(app, cx);
+        .on_key_up(cx.listener(|app, event: &KeyUpEvent, window, cx| {
+            if event.keystroke.key == "k" {
+                super::key_up(app, window, cx);
             }
         }))
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -257,7 +256,10 @@ fn footer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl I
             .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
             .child(text)
     };
+    let listening = app.ask.talk.is_some();
     let voice: AnyElement = match app.ask.model.status() {
+        // While it listens: how to finish.
+        Status::Ready if listening => div().child(t!("ask-voice-stop")).into_any_element(),
         Status::Ready => h_flex()
             .gap(px(10.))
             .child(t!("ask-voice-how", keys = super::talk_keys()))
@@ -304,12 +306,13 @@ fn footer(app: &RustiumApp, muted: Hsla, cx: &mut Context<RustiumApp>) -> impl I
                 .flex_shrink_0()
                 .child(t!("ask-keys-choose", keys = "\u{2191}\u{2193}"))
                 .child(t!("ask-keys-run", key = t!("key-enter")))
-                .child(t!("ask-keys-close", key = t!("key-esc"))),
+                .child(if listening { t!("ask-keys-cancel", key = t!("key-esc")) } else { t!("ask-keys-close", key = t!("key-esc")) }),
         )
 }
 
-/// The orb on the title bar's Just ask button: small, turning slowly as the
-/// window draws (see `OrbView::riding`).
+/// Glim on the title bar's Just ask button: its small drawing (a ring, two
+/// crossed lines and the eyes), turning slowly as the window draws (see
+/// `OrbView::riding`).
 pub fn toolbar_face(app: &RustiumApp, dark: bool) -> impl IntoElement {
     app.ask.toolbar_cue.set(Cue { well: !dark, ..Cue::default() });
     div().size(px(18.)).rounded_full().child(app.ask.toolbar_orb.clone())

@@ -1551,7 +1551,7 @@ ask-example-stream-movie = stream the movie to the TV
 # Placeholder in the empty field. { $example } is a command the user types, "pause all".
 ask-placeholder = 英語でコマンドを入力（例：{ $example }）
 # Tooltip on the orb. { $keys } is the shortcut, such as "Ctrl+K" (or "⌘K" on a Mac).
-ask-orb-tip = 長押しで話す（{ $keys }の長押しでも可）
+ask-orb-tip = 押して話す  { $keys }
 # Shown beside the orb while the microphone is on.
 ask-listening = 聞き取り中
 # Shown beside the orb while spoken words are turned into text.
@@ -1697,8 +1697,8 @@ ask-about-minutes =
 
 ## Voice: what was heard, and the microphone.
 
-# Nothing was heard. { $keys } is the shortcut, such as "Ctrl+K".
-ask-heard-nothing = 聞き取れませんでした。オーブか{ $keys }を長押しして話してください
+# Nothing was heard.
+ask-heard-nothing = 聞き取れませんでした。オーブを押して話してください
 # Words were heard but no command in them.
 ask-heard-no-command = コマンドを聞き取れませんでした
 # A spoken cancel waits for Enter, in case a name was misheard. { $key } is the Enter
@@ -1733,7 +1733,8 @@ ask-voice-on = 音声をオン  { $size }、このパソコン内で処理
 # Tooltip on that link.
 ask-voice-on-tip = オフラインで音声コマンドを使用
 # Foot of the bar when voice is on. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-how = { $keys }を長押しするか、オーブを押して話します
+ask-voice-how = オーブか{ $keys }を押して話します
+ask-voice-stop = 話し終えたら、もう一度オーブを押してください
 # Link at the foot of the bar.
 ask-voice-off = 音声をオフ
 # Tooltip on that link.
@@ -1742,8 +1743,8 @@ ask-voice-off-tip = 音声モデルを削除
 # Two spaces before it.
 ask-voice-getting = 音声モデルを取得中  { $percent }%
 ask-voice-checking = 音声モデルを確認中
-# Beside the orb once the voice model is in place. { $keys } is the shortcut, such as "Ctrl+K".
-ask-voice-ready = 音声を使えます。オーブか{ $keys }を長押しして話してください
+# Beside the orb once the voice model is in place.
+ask-voice-ready = 音声を使えます。オーブを押して話してください
 # After Turn voice off.
 ask-voice-removed = 音声をオフにしました。モデルは削除されました
 
@@ -1755,6 +1756,7 @@ ask-keys-choose = { $keys } 選択
 ask-keys-run = { $key } 実行
 # { $key } is the Esc key's name.
 ask-keys-close = { $key } 閉じる
+ask-keys-cancel = { $key } キャンセル
 
 ## Fetching the voice model went wrong. Shown beside the orb.
 ## { $error } is the reason, from the system or the network, in English.
