@@ -1,0 +1,55 @@
+name: Check the Mac download
+
+# Starts the exact .dmg from a release (a draft too) on GitHub's Mac, the same way the Mac build
+# does with its own: the first start is the crash check, and the screenshots are kept. Run it by
+# hand with the release tag before the Mac is offered on the site.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: Start the released app
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # a draft release can only be read with write access
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the .dmg from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p download
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.dmg' --dir download
+          ls -la download
+          shasum -a 256 download/*.dmg
+
+      - name: Take the app out of the .dmg
+        run: |
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" download/*.dmg
+          mkdir -p dist
+          cp -R "$mnt/Rustium Downloader.app" dist/
+          hdiutil detach "$mnt"
+
+      - name: Open the app and take screenshots
+        run: bash packaging/macos/screenshots.sh
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-release-screenshots
+          path: dist/screenshots
+          retention-days: 14
