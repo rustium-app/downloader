@@ -1799,3 +1799,44 @@ handoff-ago-days =
     { $count ->
        *[other] { $count } hari lalu
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = Ponsel Anda
+phone-menu-line = Kirim link dari ponsel Anda ke komputer ini dan pantau unduhannya.
+phone-none = Belum ada ponsel yang tersambung.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = Sambungkan ponsel
+phone-pair-another = Sambungkan ponsel lain
+phone-pair-tip = Tampilkan kode untuk dipindai dengan ponsel
+phone-remove = Hapus
+phone-remove-tip = Hapus ponsel ini. Sambungkan lagi untuk mengirim link.
+phone-where = Di ponsel: Rustium Downloader, Pengaturan, Komputer Anda.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = Terakhir dipakai baru saja
+phone-used-minutes =
+    { $count ->
+       *[other] Terakhir dipakai { $count } menit lalu
+    }
+phone-used-hours =
+    { $count ->
+       *[other] Terakhir dipakai { $count } jam lalu
+    }
+phone-used-days =
+    { $count ->
+       *[other] Terakhir dipakai { $count } hari lalu
+    }
+# The pairing screen.
+phone-pair-title = Sambungkan ponsel Anda
+phone-pair-scan = Buka Rustium Downloader di ponsel, lalu Pengaturan, Komputer Anda, dan pindai kode ini. Kamera ponsel juga bisa.
+phone-pair-once = Kode ini hanya berlaku sekali, selama 10 menit. Ponsel dan komputer ini harus di Wi-Fi yang sama.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = Tersambung dengan { $phone }
+phone-paired-line = Link yang Anda kirim dari ponsel itu mulai diunduh di sini.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = Dari { $phone }
+phone-no-network = Komputer ini tidak terhubung ke jaringan rumah. Sambungkan ke Wi-Fi yang sama dengan ponsel Anda.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = Tidak dapat memulai koneksi untuk ponsel: { $error }
+phone-no-data-folder = Rustium Downloader tidak menemukan folder datanya.

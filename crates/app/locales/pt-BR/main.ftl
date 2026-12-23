@@ -1855,3 +1855,47 @@ handoff-ago-days =
         [one] há { $count } dia
        *[other] há { $count } dias
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = Seu celular
+phone-menu-line = Envie links do seu celular para este computador e acompanhe os downloads.
+phone-none = Nenhum celular pareado ainda.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = Parear um celular
+phone-pair-another = Parear outro celular
+phone-pair-tip = Mostrar um código para escanear com o celular
+phone-remove = Remover
+phone-remove-tip = Remover este celular. Para enviar links de novo, é preciso pareá-lo outra vez.
+phone-where = No celular: Rustium Downloader, Configurações, Seu computador.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = Último uso: agora mesmo
+phone-used-minutes =
+    { $count ->
+        [one] Último uso: há { $count } minuto
+       *[other] Último uso: há { $count } minutos
+    }
+phone-used-hours =
+    { $count ->
+        [one] Último uso: há { $count } hora
+       *[other] Último uso: há { $count } horas
+    }
+phone-used-days =
+    { $count ->
+        [one] Último uso: ontem
+       *[other] Último uso: há { $count } dias
+    }
+# The pairing screen.
+phone-pair-title = Pareie seu celular
+phone-pair-scan = Abra o Rustium Downloader no celular, depois Configurações, Seu computador, e escaneie este código. A câmera do celular também funciona.
+phone-pair-once = O código vale uma vez, por 10 minutos. O celular e este computador precisam estar no mesmo Wi-Fi.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = Pareado com { $phone }
+phone-paired-line = Os links que você enviar dele começam a baixar aqui.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = De { $phone }
+phone-no-network = Este computador não está em uma rede doméstica. Conecte-o ao mesmo Wi-Fi do seu celular.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = Não foi possível iniciar a conexão para celulares: { $error }
+phone-no-data-folder = O Rustium Downloader não consegue encontrar a pasta de dados.

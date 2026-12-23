@@ -96,12 +96,12 @@ fn start() -> Result<PhoneLink, String> {
     if let Some(link) = slot.as_ref() {
         return Ok(link.clone());
     }
-    let data_dir = crate::integrations::data_dir().ok_or("Rustium Downloader has no data folder")?;
+    let data_dir = crate::integrations::data_dir().ok_or_else(|| t!("phone-no-data-folder"))?;
     let name = test_value("RUSTIUM_PHONE_NAME").unwrap_or_else(rustium_phone_link::computer_name);
     // Developer switch, like RUSTIUM_CAST_LOOPBACK: this computer only, no firewall prompt.
     let loopback = std::env::var_os("RUSTIUM_PHONE_LOOPBACK").is_some();
     let link = PhoneLink::start(LinkConfig { data_dir, name, loopback }, Arc::new(Bridge))
-        .map_err(|e| format!("Couldn't open the phone link ({e})"))?;
+        .map_err(|e| t!("phone-link-failed", error = e.to_string()))?;
     *slot = Some(link.clone());
     Ok(link)
 }
@@ -174,11 +174,11 @@ fn tick(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>)
         let note = match event {
             Event::Paired { phone } => {
                 *lock(&SCREEN) = Some(Screen::Paired(phone.clone()));
-                Notification::success("Links you send from it start downloading here.").title(format!("Paired with {phone}"))
+                Notification::success(t!("phone-paired-line")).title(t!("phone-paired", phone = phone.as_str()))
             }
             Event::Added { phone, id, url } => {
                 let name = app.downloads.iter().find(|d| d.id == DownloadId(id)).map_or(url, |d| d.file_name.clone());
-                Notification::info(name).title(format!("From {phone}"))
+                Notification::info(name).title(t!("phone-from", phone = phone.as_str()))
             }
         };
         window.push_notification(note, cx);
@@ -220,10 +220,25 @@ pub fn menu_open() -> bool {
 }
 
 /// The toolbar's Phone tile, `tile` with its tooltip, opening the Phone menu.
+///
+/// Every title bar button keeps the press for itself (`occlude`, so the bar
+/// behind it is not a caption to drag), which also hides the press from the
+/// popover's own wrapper around the tile. So the tile opens and closes the
+/// menu itself. A press outside the open menu, Escape, or the shortcut close
+/// it, through `on_open_change` and `OpenPhone`.
 pub fn button(tile: Stateful<Div>) -> impl IntoElement {
+    let open = menu_open();
+    let tile = tile.on_mouse_down(MouseButton::Left, move |_, window, cx| {
+        // With the menu open, the popover has already closed it during this
+        // press (a press outside its content); `open` is what this frame drew,
+        // so the press closes the menu rather than opening it again.
+        MENU_OPEN.store(!open, Ordering::SeqCst);
+        cx.stop_propagation();
+        window.refresh();
+    });
     Popover::new("phone-menu")
         .anchor(Anchor::TopRight)
-        .open(menu_open())
+        .open(open)
         .on_open_change(|open, window, _| {
             MENU_OPEN.store(*open, Ordering::SeqCst);
             window.refresh();
@@ -255,13 +270,10 @@ impl RenderOnce for Trigger {
 fn last_used(seen_at: u64) -> String {
     let ago = rustium_phone_link::unix_now().saturating_sub(seen_at);
     match ago {
-        0..60 => "Last used just now".into(),
-        60..3600 => format!("Last used {} min ago", ago / 60),
-        3600..86_400 => format!("Last used {} h ago", ago / 3600),
-        _ => match ago / 86_400 {
-            1 => "Last used yesterday".into(),
-            days => format!("Last used {days} days ago"),
-        },
+        0..60 => t!("phone-used-now"),
+        60..3600 => t!("phone-used-minutes", count = ago / 60),
+        3600..86_400 => t!("phone-used-hours", count = ago / 3600),
+        _ => t!("phone-used-days", count = ago / 86_400),
     }
 }
 
@@ -290,8 +302,8 @@ fn menu(_: &mut Window, cx: &mut Context<PopoverState>) -> impl IntoElement {
                 Button::new(SharedString::from(format!("remove-phone-{ix}")))
                     .ghost()
                     .xsmall()
-                    .label("Remove")
-                    .tooltip("Remove this phone. It pairs again to send links.")
+                    .label(t!("phone-remove"))
+                    .tooltip(t!("phone-remove-tip"))
                     .on_click(move |_, window, _| {
                         if let Some(link) = running() {
                             link.remove(&id);
@@ -308,11 +320,11 @@ fn menu(_: &mut Window, cx: &mut Context<PopoverState>) -> impl IntoElement {
             h_flex()
                 .gap_2()
                 .child(icons::sized(Glyph::Phone, 16., cx))
-                .child(div().text_sm().font_semibold().child("Your phone")),
+                .child(div().text_sm().font_semibold().child(t!("phone-menu-title"))),
         )
-        .child(div().text_xs().text_color(muted).child("Send links from your phone to this computer and follow them as they download."))
+        .child(div().text_xs().text_color(muted).child(t!("phone-menu-line")))
         .child(if phones.is_empty() {
-            div().w_full().px_2().py(px(6.)).rounded(radius).bg(row_bg).text_xs().text_color(muted).child("No phone paired yet.").into_any_element()
+            div().w_full().px_2().py(px(6.)).rounded(radius).bg(row_bg).text_xs().text_color(muted).child(t!("phone-none")).into_any_element()
         } else {
             v_flex().gap_1().children(rows).into_any_element()
         })
@@ -321,20 +333,20 @@ fn menu(_: &mut Window, cx: &mut Context<PopoverState>) -> impl IntoElement {
                 .primary()
                 .small()
                 .w_full()
-                .label(if phones.is_empty() { "Pair a phone" } else { "Pair another phone" })
-                .tooltip("Show a code to scan with your phone")
+                .label(if phones.is_empty() { t!("phone-pair") } else { t!("phone-pair-another") })
+                .tooltip(t!("phone-pair-tip"))
                 .on_click(|_, window, cx| {
                     MENU_OPEN.store(false, Ordering::SeqCst);
                     open_pairing(window, cx);
                 }),
         )
-        .child(div().text_xs().text_color(muted).child("On the phone: Rustium Downloader, Settings, Your computer."))
+        .child(div().text_xs().text_color(muted).child(t!("phone-where")))
 }
 
 /// The pairing screen: a fresh code, until a phone uses it.
 pub fn open_pairing(window: &mut Window, cx: &mut App) {
     let screen = start()
-        .and_then(|link| link.pairing(test_value("RUSTIUM_PHONE_HOST").as_deref()))
+        .and_then(|link| link.pairing(test_value("RUSTIUM_PHONE_HOST").as_deref()).map_err(|_| t!("phone-no-network")))
         .map(|pairing| {
             let qr = QrCode::new(pairing.link.as_bytes()).ok();
             // Test copies leave the code where a test phone can read it.
@@ -349,10 +361,10 @@ pub fn open_pairing(window: &mut Window, cx: &mut App) {
     window.open_dialog(cx, |dialog, _, cx| {
         let screen = lock(&SCREEN).clone();
         dialog
-            .title("Pair your phone")
+            .title(t!("phone-pair-title"))
             .w(px(440.))
             .child(pairing_body(screen, cx))
-            .footer(DialogFooter::new().child(DialogClose::new().child(Button::new("phone-done").primary().label("Done"))))
+            .footer(DialogFooter::new().child(DialogClose::new().child(Button::new("phone-done").primary().label(t!("tv-done")))))
     });
 }
 
@@ -365,9 +377,7 @@ fn pairing_body(screen: Option<Screen>, cx: &App) -> AnyElement {
                 .gap_4()
                 .items_center()
                 .child(share::qr_tile(qr.as_ref(), cx))
-                .child(div().text_sm().text_color(muted).text_center().child(
-                    "Open Rustium Downloader on your phone, then Settings, Your computer, and scan this code. The phone's camera works too.",
-                ))
+                .child(div().text_sm().text_color(muted).text_center().child(t!("phone-pair-scan")))
                 .child(
                     h_flex()
                         .w_full()
@@ -385,9 +395,7 @@ fn pairing_body(screen: Option<Screen>, cx: &App) -> AnyElement {
                                 .child(div().text_xs().text_color(muted).child(pairing.address.clone())),
                         ),
                 )
-                .child(div().text_xs().text_color(muted).text_center().child(
-                    "The code works once, for 10 minutes. Your phone and this computer need the same Wi-Fi.",
-                ))
+                .child(div().text_xs().text_color(muted).text_center().child(t!("phone-pair-once")))
                 .into_any_element()
         }
         Some(Screen::Paired(phone)) => v_flex()
@@ -395,8 +403,8 @@ fn pairing_body(screen: Option<Screen>, cx: &App) -> AnyElement {
             .items_center()
             .py_6()
             .child(icons::sized(Glyph::Done, 32., cx))
-            .child(div().text_base().font_semibold().child(format!("Paired with {phone}")))
-            .child(div().text_sm().text_color(muted).text_center().child("Links you send from it start downloading here."))
+            .child(div().text_base().font_semibold().child(t!("phone-paired", phone = phone.as_str())))
+            .child(div().text_sm().text_color(muted).text_center().child(t!("phone-paired-line")))
             .into_any_element(),
         Some(Screen::Failed(err)) => h_flex()
             .gap_2()
@@ -406,3 +414,7 @@ fn pairing_body(screen: Option<Screen>, cx: &App) -> AnyElement {
         None => div().into_any_element(),
     }
 }
+
+#[cfg(test)]
+#[path = "phone_tests.rs"]
+mod tests;

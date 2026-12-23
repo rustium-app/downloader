@@ -1855,3 +1855,47 @@ handoff-ago-days =
         [one] { $count } gün önce
        *[other] { $count } gün önce
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = Telefonunuz
+phone-menu-line = Telefonunuzdan bu bilgisayara link gönderin ve indirilmelerini takip edin.
+phone-none = Henüz eşlenmiş telefon yok.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = Telefon eşle
+phone-pair-another = Başka bir telefon eşle
+phone-pair-tip = Telefonunuzla taranacak bir kod göster
+phone-remove = Kaldır
+phone-remove-tip = Bu telefonu kaldır. Link göndermek için yeniden eşlenmesi gerekir.
+phone-where = Telefonda: Rustium Downloader, Ayarlar, Bilgisayarınız.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = Son kullanım: az önce
+phone-used-minutes =
+    { $count ->
+        [one] Son kullanım: { $count } dakika önce
+       *[other] Son kullanım: { $count } dakika önce
+    }
+phone-used-hours =
+    { $count ->
+        [one] Son kullanım: { $count } saat önce
+       *[other] Son kullanım: { $count } saat önce
+    }
+phone-used-days =
+    { $count ->
+        [one] Son kullanım: dün
+       *[other] Son kullanım: { $count } gün önce
+    }
+# The pairing screen.
+phone-pair-title = Telefonunuzu eşleyin
+phone-pair-scan = Telefonunuzda Rustium Downloader'ı açın, sonra Ayarlar içinde Bilgisayarınız bölümüne gidip bu kodu tarayın. Telefonun kamerası da işe yarar.
+phone-pair-once = Kod bir kez ve 10 dakika boyunca çalışır. Telefonunuz ve bu bilgisayar aynı Wi-Fi ağında olmalıdır.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = { $phone } ile eşlendi
+phone-paired-line = Bu telefondan gönderdiğiniz linkler burada indirilmeye başlar.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = Gönderen: { $phone }
+phone-no-network = Bu bilgisayar bir ev ağına bağlı değil. Bilgisayarı telefonunuzla aynı Wi-Fi ağına bağlayın.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = Telefon bağlantısı başlatılamadı: { $error }
+phone-no-data-folder = Rustium Downloader veri klasörünü bulamıyor.

@@ -1414,3 +1414,44 @@ handoff-ago-days =
     { $count ->
        *[other] { $count } ngày trước
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = Điện thoại của bạn
+phone-menu-line = Gửi liên kết từ điện thoại sang máy tính này và theo dõi quá trình tải xuống.
+phone-none = Chưa ghép nối điện thoại nào.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = Ghép nối điện thoại
+phone-pair-another = Ghép nối điện thoại khác
+phone-pair-tip = Hiện mã để quét bằng điện thoại
+phone-remove = Xóa
+phone-remove-tip = Xóa điện thoại này. Muốn gửi liên kết thì cần ghép nối lại.
+phone-where = Trên điện thoại: Rustium Downloader, Cài đặt, Máy tính của bạn.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = Dùng lần cuối vừa xong
+phone-used-minutes =
+    { $count ->
+       *[other] Dùng lần cuối { $count } phút trước
+    }
+phone-used-hours =
+    { $count ->
+       *[other] Dùng lần cuối { $count } giờ trước
+    }
+phone-used-days =
+    { $count ->
+       *[other] Dùng lần cuối { $count } ngày trước
+    }
+# The pairing screen.
+phone-pair-title = Ghép nối điện thoại của bạn
+phone-pair-scan = Mở Rustium Downloader trên điện thoại, rồi vào Cài đặt, Máy tính của bạn và quét mã này. Camera của điện thoại cũng dùng được.
+phone-pair-once = Mã chỉ dùng được một lần, trong 10 phút. Điện thoại và máy tính này cần dùng cùng Wi-Fi.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = Đã ghép nối với { $phone }
+phone-paired-line = Liên kết bạn gửi từ điện thoại đó sẽ bắt đầu tải xuống ở đây.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = Từ { $phone }
+phone-no-network = Máy tính này không ở trong mạng gia đình. Hãy kết nối máy tính vào cùng Wi-Fi với điện thoại của bạn.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = Không khởi động được kết nối cho điện thoại: { $error }
+phone-no-data-folder = Rustium Downloader không tìm thấy thư mục dữ liệu của mình.

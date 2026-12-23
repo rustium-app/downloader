@@ -1855,3 +1855,47 @@ handoff-ago-days =
         [one] { $count } দিন আগে
        *[other] { $count } দিন আগে
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = আপনার ফোন
+phone-menu-line = আপনার ফোন থেকে এই কম্পিউটারে লিঙ্ক পাঠান এবং ডাউনলোডের অগ্রগতি দেখুন।
+phone-none = এখনও কোনো ফোন পেয়ার করা হয়নি।
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = ফোন পেয়ার করুন
+phone-pair-another = আরেকটি ফোন পেয়ার করুন
+phone-pair-tip = ফোন দিয়ে স্ক্যান করার জন্য একটি কোড দেখান
+phone-remove = সরান
+phone-remove-tip = এই ফোনটি সরান। লিঙ্ক পাঠাতে এটি আবার পেয়ার করতে হবে।
+phone-where = ফোনে: Rustium Downloader, সেটিংস, আপনার কম্পিউটার।
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = শেষ ব্যবহার এইমাত্র
+phone-used-minutes =
+    { $count ->
+        [one] শেষ ব্যবহার { $count } মিনিট আগে
+       *[other] শেষ ব্যবহার { $count } মিনিট আগে
+    }
+phone-used-hours =
+    { $count ->
+        [one] শেষ ব্যবহার { $count } ঘণ্টা আগে
+       *[other] শেষ ব্যবহার { $count } ঘণ্টা আগে
+    }
+phone-used-days =
+    { $count ->
+        [one] শেষ ব্যবহার গতকাল
+       *[other] শেষ ব্যবহার { $count } দিন আগে
+    }
+# The pairing screen.
+phone-pair-title = আপনার ফোন পেয়ার করুন
+phone-pair-scan = আপনার ফোনে Rustium Downloader খুলুন, তারপর "সেটিংস" থেকে "আপনার কম্পিউটার"-এ গিয়ে এই কোডটি স্ক্যান করুন। ফোনের ক্যামেরা দিয়েও হবে।
+phone-pair-once = কোডটি একবারই, 10 মিনিটের জন্য কাজ করে। আপনার ফোন আর এই কম্পিউটারকে একই ওয়াই-ফাইয়ে থাকতে হবে।
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = { $phone }-এর সঙ্গে পেয়ার হয়েছে
+phone-paired-line = এটি থেকে পাঠানো লিঙ্ক এখানে ডাউনলোড হতে শুরু করবে।
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = { $phone } থেকে
+phone-no-network = এই কম্পিউটারটি কোনো হোম নেটওয়ার্কে নেই। এটিকে আপনার ফোনের একই ওয়াই-ফাইয়ে কানেক্ট করুন।
+# { $error } is the computer's own reason, in English.
+phone-link-failed = ফোনের জন্য সংযোগ চালু করা যায়নি: { $error }
+phone-no-data-folder = Rustium Downloader তার ডেটা ফোল্ডার খুঁজে পাচ্ছে না।

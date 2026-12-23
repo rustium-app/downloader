@@ -1801,3 +1801,44 @@ handoff-ago-days =
     { $count ->
        *[other] { $count } 天前
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = 你的手机
+phone-menu-line = 从手机把链接发送到此电脑，并查看下载进度。
+phone-none = 还没有配对的手机。
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = 配对手机
+phone-pair-another = 配对另一部手机
+phone-pair-tip = 显示二维码，用手机扫描
+phone-remove = 移除
+phone-remove-tip = 移除这部手机。之后要发送链接，需要重新配对。
+phone-where = 在手机上：Rustium Downloader、设置、你的电脑。
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = 上次使用：刚刚
+phone-used-minutes =
+    { $count ->
+       *[other] 上次使用：{ $count } 分钟前
+    }
+phone-used-hours =
+    { $count ->
+       *[other] 上次使用：{ $count } 小时前
+    }
+phone-used-days =
+    { $count ->
+       *[other] 上次使用：{ $count } 天前
+    }
+# The pairing screen.
+phone-pair-title = 配对你的手机
+phone-pair-scan = 在手机上打开 Rustium Downloader，进入“设置”中的“你的电脑”，然后扫描这个二维码。也可以用手机相机扫描。
+phone-pair-once = 二维码只能用一次，10 分钟内有效。手机和此电脑需要连接同一个 Wi-Fi。
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = 已与 { $phone } 配对
+phone-paired-line = 从这部手机发送的链接会在这里开始下载。
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = 来自 { $phone }
+phone-no-network = 此电脑没有连接家庭网络。请把它连接到与手机相同的 Wi-Fi。
+# { $error } is the computer's own reason, in English.
+phone-link-failed = 无法启动手机连接：{ $error }
+phone-no-data-folder = Rustium Downloader 找不到它的数据文件夹。

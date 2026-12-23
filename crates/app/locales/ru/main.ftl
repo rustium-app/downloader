@@ -1972,3 +1972,53 @@ handoff-ago-days =
         [many] { $count } дней назад
        *[other] { $count } дня назад
     }
+
+## Your phone: the title bar's Phone menu and the screen that pairs a phone. The phone app's
+## own words are Settings and Your computer: use the phone app's words in your language.
+
+phone-menu-title = Ваш телефон
+phone-menu-line = Отправляйте ссылки с телефона на этот компьютер и следите за их загрузкой.
+phone-none = Пока ни один телефон не подключён.
+# Buttons. "Pair another phone" shows once a phone is paired.
+phone-pair = Подключить телефон
+phone-pair-another = Подключить ещё один телефон
+phone-pair-tip = Показать код для сканирования телефоном
+phone-remove = Убрать
+phone-remove-tip = Убрать этот телефон. Чтобы снова отправлять ссылки, подключите его заново.
+phone-where = На телефоне: Rustium Downloader, Настройки, Ваш компьютер.
+# Under a paired phone's name: when it last sent or asked for anything.
+phone-used-now = Последнее использование: только что
+phone-used-minutes =
+    { $count ->
+        [one] Последнее использование: { $count } минуту назад
+        [few] Последнее использование: { $count } минуты назад
+        [many] Последнее использование: { $count } минут назад
+       *[other] Последнее использование: { $count } минуты назад
+    }
+phone-used-hours =
+    { $count ->
+        [one] Последнее использование: { $count } час назад
+        [few] Последнее использование: { $count } часа назад
+        [many] Последнее использование: { $count } часов назад
+       *[other] Последнее использование: { $count } часа назад
+    }
+phone-used-days =
+    { $count ->
+        [one] Последнее использование: { $count } день назад
+        [few] Последнее использование: { $count } дня назад
+        [many] Последнее использование: { $count } дней назад
+       *[other] Последнее использование: { $count } дня назад
+    }
+# The pairing screen.
+phone-pair-title = Подключите телефон
+phone-pair-scan = Откройте Rustium Downloader на телефоне, затем «Настройки» и «Ваш компьютер», и отсканируйте этот код. Камера телефона тоже подойдёт.
+phone-pair-once = Код можно использовать один раз в течение 10 минут. Телефон и этот компьютер должны быть в одной сети Wi-Fi.
+# { $phone } is the phone's name, such as "Pixel 9".
+phone-paired = Телефон { $phone } подключён
+phone-paired-line = Ссылки, отправленные с него, начнут скачиваться здесь.
+# A note when a link arrives from a phone. { $phone } is the phone's name.
+phone-from = С телефона { $phone }
+phone-no-network = Этот компьютер не подключён к домашней сети. Подключите его к той же сети Wi-Fi, что и телефон.
+# { $error } is the computer's own reason, in English.
+phone-link-failed = Не удалось запустить подключение для телефонов: { $error }
+phone-no-data-folder = Rustium Downloader не может найти свою папку с данными.

@@ -459,7 +459,7 @@ fn search(app: &RustiumApp, window: &Window, words: &Words, cx: &mut Context<Rus
 /// [integrations] Your phone: opens the Phone menu (pair a phone, the
 /// paired phones). An icon alone, like Help and Theme; it stays lit while the
 /// menu is open.
-fn phone_tile(cx: &App) -> impl IntoElement {
+pub(crate) fn phone_tile(cx: &App) -> impl IntoElement {
     let fill = if crate::phone::menu_open() { Fill::Lit(palette::lavender()) } else { Fill::Plain };
     crate::phone::button(tip(button("phone", glyph(Glyph::Phone, cx), None, fill, cx), Id::Phone))
 }
