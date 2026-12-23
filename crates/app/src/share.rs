@@ -38,6 +38,18 @@ pub fn ensure_server(app: &mut RustiumApp) -> anyhow::Result<CastServer> {
     Ok(server)
 }
 
+/// How the address plays what is shared.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Play {
+    /// One file, on its own.
+    One,
+    /// Photos, one after another, moving on by themselves.
+    Slideshow,
+    /// Several files of any kind, one after another in the order they were
+    /// picked: a video or song moves on when it ends, a photo after a while.
+    InOrder,
+}
+
 /// Shows the QR code and address for a shared item. With `slideshow`, the
 /// address opens the photos as a slideshow that moves on by itself.
 pub fn show_address(
@@ -48,10 +60,16 @@ pub fn show_address(
     window: &mut Window,
     cx: &mut Context<RustiumApp>,
 ) {
+    show(server, item, title, if slideshow { Play::Slideshow } else { Play::One }, window, cx);
+}
+
+/// Shows the QR code and address for a shared item, starting it as `play` says:
+/// a slideshow or files in order open with the page's play-in-order switch on.
+pub fn show(server: &CastServer, item: &SharedItem, title: String, play: Play, window: &mut Window, cx: &mut Context<RustiumApp>) {
     let server = server.clone();
     let item = item.clone();
     let page = server.page_url(&item.id).unwrap_or(item.url.clone());
-    let url: SharedString = if slideshow { format!("{page}?show=1") } else { page }.into();
+    let url: SharedString = if play == Play::One { page } else { format!("{page}?show=1") }.into();
     let renderers = server.renderers();
     let qr = QrCode::new(url.as_bytes()).ok();
     window.open_dialog(cx, move |dialog, _, cx| {
@@ -70,10 +88,10 @@ pub fn show_address(
                             .text_sm()
                             .text_color(muted)
                             .text_center()
-                            .child(if slideshow {
-                                t!("home-scan-slideshow", title = title.as_str())
-                            } else {
-                                t!("home-scan-play", title = title.as_str())
+                            .child(match play {
+                                Play::One => t!("home-scan-play", title = title.as_str()),
+                                Play::Slideshow => t!("home-scan-slideshow", title = title.as_str()),
+                                Play::InOrder => t!("home-scan-in-order", title = title.as_str()),
                             }),
                     )
                     .child(address_row(url.clone(), cx))

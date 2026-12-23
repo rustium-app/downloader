@@ -248,7 +248,7 @@ sidebar-network-tip = ダウンロードに{ $name }を使用
 # Title of the list in stream mode.
 list-stream-title = ストリーミングするものを選択
 # Line under the title in stream mode.
-list-stream-hint = テレビやスマートフォンで再生するものにチェックを入れてください。動画か曲を1つ、またはスライドショー用に写真を20枚まで選べます。
+list-stream-order-hint = テレビやスマートフォンで再生したいものを、再生する順にクリックしてください。もう一度クリックすると外せます。
 # Line under the title before anything was added.
 list-ready = いつでも開始できます
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1312,6 +1312,8 @@ home-title = テレビやスマートフォンで見る
 home-scan-slideshow = スマートフォンでスキャンするか、同じ Wi-Fi 上のブラウザでこのアドレスを開くと、{ $title }をスライドショーで見られます。
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = スマートフォンでスキャンするか、同じ Wi-Fi 上のブラウザでこのアドレスを開くと、「{ $title }」を再生できます。
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = スマートフォンでスキャンするか、同じ Wi-Fi 上のブラウザでこのアドレスを開くと、{ $title }を選んだ順に再生できます。
 home-tvs = ネットワーク上のテレビ
 home-play-on-tv = テレビで再生
 # { $name } is a TV's name, such as "Living room TV".
@@ -1321,10 +1323,12 @@ home-play-failed = テレビが受け付けませんでした
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = まだ何も選んでいません
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-       *[other] 動画か曲を1つ、または写真を{ $count }枚までチェックしてください。
+       *[other] { $count }個のファイルを選択中（この順に再生）
     }
 stream-selected-video = 動画を1つ選択中
 stream-selected-song = 曲を1つ選択中
@@ -1342,14 +1346,14 @@ stream-start-photos =
     { $count ->
        *[other] 写真{ $count }枚をストリーミング
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+       *[other] { $count }個のファイルをストリーミング
+    }
 stream-start-tip = ストリーミングを開始
 stream-cancel = キャンセル
 stream-cancel-tip = ストリーミングモードを終了
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-       *[other] スライドショーに使える写真は、一度に{ $count }枚までです。
-    }
 # Notification titles.
 stream-share-failed = 共有を開始できませんでした
 # { $name } is a file name.
@@ -1358,6 +1362,11 @@ stream-share-file-failed = { $name }を共有できませんでした
 stream-photos-title =
     { $count ->
        *[other] 写真{ $count }枚
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+       *[other] { $count }個のファイル
     }
 
 ## The Add dialog's video part.

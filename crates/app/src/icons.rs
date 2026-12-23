@@ -85,7 +85,6 @@ glyphs! {
     Screens => "screens",
     Search => "search",
     Speed => "speed",
-    Tick => "tick",
     Today => "today",
     Trash => "trash",
     Tv => "tv",

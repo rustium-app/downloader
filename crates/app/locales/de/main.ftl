@@ -248,7 +248,7 @@ sidebar-network-tip = { $name } für Downloads nutzen
 # Title of the list in stream mode.
 list-stream-title = Zum Streamen auswählen
 # Line under the title in stream mode.
-list-stream-hint = Hake an, was auf deinem Fernseher oder Handy laufen soll: ein Video, einen Song oder bis zu 20 Fotos für eine Diashow.
+list-stream-order-hint = Klicke in der gewünschten Reihenfolge an, was auf deinem Fernseher oder Handy laufen soll. Ein weiterer Klick nimmt es wieder heraus.
 # Line under the title before anything was added.
 list-ready = Bereit, wenn du es bist
 # Line under the title when nothing is downloading. { $count } is how many downloads the list shows.
@@ -1345,6 +1345,8 @@ home-title = Auf Fernseher oder Handy ansehen
 home-scan-slideshow = Scanne mit deinem Handy oder öffne diese Adresse in einem Browser im selben WLAN, um { $title } als Diashow anzusehen.
 # { $title } is a file name, such as "Holiday.mp4".
 home-scan-play = Scanne mit deinem Handy oder öffne diese Adresse in einem Browser im selben WLAN, um „{ $title }“ abzuspielen.
+# { $title } is what plays, such as "4 files".
+home-scan-in-order = Scanne mit deinem Handy oder öffne diese Adresse in einem Browser im selben WLAN, um { $title } in der gewählten Reihenfolge abzuspielen.
 home-tvs = Fernseher in deinem Netzwerk
 home-play-on-tv = Am Fernseher abspielen
 # { $name } is a TV's name, such as "Living room TV".
@@ -1354,11 +1356,13 @@ home-play-failed = Der Fernseher hat es nicht angenommen
 
 ## Stream mode: the bar under the list while files are picked.
 
-# Shown when nothing is ticked yet. { $count } is the most photos, 20.
-stream-pick-hint =
+# Shown while nothing is picked.
+stream-pick-none = Noch nichts ausgewählt
+# Several files picked; they play in the order they were picked.
+stream-picked =
     { $count ->
-        [one] Hake ein Video, einen Song oder bis zu { $count } Foto an.
-       *[other] Hake ein Video, einen Song oder bis zu { $count } Fotos an.
+        [one] { $count } Datei ausgewählt, läuft in dieser Reihenfolge
+       *[other] { $count } Dateien ausgewählt, laufen in dieser Reihenfolge
     }
 stream-selected-video = 1 Video ausgewählt
 stream-selected-song = 1 Song ausgewählt
@@ -1378,15 +1382,15 @@ stream-start-photos =
         [one] { $count } Foto streamen
        *[other] { $count } Fotos streamen
     }
+# The Stream button for several files of different kinds.
+stream-start-all =
+    { $count ->
+        [one] { $count } Datei streamen
+       *[other] { $count } Dateien streamen
+    }
 stream-start-tip = Streamen starten
 stream-cancel = Abbrechen
 stream-cancel-tip = Streammodus verlassen
-# Notification when one more photo is ticked than a slideshow takes. { $count } is 20.
-stream-photo-limit =
-    { $count ->
-        [one] Eine Diashow zeigt höchstens { $count } Foto auf einmal.
-       *[other] Eine Diashow zeigt höchstens { $count } Fotos auf einmal.
-    }
 # Notification titles.
 stream-share-failed = Freigabe konnte nicht gestartet werden
 # { $name } is a file name.
@@ -1396,6 +1400,12 @@ stream-photos-title =
     { $count ->
         [one] { $count } Foto
        *[other] { $count } Fotos
+    }
+# What several files of different kinds are called in home-scan-in-order.
+stream-files-title =
+    { $count ->
+        [one] { $count } Datei
+       *[other] { $count } Dateien
     }
 
 ## The Add dialog's video part.

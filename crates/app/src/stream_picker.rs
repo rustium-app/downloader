@@ -1,23 +1,28 @@
-//! Stream mode: the download list turns into a picker. Only finished videos,
-//! songs and photos show, each with a tick; the user picks one video or song,
-//! or up to 20 photos for a slideshow, and streams them from the bar at the
-//! bottom. Only the chosen files are shared, so the TV and phone show exactly
-//! that selection.
+//! Stream mode: the download list turns into a picker of everything that can
+//! be streamed, finished videos, songs and photos, with their thumbnails,
+//! whatever the sidebar showed before. Each click picks a file and shows its
+//! number, 1, 2, 3, in the order of the clicks; clicking a picked file takes
+//! it out and the ones after it move up a number. Stream plays them all, in
+//! that order, on the TV or phone. Stream again, Escape, Cancel or anything
+//! in the sidebar leaves stream mode. Only the chosen files are shared, so
+//! the TV and phone show exactly that selection.
 
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::notification::Notification;
-use gpui_kit::component::{ActiveTheme as _, Disableable as _, WindowExt as _, h_flex};
+use gpui_kit::component::{ActiveTheme as _, Disableable as _, StyledExt as _, WindowExt as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use rustium_engine::{DownloadId, DownloadSnapshot, DownloadState, FileKind};
 
 use crate::app::{RustiumApp, streamable};
 use crate::icons::{self, Glyph};
-use crate::share;
+use crate::share::{self, Play};
 
-/// Most photos one slideshow takes.
-pub const MAX_PHOTOS: usize = 20;
+/// Side of the number badge at the start of a row.
+const BADGE: f32 = 22.;
+/// The dark ink of the number on the lavender badge.
+const BADGE_INK: u32 = 0x1B1535;
 
 /// A download that can be streamed: finished, playable in a browser, still on disk.
 pub fn can_stream(d: &DownloadSnapshot) -> bool {
@@ -25,29 +30,31 @@ pub fn can_stream(d: &DownloadSnapshot) -> bool {
     d.state == DownloadState::Completed && streamable(d.kind) && crate::disk_check::exists(&d.path)
 }
 
-/// What picking `id` does to the current selection. A video or song stands
-/// alone; photos gather up to `MAX_PHOTOS`. Returns false when the photo limit
-/// stopped it.
-pub fn toggle(pick: &mut Vec<DownloadId>, id: DownloadId, kind: FileKind, kinds: impl Fn(DownloadId) -> Option<FileKind>) -> bool {
-    if let Some(i) = pick.iter().position(|p| *p == id) {
-        pick.remove(i);
-        return true;
+/// Picks `id`, or takes it out when it is picked. Picks keep the order they
+/// were made in, so taking one out moves the ones after it up a number.
+pub fn toggle(pick: &mut Vec<DownloadId>, id: DownloadId) {
+    match pick.iter().position(|p| *p == id) {
+        Some(i) => {
+            pick.remove(i);
+        }
+        None => pick.push(id),
     }
-    if kind != FileKind::Image {
-        pick.clear();
-        pick.push(id);
-        return true;
-    }
-    // A photo replaces a chosen video or song.
-    pick.retain(|p| kinds(*p) == Some(FileKind::Image));
-    if pick.len() >= MAX_PHOTOS {
-        return false;
-    }
-    pick.push(id);
-    true
 }
 
-/// Turns the list into the stream picker, with `preselect` already ticked.
+/// The number a download shows in stream mode: its place in the order,
+/// counted from 1, or none when it is not picked.
+pub fn number(pick: &[DownloadId], id: DownloadId) -> Option<usize> {
+    pick.iter().position(|p| *p == id).map(|i| i + 1)
+}
+
+/// Leaves stream mode, forgetting the picks. Every way out comes here:
+/// Stream pressed again, Escape, Cancel, and every place in the sidebar.
+pub fn leave(select: &mut bool, pick: &mut Vec<DownloadId>) {
+    *select = false;
+    pick.clear();
+}
+
+/// Turns the list into the stream picker, with `preselect` already picked as 1.
 pub fn begin(app: &mut RustiumApp, preselect: Option<DownloadId>, cx: &mut Context<RustiumApp>) {
     app.stream_select = true;
     app.stream_pick = preselect.into_iter().collect();
@@ -56,20 +63,16 @@ pub fn begin(app: &mut RustiumApp, preselect: Option<DownloadId>, cx: &mut Conte
 
 /// Leaves stream mode without sharing anything new.
 pub fn cancel(app: &mut RustiumApp, cx: &mut Context<RustiumApp>) {
-    app.stream_select = false;
-    app.stream_pick.clear();
+    leave(&mut app.stream_select, &mut app.stream_pick);
     cx.notify();
 }
 
-/// Ticks or unticks a download, following the one-video-or-20-photos rule.
-pub fn pick(app: &mut RustiumApp, id: DownloadId, window: &mut Window, cx: &mut Context<RustiumApp>) {
-    let Some(kind) = app.downloads.iter().find(|d| d.id == id).map(|d| d.kind) else { return };
-    let kinds: Vec<(DownloadId, FileKind)> = app.downloads.iter().map(|d| (d.id, d.kind)).collect();
-    let lookup = |p: DownloadId| kinds.iter().find(|(i, _)| *i == p).map(|(_, k)| *k);
-    if !toggle(&mut app.stream_pick, id, kind, lookup) {
-        window.push_notification(Notification::info(t!("stream-photo-limit", count = MAX_PHOTOS)), cx);
+/// Picks or unpicks a download (a click on its row).
+pub fn pick(app: &mut RustiumApp, id: DownloadId, cx: &mut Context<RustiumApp>) {
+    if app.downloads.iter().any(|d| d.id == id) {
+        toggle(&mut app.stream_pick, id);
+        cx.notify();
     }
-    cx.notify();
 }
 
 /// Streams one download straight away: a video or song on its own.
@@ -78,20 +81,26 @@ pub fn stream_now(app: &mut RustiumApp, id: DownloadId, window: &mut Window, cx:
     start(app, window, cx);
 }
 
-/// The bar under the list in stream mode: what is ticked, Cancel and Stream.
-pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoElement {
-    let kinds: Vec<FileKind> = app
-        .stream_pick
+/// The kinds of the picked downloads, in the order they were picked.
+fn picked_kinds(app: &RustiumApp) -> Vec<FileKind> {
+    app.stream_pick
         .iter()
         .filter_map(|id| app.downloads.iter().find(|d| d.id == *id).map(|d| d.kind))
-        .collect();
+        .collect()
+}
+
+/// The bar under the list in stream mode: what is picked, Cancel and Stream.
+pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoElement {
+    let kinds = picked_kinds(app);
+    let photos = kinds.iter().all(|k| *k == FileKind::Image);
     let (summary, label) = match kinds.as_slice() {
-        [] => (t!("stream-pick-hint", count = MAX_PHOTOS), t!("stream-start")),
+        [] => (t!("stream-pick-none"), t!("stream-start")),
         [FileKind::Video] => (t!("stream-selected-video"), t!("stream-start-video")),
         [FileKind::Music] => (t!("stream-selected-song"), t!("stream-start-song")),
-        [kind] if *kind != FileKind::Image => (t!("stream-selected-file"), t!("stream-start-file")),
-        // One photo or several.
-        photos => (t!("stream-selected-photos", count = photos.len()), t!("stream-start-photos", count = photos.len())),
+        [FileKind::Image] => (t!("stream-selected-photos", count = 1), t!("stream-start-photos", count = 1)),
+        [_] => (t!("stream-selected-file"), t!("stream-start-file")),
+        many if photos => (t!("stream-picked", count = many.len()), t!("stream-start-photos", count = many.len())),
+        many => (t!("stream-picked", count = many.len()), t!("stream-start-all", count = many.len())),
     };
     let t = cx.theme();
     let (border, surface) = (t.border, t.sidebar);
@@ -135,25 +144,41 @@ pub fn action_bar(app: &RustiumApp, cx: &mut Context<RustiumApp>) -> impl IntoEl
         )
 }
 
-/// The tick circle shown at the start of a row in stream mode: a dark
-/// circle edged in the accent, with Rustium's tick once chosen.
-pub fn tick(ticked: bool, cx: &App) -> impl IntoElement {
+/// The badge at the start of a row in stream mode, beside the thumbnail so it
+/// never covers the picture: an empty ring until picked, then a lavender disc
+/// with the row's number in dark ink, clear on any background.
+pub fn badge(number: Option<usize>, cx: &App) -> impl IntoElement {
     let t = cx.theme();
-    let dark = t.is_dark();
+    let lavender = crate::palette::lavender();
     div()
-        .size(px(20.))
+        .size(px(BADGE))
         .flex_shrink_0()
         .rounded_full()
-        .border_2()
-        .border_color(if ticked { t.primary } else { t.border })
-        .when(ticked, |this| this.bg(if dark { crate::palette::card() } else { gpui_kit::white() }))
         .flex()
         .items_center()
         .justify_center()
-        .when(ticked, |this| this.child(icons::sized(Glyph::Tick, 13., cx)))
+        .map(|this| match number {
+            Some(n) => this
+                .bg(lavender)
+                .shadow(vec![BoxShadow {
+                    color: lavender.opacity(0.45),
+                    offset: point(px(0.), px(0.)),
+                    blur_radius: px(8.),
+                    spread_radius: px(0.),
+                    inset: false,
+                }])
+                .text_color(rgb(BADGE_INK))
+                .text_size(px(if n < 10 { 12. } else { 10.5 }))
+                .font_semibold()
+                .font_features(crate::premium::tabular())
+                .child(n.to_string()),
+            None => this.border_2().border_color(t.border),
+        })
 }
 
-/// Shares exactly the chosen files, leaves stream mode and shows the address to open.
+/// Shares exactly the chosen files, leaves stream mode and shows the address to
+/// open: one file plays on its own; several play one after another in the
+/// order they were picked (photos alone make a slideshow).
 pub fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<RustiumApp>) {
     let server = match share::ensure_server(app) {
         Ok(server) => server,
@@ -168,14 +193,14 @@ pub fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustium
         .filter_map(|id| app.downloads.iter().find(|d| d.id == *id))
         .map(|d| (d.file_name.clone(), d.path.clone(), d.kind))
         .collect();
-    app.stream_select = false;
-    app.stream_pick.clear();
+    leave(&mut app.stream_select, &mut app.stream_pick);
     // Stop sharing whatever was shared before, so the TV shows only this.
     for item in server.items() {
         server.unshare(&item.id);
     }
-    // The TV lists shared files newest first, so share in reverse to keep the
-    // order they were picked in; the first pick is shared last.
+    // The TV and the browser page list shared files newest first, so share in
+    // reverse to keep the order they were picked in: the first pick is shared
+    // last and lists first.
     let mut first = None;
     for (name, path, _) in chosen.iter().rev() {
         match server.share(path.clone(), Some(name.clone())) {
@@ -190,52 +215,75 @@ pub fn start(app: &mut RustiumApp, window: &mut Window, cx: &mut Context<Rustium
     server.refresh_renderers();
     cx.notify();
     let Some(first) = first else { return };
-    let photos = chosen.iter().filter(|c| c.2 == FileKind::Image).count();
-    let title = if photos > 1 {
-        t!("stream-photos-title", count = photos)
-    } else {
-        chosen.first().map(|c| c.0.clone()).unwrap_or_default()
+    let photos = chosen.iter().all(|c| c.2 == FileKind::Image);
+    let (title, play) = match chosen.len() {
+        0 | 1 => (chosen.first().map(|c| c.0.clone()).unwrap_or_default(), Play::One),
+        n if photos => (t!("stream-photos-title", count = n), Play::Slideshow),
+        n => (t!("stream-files-title", count = n), Play::InOrder),
     };
-    // Several photos open as a slideshow that moves on by itself.
-    let slideshow = photos > 1;
-    share::show_address(&server, &first, title, slideshow, window, cx);
+    share::show(&server, &first, title, play, window, cx);
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{MAX_PHOTOS, toggle};
-    use rustium_engine::{DownloadId, FileKind};
+    use super::{leave, number, toggle};
+    use rustium_engine::DownloadId;
 
-    fn kinds(id: DownloadId) -> Option<FileKind> {
-        Some(if id.0 >= 100 { FileKind::Image } else { FileKind::Video })
+    fn ids(n: &[u64]) -> Vec<DownloadId> {
+        n.iter().map(|i| DownloadId(*i)).collect()
     }
 
     #[test]
-    fn a_video_stands_alone() {
-        let mut pick = vec![DownloadId(100), DownloadId(101)];
-        assert!(toggle(&mut pick, DownloadId(1), FileKind::Video, kinds));
-        assert_eq!(pick, vec![DownloadId(1)]);
-        assert!(toggle(&mut pick, DownloadId(2), FileKind::Video, kinds));
-        assert_eq!(pick, vec![DownloadId(2)]);
-    }
-
-    #[test]
-    fn photos_replace_a_video_and_stop_at_the_limit() {
-        let mut pick = vec![DownloadId(1)];
-        assert!(toggle(&mut pick, DownloadId(100), FileKind::Image, kinds));
-        assert_eq!(pick, vec![DownloadId(100)]);
-        for i in 101..100 + MAX_PHOTOS as u64 {
-            assert!(toggle(&mut pick, DownloadId(i), FileKind::Image, kinds));
+    fn picks_keep_the_order_they_were_made_in() {
+        // Videos, songs and photos mix freely, numbered in the order of the clicks.
+        let mut pick = Vec::new();
+        for id in [7, 2, 9, 4] {
+            toggle(&mut pick, DownloadId(id));
         }
-        assert_eq!(pick.len(), MAX_PHOTOS);
-        assert!(!toggle(&mut pick, DownloadId(999), FileKind::Image, kinds));
-        assert_eq!(pick.len(), MAX_PHOTOS);
+        assert_eq!(pick, ids(&[7, 2, 9, 4]));
+        assert_eq!(number(&pick, DownloadId(7)), Some(1));
+        assert_eq!(number(&pick, DownloadId(2)), Some(2));
+        assert_eq!(number(&pick, DownloadId(4)), Some(4));
+        assert_eq!(number(&pick, DownloadId(5)), None, "an unpicked file shows no number");
     }
 
     #[test]
-    fn picking_again_removes_it() {
-        let mut pick = vec![DownloadId(100), DownloadId(101)];
-        assert!(toggle(&mut pick, DownloadId(100), FileKind::Image, kinds));
-        assert_eq!(pick, vec![DownloadId(101)]);
+    fn taking_one_out_moves_the_rest_up() {
+        let mut pick = ids(&[7, 2, 9, 4]);
+        toggle(&mut pick, DownloadId(2));
+        assert_eq!(pick, ids(&[7, 9, 4]));
+        assert_eq!(number(&pick, DownloadId(9)), Some(2), "3 becomes 2");
+        assert_eq!(number(&pick, DownloadId(4)), Some(3), "4 becomes 3");
+        assert_eq!(number(&pick, DownloadId(2)), None);
+        // Picked again, it goes to the end.
+        toggle(&mut pick, DownloadId(2));
+        assert_eq!(pick, ids(&[7, 9, 4, 2]));
+        assert_eq!(number(&pick, DownloadId(2)), Some(4));
+        // Taking out the first moves every other one up.
+        toggle(&mut pick, DownloadId(7));
+        assert_eq!(pick, ids(&[9, 4, 2]));
+        assert_eq!(number(&pick, DownloadId(9)), Some(1));
+    }
+
+    #[test]
+    fn there_is_no_limit_on_how_many() {
+        let mut pick = Vec::new();
+        for id in 0..60 {
+            toggle(&mut pick, DownloadId(id));
+        }
+        assert_eq!(pick.len(), 60);
+        assert_eq!(number(&pick, DownloadId(59)), Some(60));
+    }
+
+    #[test]
+    fn every_way_out_leaves_stream_mode_and_forgets_the_picks() {
+        // Stream again, Escape, Cancel and the sidebar all call `leave`.
+        let (mut select, mut pick) = (true, ids(&[3, 1, 2]));
+        leave(&mut select, &mut pick);
+        assert!(!select);
+        assert!(pick.is_empty(), "coming back starts with nothing picked");
+        // Leaving when not in stream mode changes nothing.
+        leave(&mut select, &mut pick);
+        assert!(!select && pick.is_empty());
     }
 }

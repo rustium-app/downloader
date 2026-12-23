@@ -162,7 +162,8 @@ fn filter_row(app: &RustiumApp, filter: Filter, glyph: Glyph, cx: &mut Context<R
         // Not the shown name, which changes with the language.
         Filter::Kind(kind) => format!("kind-{kind:?}"),
     };
-    let active = app.filter == filter && app.on_list();
+    // Stream mode lists everything that can be streamed, so All Downloads lights.
+    let active = if app.stream_select { filter == Filter::All } else { app.filter == filter && app.on_list() };
     row(SharedString::from(id), glyph, filter.title(), active, cx)
         // Settings branch: Ctrl+1 to Ctrl+9 pick the rows.
         .tooltip(crate::shortcuts::labelled(filter.title(), match filter {
