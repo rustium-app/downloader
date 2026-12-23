@@ -1,10 +1,14 @@
 # Weekly update pull requests for the GitHub Actions (pinned by commit) and the Rust crates.
+# PAUSED until after the first release: open-pull-requests-limit 0 stops version updates.
+# Security alerts and security updates are separate and keep working. To resume, set the
+# limits back (actions: no limit line, cargo: 5).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       actions:
         patterns: ["*"]
@@ -13,7 +17,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       minor-and-patch:
         update-types: [minor, patch]
