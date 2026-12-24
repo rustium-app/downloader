@@ -9,6 +9,9 @@ on:
       tag:
         description: "Release tag, for example v0.1.0"
         required: true
+      run:
+        description: "Optional: a Release workflow run to take the .dmg from (its release-macos artifact), to check it before it goes on the release"
+        required: false
 
 permissions:
   contents: read
@@ -20,18 +23,30 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write # a draft release can only be read with write access
+      actions: read # the .dmg from a run's artifact
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Download the .dmg from the release
+      # Most people's Macs are Apple silicon: this check counts only when it ran on one.
+      - name: Make sure this is an Apple silicon Mac
+        run: |
+          uname -m; sw_vers
+          [ "$(uname -m)" = arm64 ] || { echo "::error::not an Apple silicon Mac"; exit 1; }
+
+      - name: Download the .dmg
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          RUN: ${{ inputs.run }}
         run: |
           mkdir -p download
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.dmg' --dir download
+          if [ -n "$RUN" ]; then
+            gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name release-macos --dir download
+          else
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.dmg' --dir download
+          fi
           ls -la download
           shasum -a 256 download/*.dmg
 
@@ -42,6 +57,8 @@ jobs:
           mkdir -p dist
           cp -R "$mnt/Rustium Downloader.app" dist/
           hdiutil detach "$mnt"
+          lipo -archs "dist/Rustium Downloader.app/Contents/MacOS/rustium-downloader"
+          codesign --verify --deep --strict --verbose=2 "dist/Rustium Downloader.app"
 
       - name: Open the app and take screenshots
         run: bash packaging/macos/screenshots.sh

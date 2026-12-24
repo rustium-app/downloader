@@ -16,6 +16,11 @@ on:
       tag:
         description: "Tag to build, for example v0.2.0"
         required: true
+      mac_runner:
+        description: "GitHub Mac to build on (Intel when Apple silicon Macs are short; the app is universal either way)"
+        type: choice
+        options: [macos-latest, macos-15-intel]
+        default: macos-latest
 
 permissions:
   contents: read
@@ -23,7 +28,7 @@ permissions:
 # A run started by hand for a tag gets its own group, so it never waits behind (or is held by)
 # the tag push's run. Neither can touch a release that already exists (see the last step).
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}-${{ github.event_name }}
+  group: release-${{ inputs.tag || github.ref_name }}-${{ github.event_name }}-${{ inputs.mac_runner || 'macos-latest' }}
   cancel-in-progress: false
 
 env:
@@ -99,7 +104,7 @@ jobs:
 
   macos:
     name: Mac (universal)
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     timeout-minutes: 90
     env:
       # The lowest macOS the app runs on; matches LSMinimumSystemVersion in Info.plist.
@@ -167,6 +172,22 @@ jobs:
             BIN=target/universal/rustium-downloader ARCH=universal bash packaging/macos/make-app.sh
           }
           ls -l dist/*.dmg
+
+      # The app inside the finished .dmg must hold Apple silicon and Intel code and carry a valid
+      # signature (Apple silicon Macs refuse unsigned code; this one is signed ad hoc).
+      - name: Check the app in the .dmg
+        run: |
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" dist/*.dmg
+          app="$mnt/Rustium Downloader.app"
+          archs=$(lipo -archs "$app/Contents/MacOS/rustium-downloader")
+          echo "architectures: $archs"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E "^(Identifier|Format|Signature)="
+          hdiutil detach "$mnt"
+          case " $archs " in *" arm64 "*) ;; *) echo "::error::no Apple silicon code"; exit 1;; esac
+          case " $archs " in *" x86_64 "*) ;; *) echo "::error::no Intel code"; exit 1;; esac
+          uname -m; shasum -a 256 dist/*.dmg
 
       # The packaged app must start and keep running; a crash fails the release (as in
       # mac.yml). It also keeps screenshots of the list and the dashboard.
