@@ -19,8 +19,10 @@ on:
 permissions:
   contents: read
 
+# A run started by hand for a tag gets its own group, so it never waits behind (or is held by)
+# the tag push's run. Neither can touch a release that already exists (see the last step).
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ inputs.tag || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: false
 
 env:
@@ -128,17 +130,42 @@ jobs:
       # Notarisation goes here once the Apple Developer ID is set up: sign with the Developer
       # ID certificate (codesign --options runtime), notarise the .dmg with notarytool and
       # staple it. make-app.sh signs ad hoc until then.
-      # Two full release builds nearly fill a Mac runner's disk, and hdiutil then fails with "No
-      # space left on device". The universal app is in target/universal, so the per-architecture
-      # build folders can go before packaging; one retry covers hdiutil's own sizing hiccups.
+      # The v0.1.0 run failed here with "hdiutil: create failed - No space left on device". Two
+      # causes are covered: two full release builds nearly fill a Mac runner's disk (the universal
+      # app is in target/universal, so the per-architecture build folders go first), and hdiutil
+      # can size an image too small for the universal app when it guesses (so a small wrapper
+      # gives it the app's real size plus a clear margin). One retry covers anything else.
       - name: Make Rustium Downloader.app and the .dmg
         run: |
+          df -h . | tail -1
           rm -rf target/aarch64-apple-darwin target/x86_64-apple-darwin target/release
           df -h . | tail -1
+          mkdir -p "$RUNNER_TEMP/sized-hdiutil"
+          cat > "$RUNNER_TEMP/sized-hdiutil/hdiutil" <<'EOF'
+          #!/bin/bash
+          # "hdiutil create -srcfolder X" with an explicit size: X's real size, half again, plus 100 MB.
+          if [ "${1:-}" = create ] && [[ " $* " != *" -size "* ]]; then
+            src="" prev=""
+            for a in "$@"; do [ "$prev" = -srcfolder ] && src=$a; prev=$a; done
+            if [ -n "$src" ]; then
+              mb=$(( $(du -sk "$src" | cut -f1) / 1024 ))
+              size=$(( mb * 3 / 2 + 100 ))
+              echo "hdiutil: $src holds ${mb} MB; making the image ${size} MB"
+              shift
+              exec /usr/bin/hdiutil create -size "${size}m" "$@"
+            fi
+          fi
+          exec /usr/bin/hdiutil "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/sized-hdiutil/hdiutil"
+          export PATH="$RUNNER_TEMP/sized-hdiutil:$PATH"
           BIN=target/universal/rustium-downloader ARCH=universal bash packaging/macos/make-app.sh || {
-            echo "packaging failed once; retrying"; df -h . | tail -1; rm -f dist/*.dmg; sleep 5
+            echo "packaging failed once; retrying"; df -h . | tail -1
+            hdiutil detach "/Volumes/Rustium Downloader" -force 2>/dev/null || true
+            sleep 5
             BIN=target/universal/rustium-downloader ARCH=universal bash packaging/macos/make-app.sh
           }
+          ls -l dist/*.dmg
 
       # The packaged app must start and keep running; a crash fails the release (as in
       # mac.yml). It also keeps screenshots of the list and the dashboard.
@@ -208,10 +235,17 @@ jobs:
         with:
           subject-checksums: dist/SHA256SUMS.txt
 
+      # Never touches a release that already exists, published or draft: then this run's files
+      # stay as run artifacts only (for example to add a missing Mac .dmg by hand).
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\") | .id")
+          if [ -n "$existing" ]; then
+            echo "::notice::$TAG already has a release (id $existing); it is left exactly as it is. This run's files are in its artifacts."
+            exit 0
+          fi
           VERSION="${TAG#v}"
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" \
