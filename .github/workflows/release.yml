@@ -9,7 +9,8 @@ name: Release
 # Actions tab (Run workflow, enter the tag).
 on:
   push:
-    tags: ["v*"]
+    # Version tags only: "v*" would also match other tags such as video-kit-1.
+    tags: ["v[0-9]*"]
   workflow_dispatch:
     inputs:
       tag:
