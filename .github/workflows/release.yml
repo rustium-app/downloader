@@ -128,8 +128,17 @@ jobs:
       # Notarisation goes here once the Apple Developer ID is set up: sign with the Developer
       # ID certificate (codesign --options runtime), notarise the .dmg with notarytool and
       # staple it. make-app.sh signs ad hoc until then.
+      # Two full release builds nearly fill a Mac runner's disk, and hdiutil then fails with "No
+      # space left on device". The universal app is in target/universal, so the per-architecture
+      # build folders can go before packaging; one retry covers hdiutil's own sizing hiccups.
       - name: Make Rustium Downloader.app and the .dmg
-        run: BIN=target/universal/rustium-downloader ARCH=universal bash packaging/macos/make-app.sh
+        run: |
+          rm -rf target/aarch64-apple-darwin target/x86_64-apple-darwin target/release
+          df -h . | tail -1
+          BIN=target/universal/rustium-downloader ARCH=universal bash packaging/macos/make-app.sh || {
+            echo "packaging failed once; retrying"; df -h . | tail -1; rm -f dist/*.dmg; sleep 5
+            BIN=target/universal/rustium-downloader ARCH=universal bash packaging/macos/make-app.sh
+          }
 
       # The packaged app must start and keep running; a crash fails the release (as in
       # mac.yml). It also keeps screenshots of the list and the dashboard.
